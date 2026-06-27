@@ -1,0 +1,71 @@
+🛠️ Complete Admin System Modules
+The admin panel manages the operational data of the airline.
+
+1. User & Role Management (RBAC)
+Manage administrative staff (Super Admins, Flight Operations, Customer Support).
+
+Assign roles and permissions (using Laravel gates/policies or packages like Spatie Permission).
+
+2. Fleet & Airplane Management
+Aircraft Inventory: CRUD operations for airplanes (Model, Tail Number, Capacity).
+
+Seat Configurations: Map seat layouts (First Class, Business, Economy) and total row/column configurations per aircraft.
+
+3. Flight & Route Operations
+Airport Management: Manage IATA codes (e.g., LAX, JFK), timezones, and locations.
+
+Route Creation: Establish routes between airports (Distance, Base Price, Estimated Duration).
+
+Flight Scheduling: Schedule specific flights on routes (Departure/Arrival dates & times, assigned aircraft, status: Scheduled, Delayed, Boarding, Departed, Landed, Cancelled).
+
+4. Booking & Reservation Oversight
+View all global bookings, filter by date, flight, or customer.
+
+Process manual overrides, ticket cancellations, adjustments, and refunds.
+
+Manifest generation (download passenger lists per flight).
+
+5. Pricing & Dynamic Fare Management
+Set up baseline pricing rules based on classes.
+
+Dynamic Pricing: Increase prices automatically as remaining seats drop or departure dates approach.
+
+Manage promotional codes and seasonal discounts.
+
+6. Analytics & Financial Dashboard
+Track total revenue, daily booking volumes, and seat occupancy rates.
+
+Identify high-performing routes and trends.
+
+✈️ Complete Client System Modules
+The client-facing app focuses on a frictionless, responsive booking experience.
+
+1. Authentication & Profile Management
+User registration, login, social logins, and password recovery.
+
+User Dashboard: View upcoming trips, booking history, saved passengers, and loyalty program/frequent flyer points.
+
+2. Flight Search & Filtering Engine
+Search Interface: One-way, round-trip, or multi-city selections with origin, destination, dates, and passenger counts.
+
+Filters: Sort results by price, duration, departure time, stops (non-stop vs. multi-stop), and airline/class.
+
+3. Booking Workflow (Step-by-Step)
+Flight Selection: Choose outbound and inbound flights with clear pricing breakdown.
+
+Passenger Details: Input names, passport details, and special requests (meals, assistance).
+
+Interactive Seat Map: Visual seat selection interface where users choose available seats (with real-time updates using Laravel Echo/WebSockets if someone else grabs a seat).
+
+Add-ons: Option to add extra baggage, travel insurance, or lounge access.
+
+4. Checkout & Secure Payments
+Secure payment processing.
+
+Instant generation of booking references (PNR) and E-tickets (saved securely in the database and dispatched via email).
+
+5. Flight Status Tracker
+Publicly accessible tool to check real-time flight schedules and delays by flight number or route.
+
+6. Notifications System
+Automated updates (via email or SMS via Twilio) for booking confirmations, check-in reminders, or sudden flight delays.
