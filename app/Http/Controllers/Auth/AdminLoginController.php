@@ -26,7 +26,7 @@ class AdminLoginController extends Controller
         if (Auth::attempt([...$credentials, 'is_admin' => true], $request->filled('remember'))) {
             $request->session()->regenerate();
 
-            return redirect()->route('admin.dashboard');
+            return redirect()->route('admin.dashboard.analytics');
         }
 
         return back()->withErrors([

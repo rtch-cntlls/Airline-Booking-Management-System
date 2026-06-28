@@ -1,192 +1,180 @@
 @extends('layout.admin')
 @section('content')
 <div>
-    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center pb-4 mb-4 gap-3">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center pb-3 mb-4 border-bottom border-secondary-subtle gap-3">
         <div>
-            <h1 class="h5 fw-semibold text-dark mb-1">Campaign Incentives & Promotions</h1>
-            <p class="text-secondary small mb-0" style="font-size: 0.825rem;">Deploy structural marketing triggers, percentage discounts, and usage-capped transaction tokens.</p>
+            <h1 class="h5 fw-bold text-dark mb-0 d-flex align-items-center gap-2 tracking-tight">
+                <i class="bi bi-broadcast text-secondary"></i> Yield Modifier & Campaign Incentives Registry
+            </h1>
+            <p class="text-secondary mb-0 small" style="font-size: 0.825rem;">Inject promotional tariff overrides, manage campaign voucher payloads, and monitor inventory redemption metrics.</p>
         </div>
         <div>
-            <button type="button" class="btn btn-dark btn-sm rounded-2 px-3 fw-medium" style="font-size: 0.8rem;" data-bs-toggle="modal" data-bs-target="#addPromoModal">
-                <i class="bi bi-plus-lg me-1.5"></i> Construct Voucher
+            <button type="button" class="btn btn-dark btn-sm font-monospace text-uppercase fw-bold rounded-1 px-3 tracking-wide text-xs py-2 shadow-xs" data-bs-toggle="modal" data-bs-target="#createPromoModal">
+                <i class="bi bi-plus-square-fill me-1.5 text-secondary"></i> [F2] Declassify Voucher Payload
             </button>
         </div>
     </div>
 
     @if(session('success'))
-        <div class="p-3 border border-success-subtle bg-success-subtle text-success-emphasis rounded-2 small mb-4" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
+        <div class="p-3 border border-success-subtle bg-success-subtle text-success-emphasis rounded-1 font-monospace text-xs mb-4 shadow-xs" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> [SYS_OK]: {{ session('success') }}
+        </div>
+    @endif
+    @if(session('error') || $errors->any())
+        <div class="p-3 border border-danger-subtle bg-danger-subtle text-danger-emphasis rounded-1 font-monospace text-xs mb-4 shadow-xs" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> [SYS_ERR]: {{ session('error') ?? 'Validation exception encountered during commercial payload authorization.' }}
         </div>
     @endif
 
-    <div class="border border-light-subtle rounded-3 overflow-hidden bg-white shadow-sm mb-4">
+    <div class="border border-secondary-subtle rounded-1 overflow-hidden bg-white shadow-xs mb-4">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" style="font-size: 0.825rem;">
-                <thead class="bg-light border-bottom border-light-subtle text-uppercase tracking-wider text-secondary" style="font-size: 0.725rem; font-weight: 600;">
+            <table class="table table-hover align-middle mb-0 text-xs font-monospace">
+                <thead class="bg-dark text-light border-bottom border-secondary text-uppercase tracking-wider" style="font-size: 0.68rem; font-weight: 700;">
                     <tr>
-                        <th style="padding: 12px 16px;">Incentive Code</th>
-                        <th style="padding: 12px 16px;">Voucher Parameters</th>
-                        <th style="padding: 12px 16px;">Active Lifecycle Schedule</th>
-                        <th style="padding: 12px 16px;">Inventory Utilization</th>
-                        <th style="padding: 12px 16px;" class="text-end">Management</th>
+                        <th style="width: 20%; padding: 10px 16px;">CAMPAIGN AUTH CODE</th>
+                        <th style="width: 25%; padding: 10px 16px;">TARGET FARE SCOPE</th>
+                        <th style="width: 15%; padding: 10px 16px;" class="text-center">INCENTIVE DELTA</th>
+                        <th style="width: 20%; padding: 10px 16px;">OPERATIONAL HORIZON WINDOW</th>
+                        <th style="width: 12%; padding: 10px 16px;" class="text-center">REDEMPTION LOAD</th>
+                        <th style="width: 8%; padding: 10px 16px;" class="text-end">ACTIONS</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-light">
+                <tbody class="divide-y text-dark">
                     @forelse($promos as $promo)
-                        <tr>
-                            <td style="padding: 14px 16px;">
-                                <span class="font-monospace fw-bold bg-light text-dark px-2 py-1 rounded border border-light-subtle" style="font-size: 0.775rem; letter-spacing: 0.05em;">
-                                    {{ $promo->code }}
+                        <tr class="campaign-row">
+                            <td style="padding: 12px 16px;">
+                                <span class="fw-bold bg-light text-primary px-2 py-1 rounded border border-secondary border-opacity-25 shadow-inner" style="font-size: 0.75rem; letter-spacing: 0.05em;">
+                                    {{ strtoupper($promo->code) }}
                                 </span>
                             </td>
-                            <td class="text-dark fw-medium" style="padding: 14px 16px;">
-                                @if($promo->type === 'percentage')
-                                    <span class="badge bg-info-subtle text-info-emphasis">{{ $promo->value }}% Deduction</span>
+                            <td style="padding: 12px 16px;">
+                                @if($promo->route)
+                                    <div class="d-flex align-items-center gap-1">
+                                        <span class="bg-light text-dark border border-secondary border-opacity-25 px-1.5 py-0.5 rounded fw-bold" style="font-size: 0.68rem;">{{ $promo->route->departureAirport->iata_code }}</span>
+                                        <i class="bi bi-arrow-right text-muted small px-0.5"></i>
+                                        <span class="bg-light text-dark border border-secondary border-opacity-25 px-1.5 py-0.5 rounded fw-bold" style="font-size: 0.68rem;">{{ $promo->route->arrivalAirport->iata_code }}</span>
+                                    </div>
                                 @else
-                                    <span class="badge bg-success-subtle text-success-emphasis">${{ number_format($promo->value, 2) }} Offset</span>
+                                    <span class="text-muted fw-bold tracking-wide" style="font-size: 0.68rem;">[GLOBAL_SYSTEMWIDE]</span>
                                 @endif
                             </td>
-                            <td class="text-secondary" style="padding: 14px 16px; font-size: 0.775rem;">
-                                {{ $promo->starts_at->format('Y/m/d') }} → {{ $promo->expires_at->format('Y/m/d') }}
+                            <td style="padding: 12px 16px;" class="text-center fw-bold text-dark card-title h6 mb-0">
+                                {{ $promo->type === 'percentage' ? round($promo->value) . '%' : '$' . number_format($promo->value, 2) }} REDUCTION
                             </td>
-                            <td class="text-secondary" style="padding: 14px 16px;">
-                                <span class="fw-semibold text-dark">{{ $promo->used_count }}</span> / {{ $promo->usage_limit ?? '∞' }} redemption logs
+                            <td style="padding: 12px 16px;" class="text-secondary font-sans">
+                                <div style="font-size: 0.68rem;"><span class="text-muted font-monospace text-uppercase">IGNITION:</span> <span class="font-monospace text-dark fw-semibold">{{ $promo->starts_at->format('Y-m-d H:i') }}</span></div>
+                                <div style="font-size: 0.68rem;"><span class="text-muted font-monospace text-uppercase">CLOSURE:</span> <span class="font-monospace text-dark fw-semibold">{{ $promo->expires_at->format('Y-m-d H:i') }}</span></div>
                             </td>
-                            <td style="padding: 14px 16px;" class="text-end">
-                                <div class="d-flex justify-content-end align-items-center gap-2">
-                                    <button onclick="openEditPromoModal({{ json_encode($promo) }})" class="btn btn-link p-0 text-secondary hover-text-dark text-decoration-none fw-medium" style="font-size: 0.775rem;">Modify</button>
-                                    <span class="text-light-subtle">|</span>
-                                    <form action="{{ route('admin.promos.destroy', $promo->id) }}" method="POST" onsubmit="return confirm('Purge this promotional token record from inventory?');" class="m-0">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-link p-0 text-danger text-decoration-none" style="font-size: 0.775rem;">Purge</button>
+                            <td style="padding: 12px 16px;">
+                                <div class="text-center fw-bold text-dark mb-1">{{ $promo->used_count }} / {{ $promo->usage_limit ?? '∞' }}</div>
+                                <div class="progress rounded-0 bg-secondary-subtle mx-auto" style="height: 3px; max-width: 80px;">
+                                    <div class="progress-bar bg-dark" role="progressbar" style="width: {{ $promo->usage_limit ? ($promo->used_count / $promo->usage_limit) * 100 : 0 }}%"></div>
+                                </div>
+                            </td>
+                            <td style="padding: 12px 16px;">
+                                <div class="d-flex justify-content-end align-items-center">
+                                    <form action="{{ route('admin.promos.destroy', $promo->id) }}" method="POST" onsubmit="return confirm('CRITICAL WARNING: Purging this modifier entirely blocks active commercial transaction paths using this token entry. Proceed?');" class="m-0">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-link p-0 text-danger text-uppercase fw-bold text-decoration-none" style="font-size: 0.68rem;">[PURGE]</button>
                                     </form>
                                 </div>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="text-center py-5 text-muted">No active promotional campaigns registered in system directories.</td></tr>
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted text-uppercase font-monospace text-xs" style="background-color: #fafafa;">
+                                <i class="bi bi-slash-square d-block mb-2 text-secondary fs-4"></i>
+                                [NO_INCENTIVES_DEPLOYED]: Deployed metrics parameter matrix is currently structural empty.
+                            </td>
+                        </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
+
+        <div class="border-top border-light-subtle p-3 bg-light d-flex justify-content-between align-items-center" style="font-size: 0.7rem; font-weight: 500;">
+            <div class="text-secondary text-uppercase font-monospace text-xs">
+                MARKETING ENGINE CONTEXT: STATUS_ONLINE
+            </div>
+            <div class="text-muted text-xs font-monospace">
+                CYCLE DATA SECURED [SYS_OK]
+            </div>
+        </div>
     </div>
 </div>
 
-<div class="modal fade" id="addPromoModal" data-bs-backdrop="static" tabindex="-1">
+<div class="modal fade" id="createPromoModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <form action="{{ route('admin.promos.store') }}" method="POST" class="modal-content border-0 shadow">
+        <form action="{{ route('admin.promos.store') }}" method="POST" class="modal-content border border-secondary rounded-1 overflow-hidden bg-white shadow">
             @csrf
-            <div class="modal-header border-bottom border-light-subtle">
-                <h6 class="modal-title fw-bold">Register Campaign Incentive Voucher</h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <div class="modal-header bg-dark text-light border-bottom border-secondary py-2.5 px-4">
+                <h5 class="modal-title fw-bold font-monospace text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.05em;">
+                    <i class="bi bi-terminal-fill text-secondary me-1.5"></i> Voucher Parameter Configuration
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" style="font-size: 0.65rem;"></button>
             </div>
-            <div class="modal-body" style="font-size: 0.825rem;">
-                <div class="row g-2 mb-2">
-                    <div class="col-7">
-                        <label class="form-label text-secondary fw-medium">Code Token String</label>
-                        <input type="text" name="code" class="form-control form-control-sm font-monospace text-uppercase" required placeholder="SUMMER25">
-                    </div>
-                    <div class="col-5">
-                        <label class="form-label text-secondary fw-medium">Type Matrix</label>
-                        <select name="type" class="form-select form-select-sm" required>
-                            <option value="percentage">Percentage</option>
-                            <option value="fixed">Fixed Currency</option>
+            <div class="modal-body d-flex flex-column gap-3 p-4 text-xs font-monospace">
+                <div>
+                    <label class="form-label text-xs fw-bold text-secondary text-uppercase mb-1">Promo Authorization Identifier</label>
+                    <input type="text" name="code" class="form-control form-control-sm text-uppercase font-monospace rounded-1 border-light-subtle" placeholder="e.g. FLYSKY2026" required style="letter-spacing: 0.05em;">
+                </div>
+                <div>
+                    <label class="form-label text-xs fw-bold text-secondary text-uppercase mb-1">Target Fare Constraint Scope</label>
+                    <select name="route_id" class="form-select form-select-sm font-monospace rounded-1 border-light-subtle">
+                        <option value="">-- SYSTEM-WIDE OVERRIDE (ALL ACTIVE SECTORS) --</option>
+                        @foreach($routes as $route)
+                            <option value="{{ $route->id }}">
+                                SEGMENT: {{ $route->departureAirport->iata_code }} &rarr; {{ $route->arrivalAirport->iata_code }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label class="form-label text-xs fw-bold text-secondary text-uppercase mb-1">Incentive Formula Formula</label>
+                        <select name="type" class="form-select form-select-sm font-monospace rounded-1 border-light-subtle" required>
+                            <option value="percentage">PERCENTAGE VALUE SCALE</option>
+                            <option value="fixed">FIXED FLAT LIQUIDATION</option>
                         </select>
                     </div>
-                </div>
-                <div class="row g-2 mb-2">
                     <div class="col-6">
-                        <label class="form-label text-secondary fw-medium">Value Rate</label>
-                        <input type="number" step="0.01" name="value" class="form-control form-control-sm" required placeholder="15.00">
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label text-secondary fw-medium">Redemption Cap Limit</label>
-                        <input type="number" name="usage_limit" class="form-control form-control-sm" placeholder="Leave blank for infinite">
+                        <label class="form-label text-xs fw-bold text-secondary text-uppercase mb-1">Scale Modifier Delta</label>
+                        <input type="number" step="0.01" name="value" class="form-control form-control-sm font-monospace rounded-1 border-light-subtle" placeholder="e.g. 15.00" required>
                     </div>
                 </div>
                 <div class="row g-2">
                     <div class="col-6">
-                        <label class="form-label text-secondary fw-medium">Starts At</label>
-                        <input type="datetime-local" name="starts_at" class="form-control form-control-sm" required>
+                        <label class="form-label text-xs fw-bold text-secondary text-uppercase mb-1">Ignition Launch Window</label>
+                        <input type="datetime-local" name="starts_at" class="form-control form-control-sm font-monospace rounded-1 border-light-subtle" required>
                     </div>
                     <div class="col-6">
-                        <label class="form-label text-secondary fw-medium">Expires At</label>
-                        <input type="datetime-local" name="expires_at" class="form-control form-control-sm" required>
+                        <label class="form-label text-xs fw-bold text-secondary text-uppercase mb-1">Termination Closure Deadline</label>
+                        <input type="datetime-local" name="expires_at" class="form-control form-control-sm font-monospace rounded-1 border-light-subtle" required>
                     </div>
                 </div>
+                <div>
+                    <label class="form-label text-xs fw-bold text-secondary text-uppercase mb-1">Global Seat Redistribution Allotment Cap</label>
+                    <input type="number" name="usage_limit" class="form-control form-control-sm font-monospace rounded-1 border-light-subtle" placeholder="NULL VALUE FOR INFINITE DEPLOYMENT">
+                </div>
             </div>
-            <div class="modal-footer border-top border-light-subtle py-2">
-                <button type="button" class="btn btn-light btn-sm px-3 fw-medium" style="font-size: 0.8rem;" data-bs-dismiss="modal">Close</button>
-                <button type="submit" class="btn btn-dark btn-sm px-3 fw-medium" style="font-size: 0.8rem;">Initialize Token</button>
+            <div class="modal-footer bg-light border-top border-light-subtle p-3">
+                <button type="button" class="btn btn-secondary btn-sm font-monospace text-uppercase fw-bold text-xs px-3" data-bs-dismiss="modal">Abstain</button>
+                <button type="submit" class="btn btn-dark btn-sm font-monospace text-uppercase fw-bold text-xs px-3">[F8] Authorize Incentive Deployment</button>
             </div>
         </form>
     </div>
 </div>
 
-<div class="modal fade" id="editPromoModal" data-bs-backdrop="static" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <form id="editPromoForm" method="POST" class="modal-content border-0 shadow">
-            @csrf @method('PUT')
-            <div class="modal-header border-bottom border-light-subtle">
-                <h6 class="modal-title fw-bold">Update Campaign Parameter Configuration</h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body" style="font-size: 0.825rem;">
-                <div class="row g-2 mb-2">
-                    <div class="col-7">
-                        <label class="form-label text-secondary fw-medium">Code Token String</label>
-                        <input type="text" id="edit_code" name="code" class="form-control form-control-sm font-monospace text-uppercase" required>
-                    </div>
-                    <div class="col-5">
-                        <label class="form-label text-secondary fw-medium">Type Matrix</label>
-                        <select id="edit_type" name="type" class="form-select form-select-sm" required>
-                            <option value="percentage">Percentage</option>
-                            <option value="fixed">Fixed Currency</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="row g-2 mb-2">
-                    <div class="col-6">
-                        <label class="form-label text-secondary fw-medium">Value Rate</label>
-                        <input type="number" step="0.01" id="edit_value" name="value" class="form-control form-control-sm" required>
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label text-secondary fw-medium">Redemption Cap Limit</label>
-                        <input type="number" id="edit_usage_limit" name="usage_limit" class="form-control form-control-sm">
-                    </div>
-                </div>
-                <div class="row g-2">
-                    <div class="col-6">
-                        <label class="form-label text-secondary fw-medium">Starts At</label>
-                        <input type="datetime-local" id="edit_starts_at" name="starts_at" class="form-control form-control-sm" required>
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label text-secondary fw-medium">Expires At</label>
-                        <input type="datetime-local" id="edit_expires_at" name="expires_at" class="form-control form-control-sm" required>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer border-top border-light-subtle py-2">
-                <button type="button" class="btn btn-light btn-sm px-3 fw-medium" style="font-size: 0.8rem;" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-dark btn-sm px-3 fw-medium" style="font-size: 0.8rem;">Commit Adjustments</button>
-            </div>
-        </form>
-    </div>
-</div>
+<style>
+.shadow-xs { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+.text-xs { font-size: 0.725rem !important; }
+.campaign-row:hover { background-color: rgba(0, 0, 0, 0.015) !important; }
+.font-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
 
-<script>
-    function openEditPromoModal(promo) {
-        document.getElementById('editPromoForm').action = `/admin/promos/${promo.id}`;
-        document.getElementById('edit_code').value = promo.code;
-        document.getElementById('edit_type').value = promo.type;
-        document.getElementById('edit_value').value = promo.value;
-        document.getElementById('edit_usage_limit').value = promo.usage_limit;
-        
-        // Formatting datetimes for HTML inputs
-        document.getElementById('edit_starts_at').value = promo.starts_at.substring(0, 16);
-        document.getElementById('edit_expires_at').value = promo.expires_at.substring(0, 16);
-        
-        new bootstrap.Modal(document.getElementById('editPromoModal')).show();
-    }
-</script>
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #ccc; border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #999; }
+</style>
 @endsection

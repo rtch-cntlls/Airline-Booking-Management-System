@@ -4,24 +4,31 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\PromoCode;
+use App\Models\Route;
 use Illuminate\Http\Request;
 
 class AdminPromoController extends Controller
 {
     public function index()
     {
-        $promos = PromoCode::latest()->paginate(15);
-        return view('admin.pages.promos.index', compact('promos'));
+        $promos = PromoCode::with(['route.departureAirport', 'route.arrivalAirport'])
+            ->latest()
+            ->paginate(15);
+
+        $routes = Route::with(['departureAirport', 'arrivalAirport'])->get();
+
+        return view('admin.pages.promos.index', compact('promos', 'routes'));
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
-            'code' => 'required|string|unique:promo_codes,code|max:50',
-            'type' => 'required|in:fixed,percentage',
-            'value' => 'required|numeric|min:0.01',
-            'starts_at' => 'required|date',
-            'expires_at' => 'required|date|after:starts_at',
+            'route_id'    => 'nullable|exists:routes,id',
+            'code'        => 'required|string|unique:promo_codes,code|max:50|alpha_dash',
+            'type'        => 'required|in:fixed,percentage',
+            'value'       => 'required|numeric|min:0.01',
+            'starts_at'   => 'required|date',
+            'expires_at'  => 'required|date|after:starts_at',
             'usage_limit' => 'nullable|integer|min:1'
         ]);
 
@@ -32,11 +39,12 @@ class AdminPromoController extends Controller
     public function update(Request $request, PromoCode $promo)
     {
         $data = $request->validate([
-            'code' => 'required|string|max:50|unique:promo_codes,code,' . $promo->id,
-            'type' => 'required|in:fixed,percentage',
-            'value' => 'required|numeric|min:0.01',
-            'starts_at' => 'required|date',
-            'expires_at' => 'required|date|after:starts_at',
+            'route_id'    => 'nullable|exists:routes,id',
+            'code'        => 'required|string|max:50|alpha_dash|unique:promo_codes,code,' . $promo->id,
+            'type'        => 'required|in:fixed,percentage',
+            'value'       => 'required|numeric|min:0.01',
+            'starts_at'   => 'required|date',
+            'expires_at'  => 'required|date|after:starts_at',
             'usage_limit' => 'nullable|integer|min:1'
         ]);
 

@@ -1,166 +1,218 @@
 @extends('layout.admin')
 @section('content')
 <div>
-    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center pb-4 mb-4 gap-3">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center pb-3 mb-4 border-bottom border-secondary-subtle gap-3">
         <div>
-            <h1 class="h5 fw-semibold text-dark mb-1">Dynamic Fare Matrix & Pricing</h1>
-            <p class="text-secondary small mb-0" style="font-size: 0.825rem;">Configure real-time automated scaling pricing rules mapped against cabin thresholds or booking lead timelines.</p>
+            <h1 class="h5 fw-bold text-dark mb-0 d-flex align-items-center gap-2 tracking-tight">
+                <i class="bi bi-graph-up-arrow text-secondary"></i>
+                Dynamic Fare Matrix & Yield Optimization Hub
+            </h1>
+            <p class="text-secondary mb-0 small" style="font-size: 0.825rem;">Establish structural cabin tariff scaling coefficients, manage inventory volume delta matrices, and deploy dynamic rule engines.</p>
         </div>
-        <div>
-            <button type="button" class="btn btn-dark btn-sm rounded-2 px-3 fw-medium" style="font-size: 0.8rem;" data-bs-toggle="modal" data-bs-target="#addRuleModal">
-                <i class="bi bi-plus-lg me-1.5"></i> Construct Pricing Rule
-            </button>
+        <div class="bg-white px-3 py-1.5 rounded-2 border border-light-subtle shadow-xs font-monospace text-xs text-muted">
+            REV_ENG_STATUS: LIVE_OPTIMIZING
         </div>
     </div>
 
-    @if(session('success'))
-        <div class="p-3 border border-success-subtle bg-success-subtle text-success-emphasis rounded-2 small mb-4" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
-        </div>
-    @endif
+    <div class="row g-4">
+        <div class="col-12 col-xl-5">
+            <div class="card border border-secondary-subtle rounded-1 bg-white shadow-xs mb-4">
+                <div class="card-header bg-dark text-light border-bottom border-secondary py-2 px-3">
+                    <h6 class="mb-0 fw-bold font-monospace text-uppercase" style="font-size: 0.725rem; letter-spacing: 0.02em;">
+                        <i class="bi bi-layer-forward text-secondary me-1.5"></i> Establish Cabin Tier Multipliers
+                    </h6>
+                </div>
+                <div class="card-body p-3">
+                    <form action="{{ route('admin.pricing.class_store') }}" method="POST" class="d-flex flex-column gap-2.5">
+                        @csrf
+                        <div>
+                            <label class="form-label text-xs font-monospace text-uppercase fw-bold text-secondary mb-1">Target Airframe Sector Path</label>
+                            <select name="route_id" class="form-select form-select-sm font-monospace text-xs rounded-1 border-light-subtle" required>
+                                <option value="" class="text-muted">-- SELECT STRATEGIC SECTOR NODE --</option>
+                                @foreach($routes as $route)
+                                    <option value="{{ $route->id }}">
+                                        {{ strtoupper($route->departureAirport->iata_code) }} &rarr; {{ strtoupper($route->arrivalAirport->iata_code) }} [BASE: ${{ number_format($route->base_price, 2) }} USD]
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label text-xs font-monospace text-uppercase fw-bold text-secondary mb-1">Cabin Service Code</label>
+                                <select name="class" class="form-select form-select-sm font-monospace text-xs rounded-1 border-light-subtle" required>
+                                    <option value="economy">[Y] ECONOMY CLASS</option>
+                                    <option value="business">[J] BUSINESS CLASS</option>
+                                    <option value="first">[F] FIRST CLASS</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label text-xs font-monospace text-uppercase fw-bold text-secondary mb-1">Scaling Factor Rate</label>
+                                <input type="number" step="0.01" name="multiplier" class="form-control form-control-sm font-monospace text-xs rounded-1 border-light-subtle" placeholder="e.g., 1.50" min="0.10" max="10.00" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-dark btn-sm font-monospace text-uppercase fw-bold text-xs mt-1 py-2 rounded-1 shadow-xs">
+                            [F5] Commit Coefficient Array
+                        </button>
+                    </form>
+                </div>
+            </div>
 
-    <div class="border border-light-subtle rounded-3 overflow-hidden bg-white shadow-sm mb-5">
-        <div class="p-3 bg-light border-bottom border-light-subtle">
-            <h6 class="mb-0 fw-semibold text-dark" style="font-size: 0.85rem;">Active Real-time Algorithmic Rule Triggers</h6>
+            <div class="border border-secondary-subtle rounded-1 overflow-hidden bg-white shadow-xs mb-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 text-xs font-monospace">
+                        <thead class="bg-dark text-light border-bottom border-secondary text-uppercase tracking-wider" style="font-size: 0.68rem; font-weight: 700;">
+                            <tr>
+                                <th style="width: 45%; padding: 10px 16px;">SECTOR FLIGHT PATH</th>
+                                <th style="width: 25%; padding: 10px 16px;">ZONE CODE</th>
+                                <th style="width: 20%; padding: 10px 16px;">SCALE RATE</th>
+                                <th style="width: 10%; padding: 10px 16px;" class="text-end">ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y text-dark">
+                            @forelse($classPrices as $price)
+                                <tr class="matrix-row">
+                                    <td style="padding: 10px 16px;" class="fw-bold">
+                                        {{ strtoupper($price->route->departureAirport->iata_code) }} <i class="bi bi-arrow-right text-muted mx-1"></i> {{ strtoupper($price->route->arrivalAirport->iata_code) }}
+                                    </td>
+                                    <td style="padding: 10px 16px;">
+                                        <span class="badge bg-light text-dark text-uppercase border border-secondary border-opacity-25 rounded px-2 py-0.5" style="font-size: 0.65rem;">
+                                            {{ $price->class }}
+                                        </span>
+                                    </td>
+                                    <td style="padding: 10px 16px;" class="fw-bold text-primary">
+                                        {{ number_format($price->multiplier, 2) }}x
+                                    </td>
+                                    <td style="padding: 10px 16px;" class="text-end">
+                                        <form action="{{ route('admin.pricing.class_destroy', $price->id) }}" method="POST" onsubmit="return confirm('CRITICAL WARNING: Purging this cabin service class tariff coefficient resets fare scaling back to raw data defaults. Proceed?');" class="m-0">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="btn btn-link p-0 text-danger text-uppercase fw-bold text-decoration-none" style="font-size: 0.68rem;">[PURGE]</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="text-center py-4 text-muted text-uppercase font-monospace text-xs" style="background-color: #fafafa;">
+                                        [NULL_SET]: No scaling coefficients active.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+                @if($classPrices->hasPages())
+                    <div class="p-2 border-top bg-light font-sans text-xs">{{ $classPrices->appends(['rules_page' => $rules->currentPage()])->links('pagination::bootstrap-5') }}</div>
+                @endif
+            </div>
         </div>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" style="font-size: 0.825rem;">
-                <thead class="bg-light text-uppercase tracking-wider text-secondary" style="font-size: 0.725rem; font-weight: 600;">
-                    <tr>
-                        <th style="padding: 12px 16px;">Rule Context</th>
-                        <th style="padding: 12px 16px;">Remaining Seats Factor</th>
-                        <th style="padding: 12px 16px;">Time Offset Margin</th>
-                        <th style="padding: 12px 16px;">Fare Modifier</th>
-                        <th style="padding: 12px 16px;">Status</th>
-                        <th style="padding: 12px 16px;" class="text-end">Management</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-light">
-                    @forelse($rules as $rule)
-                        <tr>
-                            <td class="text-dark fw-medium" style="padding: 14px 16px;">{{ $rule->rule_name }}</td>
-                            <td class="text-secondary" style="padding: 14px 16px;">{{ $rule->remaining_seats_threshold ?? 'N/A' }} seats or lower</td>
-                            <td class="text-secondary" style="padding: 14px 16px;">≤ {{ $rule->days_before_departure ?? 'N/A' }} days out</td>
-                            <td class="fw-semibold {{ $rule->price_modifier_percentage >= 0 ? 'text-danger' : 'text-success' }}" style="padding: 14px 16px;">
-                                {{ $rule->price_modifier_percentage >= 0 ? '+' : '' }}{{ $rule->price_modifier_percentage }}%
-                            </td>
-                            <td style="padding: 14px 16px;">
-                                @if($rule->is_active)
-                                    <span class="d-inline-flex align-items-center gap-1.5 px-2 py-0.5 rounded-pill bg-success-subtle text-success-emphasis fw-medium" style="font-size: 0.75rem;">Active</span>
-                                @else
-                                    <span class="d-inline-flex align-items-center gap-1.5 px-2 py-0.5 rounded-pill bg-secondary-subtle text-secondary-emphasis fw-medium" style="font-size: 0.75rem;">Suspended</span>
-                                @endif
-                            </td>
-                            <td style="padding: 14px 16px;" class="text-end">
-                                <div class="d-flex justify-content-end align-items-center gap-2">
-                                    <button onclick="openEditRuleModal({{ json_encode($rule) }})" class="btn btn-link p-0 text-secondary hover-text-dark text-decoration-none fw-medium" style="font-size: 0.775rem;">Modify</button>
-                                    <span class="text-light-subtle">|</span>
-                                    <form action="{{ route('admin.pricing.destroy', $rule->id) }}" method="POST" onsubmit="return confirm('Drop this structural algorithmic layer?');" class="m-0">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-link p-0 text-danger text-decoration-none" style="font-size: 0.775rem;">Purge</button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="6" class="text-center py-4 text-muted">No pricing adjustment automation layers deployed.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
+
+        <div class="col-12 col-xl-7">
+            <div class="card border border-secondary-subtle rounded-1 bg-white shadow-xs mb-4">
+                <div class="card-header bg-dark text-light border-bottom border-secondary py-2 px-3">
+                    <h6 class="mb-0 fw-bold font-monospace text-uppercase" style="font-size: 0.725rem; letter-spacing: 0.02em;">
+                        <i class="bi bi-cpu text-secondary me-1.5"></i> Deploy Algorithmic Yield Optimization Trigger
+                    </h6>
+                </div>
+                <div class="card-body p-3">
+                    <form action="{{ route('admin.pricing.store') }}" method="POST" class="row g-2.5">
+                        @csrf
+                        <div class="col-md-6">
+                            <label class="form-label text-xs font-monospace text-uppercase fw-bold text-secondary mb-1">Algorithmic Rule Label</label>
+                            <input type="text" name="rule_name" class="form-control form-control-sm text-xs rounded-1 border-light-subtle font-monospace text-uppercase" placeholder="e.g., HIGH_DEMAND_CAPACITY_CRITICAL" required style="letter-spacing: 0.02em;">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-xs font-monospace text-uppercase fw-bold text-secondary mb-1">Seat Node Alert Cap</label>
+                            <input type="number" name="remaining_seats_threshold" class="form-control form-control-sm text-xs rounded-1 border-light-subtle font-monospace" placeholder="e.g., 15">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label text-xs font-monospace text-uppercase fw-bold text-secondary mb-1">Days Horizon Trigger</label>
+                            <input type="number" name="days_before_departure" class="form-control form-control-sm text-xs rounded-1 border-light-subtle font-monospace" placeholder="e.g., 07">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-xs font-monospace text-uppercase fw-bold text-secondary mb-1">Dynamic Modifier Tariff Delta (%)</label>
+                            <div class="input-group input-group-sm">
+                                <input type="number" name="price_modifier_percentage" class="form-control text-xs font-monospace rounded-start-1 border-light-subtle" placeholder="e.g., 25.00" required>
+                                <span class="input-group-text font-monospace text-xs bg-light border-start-0 border-light-subtle">%</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-center pt-2">
+                            <div class="form-check form-switch m-0">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="is_active_check" checked value="1">
+                                <label class="form-check-label text-xs fw-bold font-monospace text-secondary text-uppercase ms-1" for="is_active_check">Inject Instantly Into Live Core Engine Pipeline</label>
+                            </div>
+                        </div>
+                        <div class="col-12 text-end border-top pt-2.5 mt-2">
+                            <button type="submit" class="btn btn-dark btn-sm font-monospace text-uppercase fw-bold text-xs py-2 rounded-1 shadow-xs">
+                                [F8] Generate Framework Logic Variant
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="border border-secondary-subtle rounded-1 overflow-hidden bg-white shadow-xs mb-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 text-xs font-monospace">
+                        <thead class="bg-dark text-light border-bottom border-secondary text-uppercase tracking-wider" style="font-size: 0.68rem; font-weight: 700;">
+                            <tr>
+                                <th style="width: 35%; padding: 10px 16px;">YIELD RULE SYSTEM IDENTIFIER</th>
+                                <th style="width: 25%; padding: 10px 16px;">METRIC BOUNDARY TARGETS</th>
+                                <th style="width: 15%; padding: 10px 16px;">MODIFIER DELTA</th>
+                                <th style="width: 15%; padding: 10px 16px;">ENGINE PILOT</th>
+                                <th style="width: 10%; padding: 10px 16px;" class="text-end">ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y text-dark">
+                            @forelse($rules as $rule)
+                                <tr class="matrix-row {{ !$rule->is_active ? 'opacity-30 bg-light text-muted' : '' }}">
+                                    <td style="padding: 10px 16px;" class="fw-bold text-dark text-uppercase">
+                                        {{ $rule->rule_name }}
+                                    </td>
+                                    <td style="padding: 10px 16px;" class="text-secondary" style="font-size: 0.68rem;">
+                                        @if($rule->remaining_seats_threshold) <div class="d-inline-block bg-light px-1.5 py-0.5 border rounded border-secondary border-opacity-10 mb-0.5">SEATS &le; {{ sprintf('%02d', $rule->remaining_seats_threshold) }}</div> @endif
+                                        @if($rule->days_before_departure) <div class="d-inline-block bg-light px-1.5 py-0.5 border rounded border-secondary border-opacity-10">HORIZON &le; {{ sprintf('%02d', $rule->days_before_departure) }}d</div> @endif
+                                    </td>
+                                    <td style="padding: 10px 16px;" class="fw-bold {{ $rule->price_modifier_percentage > 0 ? 'text-danger' : 'text-success' }}">
+                                        {{ $rule->price_modifier_percentage > 0 ? '+' : '' }}{{ number_format($rule->price_modifier_percentage, 1) }}%
+                                    </td>
+                                    <td style="padding: 10px 16px;">
+                                        <span class="badge {{ $rule->is_active ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-light text-muted border border-secondary border-opacity-25' }} rounded font-monospace px-2 py-0.5 text-xs fw-bold">
+                                            {{ $rule->is_active ? '[ONLINE]' : '[STAGED]' }}
+                                        </span>
+                                    </td>
+                                    <td style="padding: 10px 16px;" class="text-end">
+                                        <form action="{{ route('admin.pricing.destroy', $rule->id) }}" method="POST" onsubmit="return confirm('CRITICAL OPTION: Purging a background structural computation logic loop completely disrupts automated tariff adjustment engines. Proceed?');" class="m-0">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="btn btn-link p-0 text-danger text-uppercase fw-bold text-decoration-none" style="font-size: 0.68rem;">[PURGE]</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted text-uppercase font-monospace text-xs" style="background-color: #fafafa;">
+                                        [NULL_SET]: No background pipeline matrix yield tracking rules mapped.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+                @if($rules->hasPages())
+                    <div class="p-2 border-top bg-light font-sans text-xs">{{ $rules->appends(['class_page' => $classPrices->currentPage()])->links('pagination::bootstrap-5') }}</div>
+                @endif
+            </div>
         </div>
     </div>
 </div>
 
-<div class="modal fade" id="addRuleModal" data-bs-backdrop="static" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <form action="{{ route('admin.pricing.store') }}" method="POST" class="modal-content border-0 shadow">
-            @csrf
-            <div class="modal-header border-bottom border-light-subtle">
-                <h6 class="modal-title fw-bold">Construct Dynamic Pricing Parameter</h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body space-y-3" style="font-size: 0.825rem;">
-                <div class="mb-2">
-                    <label class="form-label text-secondary fw-medium">Rule Descriptive Label</label>
-                    <input type="text" name="rule_name" class="form-control form-control-sm" required placeholder="e.g., Last-minute Demand Escalation">
-                </div>
-                <div class="row g-2 mb-2">
-                    <div class="col-6">
-                        <label class="form-label text-secondary fw-medium">Seat Threshold Floor</label>
-                        <input type="number" name="remaining_seats_threshold" class="form-control form-control-sm" placeholder="e.g., 10">
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label text-secondary fw-medium">Days Pre-Departure</label>
-                        <input type="number" name="days_before_departure" class="form-control form-control-sm" placeholder="e.g., 7">
-                    </div>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label text-secondary fw-medium">Modifier Percentage Impact (%)</label>
-                    <input type="number" step="0.01" name="price_modifier_percentage" class="form-control form-control-sm" required placeholder="e.g., 25.00 for a 25% price bump">
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" name="is_active" id="flexSwitchCheckDefault" checked value="1">
-                    <label class="form-check-label text-secondary fw-medium" for="flexSwitchCheckDefault">Enforce execution immediately</label>
-                </div>
-            </div>
-            <div class="modal-footer border-top border-light-subtle py-2">
-                <button type="button" class="btn btn-light btn-sm px-3 fw-medium" style="font-size: 0.8rem;" data-bs-dismiss="modal">Close</button>
-                <button type="submit" class="btn btn-dark btn-sm px-3 fw-medium" style="font-size: 0.8rem;">Commit Ruleset</button>
-            </div>
-        </form>
-    </div>
-</div>
+<style>
+.shadow-xs { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+.text-xs { font-size: 0.725rem !important; }
+.matrix-row:hover { background-color: rgba(0, 0, 0, 0.015) !important; }
+.font-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
 
-<div class="modal fade" id="editRuleModal" data-bs-backdrop="static" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <form id="editRuleForm" method="POST" class="modal-content border-0 shadow">
-            @csrf @method('PUT')
-            <div class="modal-header border-bottom border-light-subtle">
-                <h6 class="modal-title fw-bold">Modify Core Matrix Parameters</h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body" style="font-size: 0.825rem;">
-                <div class="mb-2">
-                    <label class="form-label text-secondary fw-medium">Rule Label</label>
-                    <input type="text" id="edit_rule_name" name="rule_name" class="form-control form-control-sm" required>
-                </div>
-                <div class="row g-2 mb-2">
-                    <div class="col-6">
-                        <label class="form-label text-secondary fw-medium">Seat Threshold Floor</label>
-                        <input type="number" id="edit_remaining_seats_threshold" name="remaining_seats_threshold" class="form-control form-control-sm">
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label text-secondary fw-medium">Days Pre-Departure</label>
-                        <input type="number" id="edit_days_before_departure" name="days_before_departure" class="form-control form-control-sm">
-                    </div>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label text-secondary fw-medium">Modifier Percentage Impact (%)</label>
-                    <input type="number" step="0.01" id="edit_price_modifier_percentage" name="price_modifier_percentage" class="form-control form-control-sm" required>
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" name="is_active" id="edit_is_active" value="1">
-                    <label class="form-check-label text-secondary fw-medium" for="edit_is_active">Active State Deployment</label>
-                </div>
-            </div>
-            <div class="modal-footer border-top border-light-subtle py-2">
-                <button type="button" class="btn btn-light btn-sm px-3 fw-medium" style="font-size: 0.8rem;" data-bs-dismiss="modal">Dismiss</button>
-                <button type="submit" class="btn btn-dark btn-sm px-3 fw-medium" style="font-size: 0.8rem;">Apply Modifications</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<script>
-    function openEditRuleModal(rule) {
-        document.getElementById('editRuleForm').action = `/admin/pricing/${rule.id}`;
-        document.getElementById('edit_rule_name').value = rule.rule_name;
-        document.getElementById('edit_remaining_seats_threshold').value = rule.remaining_seats_threshold;
-        document.getElementById('edit_days_before_departure').value = rule.days_before_departure;
-        document.getElementById('edit_price_modifier_percentage').value = rule.price_modifier_percentage;
-        document.getElementById('edit_is_active').checked = rule.is_active;
-        
-        new bootstrap.Modal(document.getElementById('editRuleModal')).show();
-    }
-</script>
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #ccc; border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #999; }
+</style>
 @endsection

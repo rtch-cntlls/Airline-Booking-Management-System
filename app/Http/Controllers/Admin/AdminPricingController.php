@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\DynamicPricingRule;
 use App\Models\RouteClassPrice;
+use App\Models\Route;
 use Illuminate\Http\Request;
 
 class AdminPricingController extends Controller
@@ -13,10 +14,33 @@ class AdminPricingController extends Controller
     {
         $rules = DynamicPricingRule::latest()->paginate(10, ['*'], 'rules_page');
         
-        // Fetching base multi-class modifiers with relationship mappings
-        $classPrices = RouteClassPrice::with('route')->latest()->paginate(15, ['*'], 'class_page');
+        // Fetch base multi-class modifiers with relationship mappings
+        $classPrices = RouteClassPrice::with(['route.departureAirport', 'route.arrivalAirport'])
+            ->latest()
+            ->paginate(15, ['*'], 'class_page');
 
-        return view('admin.pages.pricing.index', compact('rules', 'classPrices'));
+        // Fetch valid engineered routes for the dropdown selector
+        $routes = Route::with(['departureAirport', 'arrivalAirport'])->get();
+
+        return view('admin.pages.pricing.index', compact('rules', 'classPrices', 'routes'));
+    }
+
+    public function storeClassPrice(Request $request)
+    {
+        $validated = $request->validate([
+            'route_id'   => 'required|exists:routes,id',
+            'class'      => 'required|in:first,business,economy',
+            'multiplier' => 'required|numeric|min:0.10|max:10.00',
+        ]);
+
+        // Prevent duplicate structural definitions for the same route + cabin class tier
+        RouteClassPrice::updateOrCreate(
+            ['route_id' => $validated['route_id'], 'class' => $validated['class']],
+            ['multiplier' => $validated['multiplier']]
+        );
+
+        return redirect()->route('admin.pricing.index')
+            ->with('success', 'Cabin class multiplier structural parameters mapped to route vector.');
     }
 
     public function store(Request $request)
@@ -55,5 +79,13 @@ class AdminPricingController extends Controller
     {
         $pricing->delete();
         return redirect()->back()->with('success', 'Target dynamic algorithm threshold dropped.');
+    }
+
+    public function destroyClassPrice($id)
+    {
+        $classPrice = RouteClassPrice::findOrFail($id);
+        $classPrice->delete();
+
+        return redirect()->back()->with('success', 'Sector class multiplier removed from pricing matrix.');
     }
 }

@@ -28,6 +28,7 @@ return new class extends Migration {
 
         Schema::create('promo_codes', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('route_id')->nullable()->constrained()->onDelete('cascade');
             $table->string('code')->unique();
             $table->enum('type', ['fixed', 'percentage']);
             $table->decimal('value', 10, 2);

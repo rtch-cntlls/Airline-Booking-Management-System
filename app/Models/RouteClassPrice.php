@@ -7,7 +7,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RouteClassPrice extends Model
 {
-    protected $fillable = ['route_id', 'class', 'multiplier'];
+    protected $fillable = [
+        'route_id',
+        'class',
+        'multiplier'
+    ];
 
     public function route(): BelongsTo
     {

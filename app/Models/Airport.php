@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Airport extends Model
 {
@@ -16,4 +17,15 @@ class Airport extends Model
         'country',
         'timezone',
     ];
+
+
+    public function outboundRoutes(): HasMany
+    {
+        return $this->hasMany(Route::class, 'departure_airport_id');
+    }
+
+    public function inboundRoutes(): HasMany
+    {
+        return $this->hasMany(Route::class, 'arrival_airport_id');
+    }
 }

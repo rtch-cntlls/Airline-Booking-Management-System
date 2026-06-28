@@ -32,7 +32,7 @@ class AdminfleetController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'tail_number'    => 'required|string|max:20|unique:fleet,tail_number',
+            'tail_number'    => 'required|string|max:20|unique:airplanes,tail_number',
             'model'          => 'required|string|max:250',
             'total_capacity' => 'required|integer|min:1|max:1000',
             'status'         => 'required|in:active,maintenance,retired',
@@ -47,7 +47,7 @@ class AdminfleetController extends Controller
     public function update(Request $request, Airplane $airplane)
     {
         $validated = $request->validate([
-            'tail_number'    => ['required', 'string', 'max:20', Rule::unique('fleet')->ignore($airplane->id)],
+            'tail_number'    => ['required', 'string', 'max:20', Rule::unique('airplanes')->ignore($airplane->id)],
             'model'          => 'required|string|max:250',
             'total_capacity' => 'required|integer|min:1|max:1000',
             'status'         => 'required|in:active,maintenance,retired',
