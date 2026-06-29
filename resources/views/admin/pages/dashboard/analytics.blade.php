@@ -1,77 +1,125 @@
 @extends('layout.admin')
+
 @section('content')
-<div>
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center pb-3 mb-4 border-bottom border-secondary-subtle gap-3">
-        <div>
-            <h1 class="h5 fw-bold text-dark mb-0 d-flex align-items-center gap-2 tracking-tight">
-                <i class="bi bi-graph-up-arrow text-secondary"></i>
-                Revenue Accounting & Yield Auditing Terminal
-            </h1>
-            <p class="text-secondary mb-0 small" style="font-size: 0.825rem;">Monitor real-time cash liquidation, physical segment load-factors, and airframe asset optimization indexes.</p>
+<div class="container-fluid px-0">
+    <div class="position-relative overflow-hidden rounded-4 p-4 border border-slate-200 station-hero-banner mb-4">
+        <div class="position-absolute top-0 end-0 opacity-10 translate-middle-y translate-middle-x station-hero-icon">
+            <i class="bi bi-graph-up-arrow"></i>
         </div>
-        <div class="bg-white px-3 py-1.5 rounded-2 border border-light-subtle shadow-xs font-monospace text-xs text-muted d-flex align-items-center gap-2">
-            <span class="spinner-grow spinner-grow-sm text-success" style="width: 8px; height: 8px;" role="status"></span>
-            LEDGER STATUS: SYNCHRONIZED
+        <div class="row align-items-center g-3 position-relative z-1">
+            <div class="col-12 col-md-8 text-white">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 text-uppercase font-monospace tracking-widest px-2 py-1 real-time-badge">
+                        Financial Infrastructure
+                    </span>
+                </div>
+                <h1 class="h3 fw-bold text-white mb-1 tracking-tight">Revenue & Yield Audit</h1>
+                <p class="text-slate-400 mb-0 small font-sans opacity-90">Monitor cash liquidation, physical segment load-factors, and airframe asset optimization.</p>
+            </div>
+            <div class="col-12 col-md-4 text-md-end">
+                <div class="bg-slate-900 d-inline-flex px-3 py-2 rounded-3 border border-slate-700 shadow-sm align-items-center gap-2">
+                    <span class="position-relative d-flex" style="width: 8px; height: 8px;">
+                        <span class="position-absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+                        <span class="relative inline-flex rounded-full bg-success" style="width: 8px; height: 8px;"></span>
+                    </span>
+                    <span class="text-slate-300 fw-bold font-monospace small tracking-wider" style="font-size: 0.75rem;">LEDGER: SYNCHRONIZED</span>
+                </div>
+            </div>
         </div>
     </div>
 
-    <div class="row g-3 mb-4 font-monospace text-xs">
+    <div class="row g-3 mb-4">
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="border border-light-subtle rounded-2 p-3 bg-light shadow-xs h-100 position-relative">
-                <span class="text-muted text-uppercase tracking-wider d-block mb-1" style="font-size: 0.65rem; font-weight: 700;">Gross Revenue Liquidation</span>
-                <h3 class="h4 fw-bold text-dark mb-0 font-monospace">₱{{ number_format($revenueMetrics['gross_revenue'], 2) }}</h3>
-                <span class="text-muted text-uppercase" style="font-size: 0.65rem;">[REV_ACTUAL_PHP]</span>
+            <div class="card border-gray-200 rounded-3 shadow-sm h-100 bg-white">
+                <div class="card-body p-3 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-muted fw-medium text-uppercase tracking-wider small" style="font-size: 0.7rem;">Gross Liquidation</span>
+                            <span class="badge bg-light text-secondary border border-gray-200 font-monospace" style="font-size: 0.65rem;">PHP_ACTUAL</span>
+                        </div>
+                        <h3 class="h3 fw-bold text-dark mb-0 tracking-tight">₱{{ number_format($revenueMetrics['gross_revenue'], 2) }}</h3>
+                    </div>
+                </div>
             </div>
         </div>
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="border border-light-subtle rounded-2 p-3 bg-light shadow-xs h-100 position-relative">
-                <span class="text-muted text-uppercase tracking-wider d-block mb-1" style="font-size: 0.65rem; font-weight: 700;">Confirmed Ticket Stock (Issued)</span>
-                <h3 class="h4 fw-bold text-dark mb-0 font-monospace">{{ number_format($revenueMetrics['total_bookings']) }}</h3>
-                <span class="text-muted text-uppercase" style="font-size: 0.65rem;">[SEGMENT_COUPONS_OK]</span>
+            <div class="card border-gray-200 rounded-3 shadow-sm h-100 bg-white">
+                <div class="card-body p-3 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-muted fw-medium text-uppercase tracking-wider small" style="font-size: 0.7rem;">Ticket Stock Issued</span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle font-monospace" style="font-size: 0.65rem;">OK_COUPONS</span>
+                        </div>
+                        <h3 class="h3 fw-bold text-dark mb-0 tracking-tight">{{ number_format($revenueMetrics['total_bookings']) }}</h3>
+                    </div>
+                </div>
             </div>
         </div>
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="border border-light-subtle rounded-2 p-3 bg-light shadow-xs h-100 position-relative">
-                <span class="text-muted text-uppercase tracking-wider d-block mb-1" style="font-size: 0.65rem; font-weight: 700;">Voided Coupon Outflows</span>
-                <h3 class="h4 fw-bold text-danger mb-0 font-monospace">₱{{ number_format($revenueMetrics['refunded_capital'], 2) }}</h3>
-                <span class="text-muted text-uppercase" style="font-size: 0.65rem;">[REFUNDED_AMORTIZATION]</span>
+            <div class="card border-gray-200 rounded-3 shadow-sm h-100 bg-white">
+                <div class="card-body p-3 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-muted fw-medium text-uppercase tracking-wider small" style="font-size: 0.7rem;">Voided Outflows</span>
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle font-monospace" style="font-size: 0.65rem;">REFUNDED</span>
+                        </div>
+                        <h3 class="h3 fw-bold text-danger mb-0 tracking-tight">₱{{ number_format($revenueMetrics['refunded_capital'], 2) }}</h3>
+                    </div>
+                </div>
             </div>
         </div>
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="border border-light-subtle rounded-2 p-3 bg-light shadow-xs h-100 position-relative">
-                <span class="text-muted text-uppercase tracking-wider d-block mb-1" style="font-size: 0.65rem; font-weight: 700;">Purged Booking Dispositions</span>
-                <h3 class="h4 fw-bold text-muted mb-0 font-monospace">{{ number_format($revenueMetrics['cancelled_count']) }}</h3>
-                <span class="text-muted text-uppercase" style="font-size: 0.65rem;">[PNR_STATUS_CANCEL]</span>
+            <div class="card border-gray-200 rounded-3 shadow-sm h-100 bg-white">
+                <div class="card-body p-3 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-muted fw-medium text-uppercase tracking-wider small" style="font-size: 0.7rem;">Purged Dispositions</span>
+                            <span class="badge bg-light text-muted border border-gray-200 font-monospace" style="font-size: 0.65rem;">PNR_CNCL</span>
+                        </div>
+                        <h3 class="h3 fw-bold text-secondary mb-0 tracking-tight">{{ number_format($revenueMetrics['cancelled_count']) }}</h3>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
     <div class="row g-4">
         <div class="col-12 col-xl-6">
-            <div class="border border-secondary-subtle rounded-1 overflow-hidden bg-white shadow-xs">
+            <div class="card border-gray-200 rounded-3 shadow-sm overflow-hidden bg-white">
+                <div class="card-header bg-white border-bottom border-gray-200 py-3 px-3 d-flex align-items-center justify-content-between">
+                    <div>
+                        <h2 class="h6 fw-bold text-dark mb-0">Cabin Yield Balancer</h2>
+                        <p class="text-muted mb-0 small" style="font-size: 0.75rem;">Performance broken down by ticket class configuration.</p>
+                    </div>
+                </div>
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0 text-xs font-monospace">
-                        <thead class="bg-dark text-light border-bottom border-secondary text-uppercase tracking-wider" style="font-size: 0.68rem; font-weight: 700;">
+                    <table class="table align-middle mb-0 custom-dashboard-table">
+                        <thead>
                             <tr>
-                                <th style="padding: 10px 16px;">CABIN_CLASS_ID</th>
-                                <th style="padding: 10px 16px;" class="text-center">COUPONS_ISSUED</th>
-                                <th style="padding: 10px 16px;" class="text-center">GROSS_LIQUIDATION</th>
-                                <th style="padding: 10px 16px;" class="text-end">UNIT_YIELD_AVG</th>
+                                <th scope="col" class="text-uppercase tracking-wider">Cabin Class</th>
+                                <th scope="col" class="text-center text-uppercase tracking-wider">Coupons Issued</th>
+                                <th scope="col" class="text-center text-uppercase tracking-wider">Gross Liquidation</th>
+                                <th scope="col" class="text-end text-uppercase tracking-wider">Avg Unit Yield</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y text-dark">
+                        <tbody>
                             @foreach($yieldByClass as $yield)
-                                <tr class="revenue-row">
-                                    <td style="padding: 12px 16px;" class="fw-bold text-dark text-uppercase">
-                                        <i class="bi bi-tag-fill text-secondary me-1.5"></i>[{{ substr($yield->class, 0, 1) }}] {{ $yield->class }}
+                                <tr>
+                                    <td class="fw-semibold text-dark">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge bg-light text-secondary border border-gray-200 rounded font-monospace" style="padding: 0.25rem 0.4rem;">
+                                                {{ substr($yield->class, 0, 1) }}
+                                            </span>
+                                            {{ $yield->class }}
+                                        </div>
                                     </td>
-                                    <td style="padding: 12px 16px;" class="text-center text-secondary">
+                                    <td class="text-center text-secondary font-monospace">
                                         {{ sprintf('%04d', $yield->tickets_issued) }}
                                     </td>
-                                    <td style="padding: 12px 16px;" class="text-center fw-bold text-primary">
+                                    <td class="text-center fw-semibold text-dark font-monospace">
                                         ₱{{ number_format($yield->gross_sales, 2) }}
                                     </td>
-                                    <td style="padding: 12px 16px;" class="text-end fw-bold text-success">
+                                    <td class="text-end fw-bold text-success font-monospace">
                                         ₱{{ number_format($yield->average_yield, 2) }}
                                     </td>
                                 </tr>
@@ -79,75 +127,63 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="border-top border-light-subtle p-2.5 bg-light d-flex justify-content-between align-items-center" style="font-size: 0.68rem; font-weight: 500;">
-                    <div class="text-secondary text-uppercase font-monospace text-xs">
-                        METRIC SET: CABIN_YIELD_BALANCER
-                    </div>
-                </div>
             </div>
         </div>
 
         <div class="col-12 col-xl-6">
-            <div class="border border-secondary-subtle rounded-1 overflow-hidden bg-white shadow-xs">
+            <div class="card border-gray-200 rounded-3 shadow-sm overflow-hidden bg-white">
+                <div class="card-header bg-white border-bottom border-gray-200 py-3 px-3 d-flex align-items-center justify-content-between">
+                    <div>
+                        <h2 class="h6 fw-bold text-dark mb-0">Sector Volume Performance</h2>
+                        <p class="text-muted mb-0 small" style="font-size: 0.75rem;">Calculated output optimized against distance metrics.</p>
+                    </div>
+                </div>
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0 text-xs font-monospace">
-                        <thead class="bg-dark text-light border-bottom border-secondary text-uppercase tracking-wider" style="font-size: 0.68rem; font-weight: 700;">
+                    <table class="table align-middle mb-0 custom-dashboard-table">
+                        <thead>
                             <tr>
-                                <th style="padding: 10px 16px;">ROUTE_SECTOR_PAIR</th>
-                                <th style="padding: 10px 16px;" class="text-center">DISTANCE_STAGE</th>
-                                <th style="padding: 10px 16px;" class="text-end">CALCULATED_REVENUE_OUTPUT</th>
+                                <th scope="col" class="text-uppercase tracking-wider">Route Sector Pair</th>
+                                <th scope="col" class="text-center text-uppercase tracking-wider">Distance Stage</th>
+                                <th scope="col" class="text-end text-uppercase tracking-wider">Calculated Revenue Output</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y text-dark">
+                        <tbody>
                             @forelse($topRoutes as $route)
-                                <tr class="revenue-row">
-                                    <td style="padding: 12px 16px;">
-                                        <div class="d-flex align-items-center gap-1.5">
-                                            <span class="fw-bold bg-light text-dark px-2 py-0.5 rounded border border-secondary border-opacity-25 shadow-inner" style="font-size: 0.75rem; letter-spacing: 0.05em;">
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="fw-bold bg-dark text-white px-2 py-1 rounded small tracking-wider font-monospace" style="font-size: 0.725rem;">
                                                 {{ strtoupper($route->departureAirport->iata_code) }}
                                             </span>
-                                            <i class="bi bi-arrow-right text-muted small mx-0.5"></i>
-                                            <span class="fw-bold bg-light text-dark px-2 py-0.5 rounded border border-secondary border-opacity-25 shadow-inner" style="font-size: 0.75rem; letter-spacing: 0.05em;">
+                                            <i class="bi bi-arrow-right text-muted small"></i>
+                                            <span class="fw-bold bg-dark text-white px-2 py-1 rounded small tracking-wider font-monospace" style="font-size: 0.725rem;">
                                                 {{ strtoupper($route->arrivalAirport->iata_code) }}
                                             </span>
                                         </div>
                                     </td>
-                                    <td style="padding: 12px 16px;" class="text-center text-secondary">
-                                        {{ sprintf('%04d', $route->distance_miles) }} NM
+                                    <td class="text-center text-secondary font-monospace">
+                                        {{ sprintf('%04d', $route->distance_miles) }} <span class="small text-muted font-sans ms-0">NM</span>
                                     </td>
-                                    <td style="padding: 12px 16px;" class="text-end fw-bold text-dark card-title h6 mb-0">
+                                    <td class="text-end fw-bold text-dark font-monospace">
                                         ₱{{ number_format($route->route_revenue, 2) }}
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3" class="text-center py-5 text-muted text-uppercase font-monospace text-xs" style="background-color: #fafafa;">
-                                        <i class="bi bi-slash-square d-block mb-2 text-secondary fs-4"></i>
-                                        [SYS_ALERT]: No localized flight segment accounting matches tracked down.
+                                    <td colspan="3" class="text-center py-5 text-muted bg-light bg-opacity-50">
+                                        <div class="py-3">
+                                            <i class="bi bi-exclamation-circle text-secondary fs-3 d-block mb-2"></i>
+                                            <span class="fw-medium text-secondary d-block">No Active Tractions Captured</span>
+                                            <span class="small text-muted">Localized flight segment accounting matches standard zero track records.</span>
+                                        </div>
                                     </td>
                                 </tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
-                <div class="border-top border-light-subtle p-2.5 bg-light d-flex justify-content-between align-items-center" style="font-size: 0.68rem; font-weight: 500;">
-                    <div class="text-secondary text-uppercase font-monospace text-xs">
-                        METRIC SET: SECTOR_VOLUME_PERFORMANCE
-                    </div>
-                </div>
             </div>
         </div>
     </div>
 </div>
-
-<style>
-.shadow-xs { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
-.text-xs { font-size: 0.725rem !important; }
-.revenue-row:hover { background-color: rgba(0, 0, 0, 0.015) !important; }
-
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #f1f1f1; }
-::-webkit-scrollbar-thumb { background: #ccc; border-radius: 2px; }
-::-webkit-scrollbar-thumb:hover { background: #999; }
-</style>
 @endsection

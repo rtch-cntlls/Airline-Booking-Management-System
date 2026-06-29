@@ -1,0 +1,22 @@
+.text-slate-900 { color: #0f172a !important; }
+.text-slate-800 { color: #1e293b !important; }
+.text-slate-700 { color: #334155 !important; }
+.text-slate-600 { color: #475569 !important; }
+.text-slate-500 { color: #64748b !important; }
+.text-slate-400 { color: #94a3b8 !important; }
+.bg-slate-900 { background-color: #0f172a !important; }
+.bg-slate-50 { background-color: #f8fafc !important; }
+.border-slate-200 { border-color: #e2e8f0 !important; }
+.border-slate-100 { border-color: #f1f5f9 !important; }
+.font-sans { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
+.station-hero-banner { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+.station-hero-icon { font-size: 8rem; color: #38bdf8; }
+.btn-action-glow { background: #ffffff !important; color: #0f172a !important; border: 1px solid #e2e8f0 !important; }
+.btn-action-glow:hover { background: #0f172a !important; color: #ffffff !important; }
+.search-input-group .form-control:focus { box-shadow: none; border-color: #e2e8f0; }
+.header-indicator-pill-dark { width: 4px; height: 16px; background-color: #0f172a; }
+.core-sector-table thead th { background-color: #fafafa !important; color: #475569 !important; font-size: 0.68rem !important; padding: 14px 20px !important; text-transform: uppercase; }
+.core-sector-table tbody td { padding: 14px 20px !important; }
+.table-cell-ref { font-size: 0.725rem; }
+.alert-modern-success { background-color: #f0fdf4 !important; border-color: #bbf7d0 !important; color: #166534 !important; }
+.alert-modern-danger { background-color: #fef2f2 !important; border-color: #fecaca !important; color: #991b1b !important; }

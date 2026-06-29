@@ -11,6 +11,13 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="stylesheet" href="{{ asset('style/admin.css') }}">
     <link rel="stylesheet" href="{{ asset('style/custom.css') }}">
+    <link rel="stylesheet" href="{{ asset('style/admin/analytics.css') }}">
+    <link rel="stylesheet" href="{{ asset('style/admin/dispatch.css') }}">
+    <link rel="stylesheet" href="{{ asset('style/admin/route.css') }}">
+    <link rel="stylesheet" href="{{ asset('style/admin/station.css') }}">
+    <link rel="stylesheet" href="{{ asset('style/admin/fleet.css') }}">
+    <link rel="stylesheet" href="{{ asset('style/admin/seats.css') }}">
+    <link rel="stylesheet" href="{{ asset('style/admin/reservation.css') }}">
 </head>
 <body>
 

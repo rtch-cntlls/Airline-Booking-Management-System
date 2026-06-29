@@ -1,82 +1,144 @@
 @extends('layout.admin')
+
 @section('content')
-<div>
-    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center pb-3 mb-4 border-bottom border-secondary-subtle gap-3">
-        <div>
-            <h1 class="h5 fw-bold text-dark mb-0 d-flex align-items-center gap-2 tracking-tight">
-                <i class="bi bi-grid-3x3-gap-fill text-secondary"></i>
-                LOPA Fleet Allocation Matrix
-            </h1>
-            <p class="text-secondary mb-0 small" style="font-size: 0.825rem;">Authorized master directory for airframe structural configurations, passenger accommodation layouts, and seating charts.</p>
+<div class="container-fluid px-0">
+    <div class="position-relative overflow-hidden rounded-4 mb-4 p-4 border border-slate-200 fleet-hero-banner">
+        <div class="position-absolute top-0 end-0 opacity-10 translate-middle-y translate-middle-x fleet-hero-icon">
+            <i class="bi bi-grid-3x3-gap-fill"></i>
         </div>
-        <div class="bg-white px-3 py-1.5 rounded-2 border border-light-subtle shadow-xs font-monospace text-xs text-muted">
-            <span class="spinner-grow spinner-grow-sm text-success me-1.5" style="width: 8px; height: 8px;" role="status"></span>
-            NETWORK NODE: ACTIVE_OPERATIONS
+        <div class="row align-items-center g-3 position-relative z-1">
+            <div class="col-12 text-white">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 text-uppercase font-monospace tracking-widest px-2 py-1 real-time-badge">
+                        Airframe Node Registry
+                    </span>
+                    <span class="position-relative d-flex align-items-center gap-1 ms-2 text-slate-400 small font-monospace">
+                        <span class="relative inline-flex rounded-full bg-success live-node-pulse"></span>
+                        ACTIVE_OPERATIONS
+                    </span>
+                </div>
+                <h1 class="h3 fw-bold text-white mb-1 tracking-tight">LOPA Fleet Allocation Matrix</h1>
+                <p class="text-slate-400 mb-0 small font-sans opacity-90">Authorized master directory for airframe structural configurations, physical passenger accommodation layouts, and layout seating charts.</p>
+            </div>
         </div>
     </div>
 
-    <div class="row g-3">
-        @foreach($fleet as $plane)
-            @php
-                $hasConfig = $plane->seats_count > 0;
-                $compliancePct = $hasConfig ? min(($plane->seats_count / $plane->total_capacity) * 100, 100) : 0;
-            @endphp
-            <div class="col-12 col-md-6 col-xl-4">
-                <div class="card h-100 border-secondary-subtle shadow-xs bg-white rounded-1 overflow-hidden transition-all hover-card-lift">
-                    
-                    <div class="bg-dark text-light px-3 py-2 d-flex justify-content-between align-items-center border-bottom border-secondary">
-                        <span class="font-monospace fw-bold bg-secondary bg-opacity-25 text-white px-2 py-0.5 rounded border border-light border-opacity-10 text-xs" style="letter-spacing: 0.05em;">
-                            {{ strtoupper($plane->tail_number) }}
-                        </span>
-                        <span class="badge {{ $hasConfig ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle' }} font-monospace px-2 py-0.5 rounded text-xs fw-bold" style="font-size: 0.65rem;">
-                            {{ $hasConfig ? '[SYS_ACTIVE]' : '[LOPA_UNMAPPED]' }}
-                        </span>
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="card border-slate-200 rounded-3 shadow-sm bg-white">
+                <div class="card-body p-3 d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-uppercase fw-semibold text-slate-400 tracking-wider font-monospace d-block mb-1" style="font-size: 0.7rem;">Total Assets Managed</span>
+                        <h3 class="h3 fw-bold text-slate-900 mb-0 font-monospace tracking-tight">{{ sprintf('%02d', count($fleet)) }}</h3>
                     </div>
-                    
-                    <div class="card-body d-flex flex-column justify-content-between p-3">
-                        <div>
-                            <div class="mb-3">
-                                <span class="text-muted text-uppercase tracking-widest d-block font-monospace" style="font-size: 0.6rem; font-weight: 700;">Airframe Profile Classification</span>
-                                <h5 class="h6 text-dark fw-bold mb-0 font-monospace text-uppercase" style="letter-spacing: 0.02em;">{{ $plane->model }}</h5>
-                            </div>
-
-                            <div class="p-3 bg-light rounded border border-secondary border-opacity-10 mb-2 font-monospace text-xs">
-                                <div class="d-flex justify-content-between align-items-center mb-1 text-secondary">
-                                    <span>STRUCTURAL LIMIT:</span>
-                                    <span class="text-dark fw-bold">{{ number_format($plane->total_capacity) }} PAX</span>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center mb-2 text-secondary">
-                                    <span>SYSTEMIC ALLOCATION:</span>
-                                    <span class="{{ $hasConfig ? 'text-dark fw-bold' : 'text-danger fw-bold' }}">{{ number_format($plane->seats_count) }} NODES</span>
-                                </div>
-
-                                <div class="progress rounded-0 bg-secondary-subtle" style="height: 4px;">
-                                    <div class="progress-bar {{ $compliancePct > 100 ? 'bg-danger' : 'bg-dark' }}" role="progressbar" style="width: {{ $compliancePct }}%"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="pt-2 mt-2 border-top border-light-subtle">
-                            <a href="{{ route('admin.seats.configure', $plane->id) }}" class="btn {{ $hasConfig ? 'btn-outline-dark' : 'btn-dark' }} btn-sm w-100 font-monospace text-uppercase fw-bold text-xs py-2 tracking-wide shadow-xs rounded-1">
-                                <i class="bi bi-terminal-fill me-1.5"></i>
-                                {{ $hasConfig ? 'Execute LOPA Modification [F4]' : 'Initialize Core Structure [F4]' }}
-                            </a>
-                        </div>
+                    <div class="bg-slate-50 text-slate-500 rounded-3 p-2 border border-slate-100">
+                        <i class="bi bi-airplane fs-4"></i>
                     </div>
                 </div>
             </div>
-        @endforeach
+        </div>
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="card border-slate-200 rounded-3 shadow-sm bg-white">
+                <div class="card-body p-3 d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-uppercase fw-semibold text-slate-400 tracking-wider font-monospace d-block mb-1" style="font-size: 0.7rem;">Mapped Configurations</span>
+                        <h3 class="h3 fw-bold text-success mb-0 font-monospace tracking-tight">
+                            {{ sprintf('%02d', $fleet->filter(fn($p) => $p->seats_count > 0)->count()) }}
+                        </h3>
+                    </div>
+                    <div class="bg-success-subtle bg-opacity-20 text-success rounded-3 p-2 border border-success-subtle border-opacity-30">
+                        <i class="bi bi-check-circle fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-xl-4">
+            <div class="card border-slate-200 rounded-3 shadow-sm bg-white">
+                <div class="card-body p-3 d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-uppercase fw-semibold text-slate-400 tracking-wider font-monospace d-block mb-1" style="font-size: 0.7rem;">Pending Initialization</span>
+                        <h3 class="h3 fw-bold text-danger mb-0 font-monospace tracking-tight">
+                            {{ sprintf('%02d', $fleet->filter(fn($p) => $p->seats_count == 0)->count()) }}
+                        </h3>
+                    </div>
+                    <div class="bg-danger-subtle bg-opacity-20 text-danger rounded-3 p-2 border border-danger-subtle border-opacity-30">
+                        <i class="bi bi-exclamation-triangle fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-slate-200 rounded-4 shadow-sm overflow-hidden bg-white">
+        <div class="card-header bg-white border-bottom border-slate-100 py-3 px-4">
+            <div class="d-flex align-items-center gap-2">
+                <div class="header-indicator-pill-dark rounded-pill"></div>
+                <h2 class="h6 fw-bold text-slate-900 mb-0 font-sans">Corporate Airframe Fleet Distribution Ledger</h2>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 fleet-sector-table">
+                <thead>
+                    <tr>
+                        <th scope="col" style="width: 15%;">Tail Registry No.</th>
+                        <th scope="col" style="width: 25%;">Model & Profile Classification</th>
+                        <th scope="col" style="width: 20%;">Structural Capacity Limit</th>
+                        <th scope="col" style="width: 25%;">Systemic Allocation Node Map</th>
+                        <th scope="col" style="width: 15%;" class="text-end">Task Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($fleet as $plane)
+                        @php
+                            $hasConfig = $plane->seats_count > 0;
+                            $compliancePct = $hasConfig ? min(($plane->seats_count / $plane->total_capacity) * 100, 100) : 0;
+                        @endphp
+                        <tr>
+                            <td>
+                                <span class="fw-bold bg-slate-900 text-white px-2 py-1 rounded-2 font-monospace tracking-wider shadow-sm d-inline-block text-xs">
+                                    {{ strtoupper($plane->tail_number) }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="bg-slate-50 border border-slate-100 p-2 rounded-2 text-slate-500">
+                                        <i class="bi bi-layers-half"></i>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-800 fw-bold d-block text-uppercase font-monospace mb-0" style="font-size: 0.825rem; letter-spacing: 0.02em;">{{ $plane->model }}</span>
+                                        <span class="badge {{ $hasConfig ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle' }} font-monospace rounded-pill" style="font-size: 0.625rem; font-weight: 600; padding: 0.15rem 0rem;">
+                                            {{ $hasConfig ? 'ACTIVE_MAP' : 'UNMAPPED_NODE' }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="font-monospace text-slate-700 fw-semibold">
+                                    <i class="bi bi-people text-slate-400 me-1"></i> {{ number_format($plane->total_capacity) }} <span class="text-slate-400 font-sans fw-normal ms-0 small">PAX</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="pe-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-1 font-monospace text-slate-500" style="font-size: 0.7rem;">
+                                        <span>Allocated: {{ number_format($plane->seats_count) }} Nodes</span>
+                                        <span class="fw-bold {{ $compliancePct >= 100 ? 'text-dark' : 'text-slate-400' }}">{{ number_format($compliancePct, 0) }}%</span>
+                                    </div>
+                                    <div class="progress rounded-pill bg-slate-100" style="height: 5px;">
+                                        <div class="progress-bar {{ !$hasConfig ? 'bg-danger' : ($compliancePct > 100 ? 'bg-warning' : 'bg-slate-900') }} rounded-pill" role="progressbar" style="width: {{ $compliancePct ?: 5 }}%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ route('admin.seats.configure', $plane->id) }}" class="btn {{ $hasConfig ? 'btn-action-modify' : 'btn-action-initiate' }} px-3 py-1 rounded-2 font-monospace tracking-wide d-inline-flex align-items-center gap-1" style="font-size: 0.725rem; font-weight: 600;">
+                                    <i class="bi {{ $hasConfig ? 'bi-sliders' : 'bi-plus-circle' }}"></i>
+                                    {{ $hasConfig ? 'Modify LOPA' : 'Initialize' }}
+                                </a>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
-
-<style>
-.shadow-xs { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
-.text-xs { font-size: 0.725rem !important; }
-.transition-all { transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1); }
-
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #f1f1f1; }
-::-webkit-scrollbar-thumb { background: #ccc; border-radius: 2px; }
-::-webkit-scrollbar-thumb:hover { background: #999; }
-</style>
 @endsection

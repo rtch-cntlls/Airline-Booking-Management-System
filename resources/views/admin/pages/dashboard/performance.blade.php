@@ -1,121 +1,152 @@
 @extends('layout.admin')
+
 @section('content')
-<div>
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center pb-3 mb-4 border-bottom border-secondary-subtle gap-3">
-        <div>
-            <h1 class="h5 fw-bold text-dark mb-0 d-flex align-items-center gap-2 tracking-tight">
-                <i class="bi bi-activity text-secondary"></i>
-                AOCC Network Telemetry Terminal
-            </h1>
-            <p class="text-secondary mb-0 small" style="font-size: 0.825rem;">Monitor live global air operations network throughput, real-time schedule stability metrics, and systemic disruption vectors.</p>
+<div class="container-fluid px-0">
+    <div class="position-relative overflow-hidden rounded-4 p-4 border border-slate-200 station-hero-banner mb-4">
+        <div class="position-absolute top-0 end-0 opacity-10 translate-middle-y translate-middle-x station-hero-icon">
+            <i class="bi bi-broadcast"></i>
         </div>
-        <div class="bg-white px-3 py-1.5 rounded-2 border border-light-subtle shadow-xs font-monospace text-xs text-muted d-flex align-items-center gap-2">
-            <span class="spinner-grow spinner-grow-sm text-primary" style="width: 8px; height: 8px;" role="status"></span>
-            STREAMING FEED: REFRESH_OK
-        </div>
-    </div>
-
-    <div class="row g-3 mb-4 font-monospace text-xs">
-        <div class="col-6 col-xl-3">
-            <div class="border border-light-subtle rounded-2 p-3 bg-light shadow-xs h-100">
-                <span class="text-uppercase tracking-wider d-block mb-1 text-muted" style="font-size: 0.65rem; font-weight: 700;">Network Throughput Volume</span>
-                <div class="d-flex align-items-baseline gap-2">
-                    <h3 class="fw-bold text-dark font-monospace mb-0 h4">{{ number_format($networkMetrics['total_flights']) }}</h3>
-                    <span class="text-muted small" style="font-size: 0.725rem;">Sectors Logged</span>
+        <div class="row align-items-center g-3 position-relative z-1">
+            <div class="col-12 col-md-8 text-white">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 text-uppercase font-monospace tracking-widest px-2 py-1 real-time-badge">
+                        Network Infrastructure Matrix
+                    </span>
                 </div>
+                <h1 class="h3 fw-bold text-white mb-1 tracking-tight">Network Telemetry Center</h1>
+                <p class="text-slate-400 mb-0 small font-sans opacity-90">Monitor live air operations network throughput, real-time schedule stability metrics, and systemic disruptions.</p>
             </div>
-        </div>
-        <div class="col-6 col-xl-3">
-            <div class="rounded-2 p-3 bg-white shadow-xs h-100">
-                <span class="text-uppercase tracking-wider d-block mb-1 text-muted" style="font-size: 0.65rem; font-weight: 700;">On-Time Performance (OTP)</span>
-                <div class="d-flex align-items-baseline gap-2">
-                    <h3 class="fw-bold text-success font-monospace mb-0 h4">{{ $networkMetrics['on_time_rate'] }}%</h3>
-                    <span class="badge bg-success-subtle text-success border border-success-subtle px-1.5 py-0.5 rounded text-xs" style="font-size: 0.65rem;">SYS_NOMINAL</span>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-xl-3">
-            <div class="rounded-2 p-3 bg-white shadow-xs h-100">
-                <span class="text-uppercase tracking-wider d-block mb-1 text-muted" style="font-size: 0.65rem; font-weight: 700;">Active Disruption Delays</span>
-                <div class="d-flex align-items-baseline gap-2">
-                    <h3 class="fw-bold text-warning font-monospace mb-0 h4">{{ sprintf('%02d', $networkMetrics['delayed_count']) }}</h3>
-                    <span class="text-muted small" style="font-size: 0.725rem;">Nodes Affected</span>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-xl-3">
-            <div class="rounded-2 p-3 bg-white shadow-xs h-100">
-                <span class="text-uppercase tracking-wider d-block mb-1 text-muted" style="font-size: 0.65rem; font-weight: 700;">Cancellations Enforced</span>
-                <div class="d-flex align-items-baseline gap-2">
-                    <h3 class="fw-bold text-danger font-monospace mb-0 h4">{{ sprintf('%02d', $networkMetrics['cancelled_count']) }}</h3>
-                    <span class="text-muted small" style="font-size: 0.725rem;">Frames Dropped</span>
+            <div class="col-12 col-md-4 text-md-end">
+                <div class="bg-slate-900 bg-opacity-50 border border-white border-opacity-10 px-3 py-2 rounded-3 d-inline-flex align-items-center gap-2">
+                    <span class="position-relative d-flex" style="width: 8px; height: 8px;">
+                        <span class="animate-ping position-absolute h-full w-full rounded-full bg-success opacity-75"></span>
+                        <span class="relative rounded-full bg-success" style="width: 8px; height: 8px;"></span>
+                    </span>
+                    <span class="text-white fw-bold font-monospace small" style="font-size: 0.75rem;">LIVE FEED: CONNECTED</span>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="border border-secondary-subtle rounded-1 overflow-hidden bg-white shadow-xs mb-4">
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-gray-200 rounded-3 shadow-sm h-100 bg-white">
+                <div class="card-body p-3">
+                    <span class="text-muted fw-medium text-uppercase tracking-wider d-block mb-2" style="font-size: 0.7rem;">Network Throughput</span>
+                    <div class="d-flex align-items-baseline gap-2">
+                        <h3 class="h3 fw-bold text-dark mb-0 tracking-tight font-monospace">{{ number_format($networkMetrics['total_flights']) }}</h3>
+                        <span class="text-muted small font-sans" style="font-size: 0.75rem;">Logged Sectors</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-gray-200 rounded-3 shadow-sm h-100 bg-white">
+                <div class="card-body p-3">
+                    <span class="text-muted fw-medium text-uppercase tracking-wider d-block mb-2" style="font-size: 0.7rem;">On-Time Performance (OTP)</span>
+                    <div class="d-flex align-items-baseline gap-2">
+                        <h3 class="h3 fw-bold text-success mb-0 tracking-tight font-monospace">{{ $networkMetrics['on_time_rate'] }}%</h3>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle font-sans" style="font-size: 0.65rem; font-weight: 600;">NOMINAL</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-gray-200 rounded-3 shadow-sm h-100 bg-white">
+                <div class="card-body p-3">
+                    <span class="text-muted fw-medium text-uppercase tracking-wider d-block mb-2" style="font-size: 0.7rem;">Active Delays</span>
+                    <div class="d-flex align-items-baseline gap-2">
+                        <h3 class="h3 fw-bold text-warning mb-0 tracking-tight font-monospace">{{ sprintf('%02d', $networkMetrics['delayed_count']) }}</h3>
+                        <span class="text-muted small font-sans" style="font-size: 0.75rem;">Affected Nodes</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-gray-200 rounded-3 shadow-sm h-100 bg-white">
+                <div class="card-body p-3">
+                    <span class="text-muted fw-medium text-uppercase tracking-wider d-block mb-2" style="font-size: 0.7rem;">Enforced Cancellations</span>
+                    <div class="d-flex align-items-baseline gap-2">
+                        <h3 class="h3 fw-bold text-danger mb-0 tracking-tight font-monospace">{{ sprintf('%02d', $networkMetrics['cancelled_count']) }}</h3>
+                        <span class="text-muted small font-sans" style="font-size: 0.75rem;">Dropped Frames</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-gray-200 rounded-3 shadow-sm overflow-hidden bg-white mb-4">
+        <div class="card-header bg-white border-bottom border-gray-200 py-3 px-3">
+            <h2 class="h6 fw-bold text-dark mb-0">Route Sector Corridors Overview</h2>
+            <p class="text-muted mb-0 small" style="font-size: 0.75rem;">Real-time breakdown of aggregate flight paths and operational health scores.</p>
+        </div>
+        
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 text-xs font-monospace">
-                <thead class="bg-dark text-light border-bottom border-secondary text-uppercase tracking-wider" style="font-size: 0.68rem; font-weight: 700;">
+            <table class="table align-middle mb-0 custom-telemetry-table">
+                <thead>
                     <tr>
-                        <th style="width: 30%; padding: 10px 16px;">SECTOR LOG FLIGHT PATH (DEP &rarr; ARR)</th>
-                        <th style="width: 18%; padding: 10px 16px;">NETWORK VOLUME</th>
-                        <th style="width: 15%; padding: 10px 16px;">DELAYED NODES</th>
-                        <th style="width: 15%; padding: 10px 16px;">CANCELLED NODES</th>
-                        <th style="width: 22%; padding: 10px 16px;" class="text-end">NETWORK RELIABILITY INDEX (NRI)</th>
+                        <th scope="col" style="width: 32%;" class="text-uppercase tracking-wider">Flight Path Sector Corridor</th>
+                        <th scope="col" style="width: 18%;" class="text-uppercase tracking-wider">Network Volume</th>
+                        <th scope="col" style="width: 15%;" class="text-uppercase tracking-wider">Delayed Nodes</th>
+                        <th scope="col" style="width: 15%;" class="text-uppercase tracking-wider">Cancelled Nodes</th>
+                        <th scope="col" style="width: 20%;" class="text-end text-uppercase tracking-wider">Reliability Index (NRI)</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y text-dark">
+                <tbody>
                     @forelse($routePerformance as $rp)
                         @php 
                             $disrupted = $rp->delayed_flights + $rp->cancelled_flights;
                             $reliability = $rp->aggregate_flights > 0 ? (($rp->aggregate_flights - $disrupted) / $rp->aggregate_flights) * 100 : 100;
                             
-                            $statusColor = 'text-success border-success-subtle bg-success-subtle';
+                            $badgeStyle = 'bg-success-subtle text-success border-success-subtle';
                             if ($reliability < 75) {
-                                $statusColor = 'text-danger border-danger-subtle bg-danger-subtle';
+                                $badgeStyle = 'bg-danger-subtle text-danger border-danger-subtle';
                             } elseif ($reliability < 90) {
-                                $statusColor = 'text-warning border-warning-subtle bg-warning-subtle';
+                                $badgeStyle = 'bg-warning-subtle text-warning border-warning-subtle';
                             }
                         @endphp
-                        <tr class="telemetry-row">
-                            <td style="padding: 12px 16px;">
-                                <div class="d-flex align-items-center gap-1.5 mb-1">
-                                    <span class="fw-bold bg-light text-dark px-2 py-0.5 rounded border border-secondary border-opacity-25 shadow-inner" style="font-size: 0.75rem; letter-spacing: 0.05em;">
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="fw-bold bg-dark text-white px-2 py-0 rounded font-monospace" style="font-size: 0.725rem; letter-spacing: 0.05em;">
                                         {{ strtoupper($rp->departureAirport->iata_code) }}
                                     </span>
-                                    <i class="bi bi-arrow-right text-muted small mx-1"></i>
-                                    <span class="fw-bold bg-light text-dark px-2 py-0.5 rounded border border-secondary border-opacity-25 shadow-inner" style="font-size: 0.75rem; letter-spacing: 0.05em;">
+                                    <i class="bi bi-arrow-right text-muted small"></i>
+                                    <span class="fw-bold bg-dark text-white px-2 py-0 rounded font-monospace" style="font-size: 0.725rem; letter-spacing: 0.05em;">
                                         {{ strtoupper($rp->arrivalAirport->iata_code) }}
                                     </span>
                                 </div>
-                                <span class="text-muted text-uppercase font-sans" style="font-size: 0.68rem; font-weight: 500;">{{ $rp->departureAirport->city }} &rarr; {{ $rp->arrivalAirport->city }}</span>
+                                <div class="text-muted font-sans text-xs" style="font-weight: 400; font-size: 0.75rem;">
+                                    {{ $rp->departureAirport->city }} to {{ $rp->arrivalAirport->city }}
+                                </div>
                             </td>
-                            <td style="padding: 12px 16px;" class="text-dark fw-bold">
-                                {{ sprintf('%03d', $rp->aggregate_flights) }} <span class="text-muted fw-normal font-sans" style="font-size: 0.7rem;">Legs</span>
+                            <td class="fw-semibold text-dark font-monospace">
+                                {{ sprintf('%03d', $rp->aggregate_flights) }} <span class="text-muted fw-normal font-sans ms-0" style="font-size: 0.7rem;">Legs</span>
                             </td>
-                            <td style="padding: 12px 16px;">
-                                <span class="{{ $rp->delayed_flights > 0 ? 'text-warning fw-bold' : 'text-muted opacity-50' }}">
+                            <td>
+                                <span class="font-monospace {{ $rp->delayed_flights > 0 ? 'text-warning fw-bold' : 'text-muted opacity-50' }}">
                                     {{ sprintf('%02d', $rp->delayed_flights) }}
                                 </span>
                             </td>
-                            <td style="padding: 12px 16px;">
-                                <span class="{{ $rp->cancelled_flights > 0 ? 'text-danger fw-bold' : 'text-muted opacity-50' }}">
+                            <td>
+                                <span class="font-monospace {{ $rp->cancelled_flights > 0 ? 'text-danger fw-bold' : 'text-muted opacity-50' }}">
                                     {{ sprintf('%02d', $rp->cancelled_flights) }}
                                 </span>
                             </td>
-                            <td style="padding: 12px 16px;" class="text-end">
-                                <span class="badge border px-2.5 py-1 rounded fw-bold text-xs {{ $statusColor }}">
+                            <td class="text-end">
+                                <span class="badge border px-2 py-1 rounded-2 font-monospace fw-bold {{ $badgeStyle }}" style="font-size: 0.75rem;">
                                     {{ number_format($reliability, 1) }}%
                                 </span>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center py-5 text-muted text-uppercase font-monospace text-xs" style="background-color: #fafafa;">
-                                <i class="bi bi-slash-square d-block mb-2 text-secondary fs-4"></i>
-                                [SYS_EMPTY]: No route telemetry frames captured over monitored sector corridors.
+                            <td colspan="5" class="text-center py-5 text-muted bg-light bg-opacity-50">
+                                <div class="py-3">
+                                    <i class="bi bi-exclamation-triangle text-secondary fs-3 d-block mb-2"></i>
+                                    <span class="fw-medium text-secondary d-block">No Core Corridors Tracked</span>
+                                    <span class="small text-muted font-sans">No route telemetry metrics are actively passing through monitored sectors.</span>
+                                </div>
                             </td>
                         </tr>
                     @endforelse
@@ -123,26 +154,14 @@
             </table>
         </div>
 
-        <div class="border-top border-light-subtle p-3 bg-light d-flex justify-content-between align-items-center" style="font-size: 0.7rem; font-weight: 500;">
-            <div class="text-secondary text-uppercase font-monospace text-xs">
-                DATASTREAM SECURITY STATUS: ENCRYPTED_STABLE
+        <div class="card-footer bg-light bg-opacity-50 border-top border-gray-200 py-2 px-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+            <div class="text-secondary font-monospace small tracking-wider" style="font-size: 0.7rem; font-weight: 500;">
+                SECURITY STATUS: SECURE_ENCRYPTED_LINK
             </div>
-            <div class="text-muted text-xs font-monospace">
-                REGISTRY_COUNT: {{ sprintf('%03d', count($routePerformance)) }} [SYS_OK]
+            <div class="text-muted font-monospace small" style="font-size: 0.7rem;">
+                REGISTRY_STREAM_COUNT: {{ sprintf('%03d', count($routePerformance)) }}
             </div>
         </div>
     </div>
 </div>
-
-<style>
-.shadow-xs { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
-.text-xs { font-size: 0.725rem !important; }
-.telemetry-row:hover { background-color: rgba(0, 0, 0, 0.015) !important; }
-.font-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
-
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #f1f1f1; }
-::-webkit-scrollbar-thumb { background: #ccc; border-radius: 2px; }
-::-webkit-scrollbar-thumb:hover { background: #999; }
-</style>
 @endsection

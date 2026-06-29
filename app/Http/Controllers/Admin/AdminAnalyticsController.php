@@ -14,7 +14,6 @@ class AdminAnalyticsController extends Controller
 {
     public function revenue()
     {
-        // --- REVENUE ANALYTICS ---
         $revenueMetrics = [
             'gross_revenue'    => Booking::where('status', 'confirmed')->sum('total_price'),
             'total_bookings'   => Booking::where('status', 'confirmed')->count(),
@@ -22,25 +21,22 @@ class AdminAnalyticsController extends Controller
             'cancelled_count'  => Booking::where('status', 'cancelled')->count()
         ];
 
-        // Average Yield per Cabin Class Tier across issued tickets
         $yieldByClass = Ticket::join('seats', 'tickets.seat_id', '=', 'seats.id')
             ->select(
                 'seats.class', 
                 DB::raw('SUM(tickets.final_price) as gross_sales'), 
                 DB::raw('COUNT(tickets.id) as tickets_issued'), 
-                DB::raw('AVG(tickets.final_price) as average_yield')
+                DB::raw('AVG(tickets.final_price) as average_yield') 
             )
             ->groupBy('seats.class')
             ->get();
 
-        // Top Performing Route Vectors by revenue generation
-       // Top Performing Route Vectors by revenue generation
             $topRoutes = Route::with(['departureAirport', 'arrivalAirport'])
             ->leftJoin('flights', 'routes.id', '=', 'flights.route_id')
             ->leftJoin('tickets', 'flights.id', '=', 'tickets.flight_id')
             ->leftJoin('bookings', 'tickets.booking_id', '=', 'bookings.id')
             ->select(
-                'routes.id',
+                'routes.id', 
                 'routes.departure_airport_id',
                 'routes.arrival_airport_id',
                 'routes.distance_miles',
@@ -54,20 +50,18 @@ class AdminAnalyticsController extends Controller
             )
             ->orderBy('route_revenue', 'desc')
             ->take(5)
-            ->get();
+            ->get(); 
 
         return view('admin.pages.dashboard.analytics', compact('revenueMetrics', 'yieldByClass', 'topRoutes'));
     }
 
     public function performance()
     {
-        // --- NETWORK PERFORMANCE ---
         $totalFlights     = Flight::count();
         $completedFlights = Flight::where('status', 'Landed')->count();
         $delayedFlights   = Flight::where('status', 'Delayed')->count();
         $cancelledFlights = Flight::where('status', 'Cancelled')->count();
 
-        // Calculate On-Time Performance (OTP) %
         $onTimeFlights = Flight::whereIn('status', ['Scheduled', 'Departed', 'Landed'])->count();
         $onTimePerformanceRate = $totalFlights > 0 ? ($onTimeFlights / $totalFlights) * 100 : 100;
 
@@ -79,7 +73,6 @@ class AdminAnalyticsController extends Controller
             'completed_count' => $completedFlights
         ];
 
-        // Route Sector Performance Ledger Map
         $routePerformance = Route::with(['departureAirport', 'arrivalAirport'])
             ->withCount([
                 'flights as aggregate_flights',
