@@ -41,4 +41,31 @@ class HomeController extends Controller
 
         return back()->with('tracked_flight', $flight);
     }
+
+    public function searchFlights(Request $request)
+    {
+        $request->validate([
+            'departure_airport_id' => 'required|exists:airports,id',
+            'arrival_airport_id'   => 'required|exists:airports,id|different:departure_airport_id',
+            'departure_date'       => 'required|date|after_or_equal:today',
+            'class'                => 'required|string|in:economy,business,first'
+        ]);
+
+        $searchParams = $request->only(['departure_airport_id', 'arrival_airport_id', 'departure_date', 'class']);
+
+        $flights = Flight::with(['route.departureAirport', 'route.arrivalAirport', 'airplane'])
+            ->where('status', 'Scheduled')
+            ->whereHas('route', function($query) use ($request) {
+                $query->where('departure_airport_id', $request->departure_airport_id)
+                      ->where('arrival_airport_id', $request->arrival_airport_id);
+            })
+            ->whereDate('departure_time', $request->departure_date)
+            ->where('departure_time', '>', now())
+            ->orderBy('departure_time', 'asc')
+            ->get();
+
+        $airports = Airport::orderBy('city')->get();
+
+        return view('client.pages.landing.search_results', compact('flights', 'airports', 'searchParams'));
+    }
 }

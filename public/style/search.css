@@ -1,0 +1,47 @@
+.results-hero-box {
+    background: linear-gradient(135deg, #090d16 0%, #0f172a 100%);
+    padding: 3.5rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.sticky-sidebar-pod {
+    position: sticky;
+    top: 100px;
+    z-index: 20;
+}
+.lux-search-item-card {
+    background: #ffffff;
+    border: 1px solid rgba(241, 245, 249, 1);
+    border-radius: 20px;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+}
+.lux-search-item-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.04);
+}
+.airport-pill {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 700;
+    padding: 0.5rem 1rem;
+    border-radius: 12px;
+    letter-spacing: 0.5px;
+}
+.timeline-dot-connector {
+    position: relative;
+}
+.timeline-dot-connector::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 0; right: 0;
+    height: 2px;
+    background: dashed #cbd5e1;
+    z-index: 1;
+    transform: translateY(-50%);
+}
+.timeline-plane-icon {
+    position: relative;
+    z-index: 2;
+    background: #ffffff;
+    padding: 0 10px;
+    color: #2563eb;
+}

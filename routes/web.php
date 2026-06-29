@@ -11,6 +11,12 @@ use App\Http\Controllers\Admin\AdminPromoController;
 use App\Http\Controllers\Admin\AdminRouteController;
 use App\Http\Controllers\Admin\AdminSeatController;
 use App\Http\Controllers\Admin\AdminFlightController;
+use App\Http\Controllers\Client\HomeController;
+use App\Http\Controllers\Auth\AuthLoginController;
+use App\Http\Controllers\Client\BookingManagementController;
+use App\Http\Controllers\Client\ExperienceController;
+use App\Http\Controllers\Client\BookingProcessController;
+
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminLoginController::class, 'showLoginForm'])->name('login');
@@ -37,6 +43,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/flights/{flight}/seats-json', [AdminReservationController::class, 'getAvailableSeats'])->name('booking.seats_ajax');
     Route::get('/booking/{booking}', [AdminReservationController::class, 'show'])->name('booking.show');
     Route::post('/booking/{booking}/override', [AdminReservationController::class, 'override'])->name('booking.override');
+    Route::get('/flights/{flight}/manifest/export', [AdminReservationController::class, 'downloadManifest'])->name('booking.manifest');
 
     Route::resource('pricing', AdminPricingController::class)->except(['create', 'show', 'edit']);
     Route::post('/pricing/class-matrix', [AdminPricingController::class, 'storeClassPrice'])->name('pricing.class_store');
@@ -51,7 +58,45 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 
-use App\Http\Controllers\Client\HomeController;
-
 Route::get('/', [HomeController::class, 'index'])->name('client.home');
 Route::post('/flight-tracker', [HomeController::class, 'trackStatus'])->name('client.track');
+Route::get('/flights/search', [HomeController::class, 'searchFlights'])->name('client.flights.search');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthLoginController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthLoginController::class, 'login'])->name('login.post');
+    Route::get('/register', [AuthLoginController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthLoginController::class, 'register'])->name('register.post');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthLoginController::class, 'logout'])->name('logout');
+});
+
+Route::get('/booking/check-in', [BookingManagementController::class, 'showCheckIn'])->name('client.checkin');
+Route::post('/booking/check-in', [BookingManagementController::class, 'processCheckIn'])->name('client.checkin.process');
+Route::get('/booking/flight-status', [BookingManagementController::class, 'showFlightStatus'])->name('client.flight_status');
+
+Route::middleware(['auth'])->prefix('booking/manage')->name('client.manage.')->group(function () {
+    Route::get('/', [BookingManagementController::class, 'index'])->name('index');
+    Route::get('/{reference}', [BookingManagementController::class, 'showTrip'])->name('show');
+    Route::post('/{reference}/cancel', [BookingManagementController::class, 'cancelTrip'])->name('cancel');
+    Route::get('/{reference}/modify-seat', [BookingManagementController::class, 'modifySeat'])->name('seat.modify');
+    Route::post('/{reference}/modify-seat', [BookingManagementController::class, 'updateSeat'])->name('seat.update');
+    
+    Route::get('/{reference}/change-date', [BookingManagementController::class, 'changeFlightDate'])->name('date.change');
+    Route::post('/{reference}/change-date', [BookingManagementController::class, 'updateFlightDate'])->name('date.update');
+});
+
+Route::middleware(['auth'])->prefix('booking/checkout')->name('client.booking.')->group(function () {
+    Route::post('/passenger-details', [BookingProcessController::class, 'showPassengerForm'])->name('passengers');
+    Route::post('/seat-selection', [BookingProcessController::class, 'showSeatForm'])->name('seats');
+    Route::post('/payment', [BookingProcessController::class, 'processPayment'])->name('payment.process');
+});
+
+Route::prefix('experience')->name('client.experience.')->group(function () {
+    Route::get('/cabins', [ExperienceController::class, 'cabins'])->name('cabins');
+    Route::get('/dining', [ExperienceController::class, 'dining'])->name('dining');
+    Route::get('/lounges', [ExperienceController::class, 'lounges'])->name('lounges');
+    Route::get('/baggage', [ExperienceController::class, 'baggage'])->name('baggage');
+});

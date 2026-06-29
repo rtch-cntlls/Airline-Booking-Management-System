@@ -1,7 +1,7 @@
-@extends('layouts.admin')
+@extends('layout.admin')
 
 @section('content')
-<div class="container-fluid px-4 py-4">
+<div class="">
     <div class="mb-4 border-bottom border-secondary-subtle pb-3">
         <a href="{{ route('admin.booking.index') }}" class="text-decoration-none text-secondary d-inline-flex align-items-center gap-1 small fw-medium hover-text-dark font-monospace mb-2">
             <i class="bi bi-arrow-left-short fs-5"></i> RETURN TO MASTER RESERVATION METRICS LOG
@@ -67,7 +67,7 @@
                                     <td>
                                         <div class="d-flex align-items-center gap-2">
                                             <span class="fw-bold text-primary">FL-{{ sprintf('%04d', $ticket->flight_id) }}</span>
-                                            <a href="{{ route('admin.flights.manifest', $ticket->flight_id) }}" class="text-decoration-none text-muted border px-1.5 py-0.5 rounded bg-light hover-text-dark" style="font-size: 0.65rem;" title="Export Physical Flight Manifest Node">
+                                            <a href="{{ route('admin.booking.manifest', $ticket->flight_id) }}" class="text-decoration-none text-muted border px-1.5 py-0.5 rounded bg-light hover-text-dark" style="font-size: 0.65rem;" title="Export Physical Flight Manifest Node">
                                                 <i class="bi bi-file-earmark-spreadsheet-fill"></i> CSV
                                             </a>
                                         </div>

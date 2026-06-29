@@ -10,6 +10,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syncopate:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./style/landing.css">
+    <link rel="stylesheet" href="../style/search.css">
+    <link rel="stylesheet" href="../style/login.css">
     <style>
         :root {
             --sapphire-dark: #0f172a;
@@ -50,40 +52,82 @@
 <body>
 
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-lux-gradient sticky-top py-3 border-bottom border-secondary border-opacity-10 reveal-node" id="main-nav">
+    <nav class="navbar navbar-expand-xl navbar-dark bg-lux-gradient sticky-top py-3 border-bottom border-secondary border-opacity-10 reveal-node" id="main-nav">
         <div class="container">
             <a class="navbar-brand navbar-brand-lux fw-bold text-white d-flex align-items-center" href="{{ route('client.home') }}">
-                <i class="fa-solid fa-wind text-info me-2 small"></i>SKYLINE
+                <img src="../../images/logo.png" alt="logo" width="30" class="me-2">
+                <span class="tracking-widest">SKYLINE</span>
             </a>
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#clientNav">
+    
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#clientNav" aria-controls="clientNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
+    
             <div class="collapse navbar-collapse" id="clientNav">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-5">
-                    <li class="nav-item"><a class="nav-link px-3 text-white fw-medium" href="#"><i class="fa-solid fa-plane-departure me-1 small opacity-70"></i> Book</a></li>
-                    <li class="nav-item"><a class="nav-link px-3 text-white-50" href="#status-tracker">Flight Status</a></li>
-                    <li class="nav-item"><a class="nav-link px-3 text-white-50" href="#">Exclusives</a></li>
+
+                <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-5 gap-xl-2">
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle px-3 text-white fw-medium d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa-solid fa-plane-departure me-2 small opacity-70"></i> Book & Manage
+                        </a>
+                        <ul class="dropdown-menu border-0 shadow-lg mt-xl-2 rounded-3">
+                            <li><a class="dropdown-item py-2 small fw-medium" href="{{ route('client.home') }}"><i class="fa-solid fa-ticket me-2 opacity-50"></i> Book a Flight</a></li>
+                            <li><a class="dropdown-item py-2 small" href="{{ route('client.checkin') }}"><i class="fa-solid fa-passport me-2 opacity-50"></i> Online Check-In</a></li>
+                            <li><a class="dropdown-item py-2 small" href="{{ route('client.manage.index') }}"><i class="fa-solid fa-pen-to-square me-2 opacity-50"></i> My Trips / Modify Flight</a></li>
+                            <li><hr class="dropdown-divider opacity-10"></li>
+                            <li><a class="dropdown-item py-2 small text-primary fw-medium" href="{{ route('client.flight_status') }}"><i class="fa-solid fa-clock me-2"></i> Real-Time Flight Status</a></li>
+                        </ul>
+                    </li>
+    
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle px-3 text-white-50 d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Experience
+                        </a>
+                        <ul class="dropdown-menu border-0 shadow-lg mt-xl-2 rounded-3">
+                            <li><a class="dropdown-item py-2 small fw-medium" href="{{ route('client.experience.cabins') }}"><i class="fa-solid fa-couch me-2 opacity-50"></i> Cabin Classes & Seats</a></li>
+                            <li><a class="dropdown-item py-2 small" href="{{ route('client.experience.dining') }}"><i class="fa-solid fa-utensils me-2 opacity-50"></i> Onboard Dining & Menus</a></li>
+                            <li><a class="dropdown-item py-2 small" href="{{ route('client.experience.lounges') }}"><i class="fa-solid fa-bell-concierge me-2 opacity-50"></i> Skyline Premium Lounges</a></li>
+                            <li><hr class="dropdown-divider opacity-10"></li>
+                            <li><a class="dropdown-item py-2 small" href="{{ route('client.experience.baggage') }}"><i class="fa-solid fa-suitcase-rolling me-2 opacity-50"></i> Baggage Allowances & Fees</a></li>
+                        </ul>
+                    </li>
                 </ul>
-                <div class="d-flex align-items-center gap-3">
+    
+                <div class="d-flex align-items-center gap-3 mt-3 mt-xl-0 border-top border-secondary border-opacity-10 pt-3 pt-xl-0">
+                    @guest
+                        <a href="{{ route('login') }}" class="text-white-50 text-decoration-none small fw-medium hover-white px-2 py-1">Sign In</a>
+                        <a href="{{ route('register') }}" class="btn btn-white bg-white text-dark px-4 rounded-pill fw-medium btn-sm shadow-sm transition-all hover-lift">Join Privilege Club</a>
+                    @endguest
+                
                     @auth
+
                         <div class="dropdown">
-                            <button class="btn btn-outline-light dropdown-toggle px-4 rounded-pill btn-sm" type="button" data-bs-toggle="dropdown">
-                                <i class="fa-regular fa-circle-user me-2"></i>{{ Auth::user()->name }}
+                            <button class="btn btn-link text-decoration-none dropdown-toggle text-white d-flex align-items-center gap-2 p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <div class="avatar-circle-sm bg-primary bg-opacity-20 text-primary border border-primary border-opacity-20 rounded-circle d-flex align-items-center justify-content-center fw-bold text-uppercase" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                    {{ substr(Auth::user()->name, 0, 2) }}
+                                </div>
+                                <span class="small fw-medium d-none d-sm-inline">Hi, {{ explode(' ', trim(Auth::user()->name))[0] }}</span>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-2">
-                                <li><a class="dropdown-item py-2" href="/dashboard"><i class="fa-solid fa-gauge me-2 text-muted"></i> My Trips</a></li>
-                                <li><hr class="dropdown-divider my-1"></li>
+                            
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-2 rounded-3" style="min-width: 240px;">
+                                <li class="px-3 py-2 bg-light rounded-top-3">
+                                    <div class="text-muted text-uppercase tracking-wider fw-bold" style="font-size: 0.65rem;">Privilege Account</div>
+                                    <div class="fw-bold text-dark text-truncate small">{{ Auth::user()->name }}</div>
+                                </li>
+                                <li><hr class="dropdown-divider m-0 opacity-10"></li>
+                                <li><a class="dropdown-item py-2 small" href="{{ route('client.manage.index')}}"><i class="fa-solid fa-plane me-2 opacity-50"></i> My Active Bookings</a></li>
+                                <li><hr class="dropdown-divider opacity-10"></li>
                                 <li>
-                                    <form action="/logout" method="POST">
+                                    <form action="{{ route('logout') }}" method="POST" class="px-3 py-1">
                                         @csrf
-                                        <button type="submit" class="dropdown-item text-danger py-2"><i class="fa-solid fa-sign-out me-2"></i> Log Out</button>
+                                        <button type="submit" class="btn btn-outline-danger w-100 btn-sm rounded-pill py-1.5 text-uppercase tracking-wider fw-bold" style="font-size:0.65rem;">
+                                            Log Out <i class="fa-solid fa-arrow-right-from-bracket ms-1"></i>
+                                        </button>
                                     </form>
                                 </li>
                             </ul>
                         </div>
-                    @else
-                        <a href="/login" class="text-white-50 text-decoration-none me-2 small fw-medium hover-white">Sign In</a>
-                        <a href="/register" class="btn btn-white bg-white text-dark px-4 rounded-pill fw-medium btn-sm shadow-sm">Join Privilege Club</a>
                     @endauth
                 </div>
             </div>
@@ -96,7 +140,9 @@
         <div class="container">
             <div class="row g-4">
                 <div class="col-md-4">
-                    <h5 class="navbar-brand-lux text-white mb-3"><i class="fa-solid fa-wind me-2 text-info"></i>SKYLINE</h5>
+                    <h5 class="navbar-brand-lux text-white mb-3">
+                        <img src="../../images/logo.png" alt="logo" width="30" class="">
+                        SKYLINE</h5>
                     <p class="text-white-50 small pe-md-4">Providing premium dynamic aviation experiences worldwide. Engineered with performance security and micro-fine database structural fidelity.</p>
                 </div>
                 <div class="col-6 col-md-3 ms-auto">
