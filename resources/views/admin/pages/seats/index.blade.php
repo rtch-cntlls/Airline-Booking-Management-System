@@ -12,10 +12,6 @@
                     <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 text-uppercase font-monospace tracking-widest px-2 py-1 real-time-badge">
                         Airframe Node Registry
                     </span>
-                    <span class="position-relative d-flex align-items-center gap-1 ms-2 text-slate-400 small font-monospace">
-                        <span class="relative inline-flex rounded-full bg-success live-node-pulse"></span>
-                        ACTIVE_OPERATIONS
-                    </span>
                 </div>
                 <h1 class="h3 fw-bold text-white mb-1 tracking-tight">LOPA Fleet Allocation Matrix</h1>
                 <p class="text-slate-400 mb-0 small font-sans opacity-90">Authorized master directory for airframe structural configurations, physical passenger accommodation layouts, and layout seating charts.</p>
@@ -131,7 +127,7 @@
                             <td class="text-end">
                                 <a href="{{ route('admin.seats.configure', $plane->id) }}" class="btn {{ $hasConfig ? 'btn-action-modify' : 'btn-action-initiate' }} px-3 py-1 rounded-2 font-monospace tracking-wide d-inline-flex align-items-center gap-1" style="font-size: 0.725rem; font-weight: 600;">
                                     <i class="bi {{ $hasConfig ? 'bi-sliders' : 'bi-plus-circle' }}"></i>
-                                    {{ $hasConfig ? 'Modify LOPA' : 'Initialize' }}
+                                    {{ $hasConfig ? 'Modify' : 'Initialize' }}
                                 </a>
                             </td>
                         </tr>

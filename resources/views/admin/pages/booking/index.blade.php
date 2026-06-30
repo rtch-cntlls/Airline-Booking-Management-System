@@ -12,7 +12,6 @@
                     <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 text-uppercase font-monospace tracking-widest px-2 py-1 real-time-badge">
                         Operational Data Stream
                     </span>
-                    <span class="text-slate-400 small font-monospace">v3.1_Live</span>
                 </div>
                 <h1 class="h3 fw-bold text-white mb-1 tracking-tight">Reservation Log & Manifest Terminal</h1>
                 <p class="text-slate-400 mb-0 small font-sans opacity-90">Review commercial ticket entries, audit passenger metrics, and process immediate manual administrative reservations.</p>
@@ -26,7 +25,7 @@
     </div>
 
     @if(session('success'))
-        <div class="alert alert-modern-success d-flex align-items-center p-3 mb-4 rounded-3 border shadow-sm fade show" role="alert">
+        <div class="alert alert-modern-success d-flex align-items-center p-3 mb-4 rounded-3 mt-4 border shadow-sm fade show" role="alert">
             <i class="bi bi-check-circle-fill me-3 fs-5"></i>
             <div>
                 <strong class="font-monospace text-uppercase alert-title-tracking">System Confirmation</strong>
@@ -113,7 +112,7 @@
                                     <span class="text-slate-400 font-monospace">[EMPTY_MANIFEST]</span>
                                 @endif
                             </td>
-                            <td class="text-center fw-bold text-slate-900">${{ number_format($booking->total_price, 2) }}</td>
+                            <td class="text-center fw-bold text-slate-900">₱{{ number_format($booking->total_price, 2) }}</td>
                             <td class="text-center">
                                 <span class="badge {{ $booking->status === 'confirmed' ? 'bg-success bg-opacity-10 text-success' : 'bg-slate-100 text-slate-600' }} rounded-pill px-2 py-1 font-monospace" style="font-size: 0.65rem;">
                                     {{ strtoupper($booking->status) }}

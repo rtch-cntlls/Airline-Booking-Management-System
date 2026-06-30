@@ -12,7 +12,6 @@
                     <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 text-uppercase font-monospace tracking-widest px-2 py-1 real-time-badge">
                         Asset Registry Terminal
                     </span>
-                    <span class="text-slate-400 small font-monospace">v2.4_Stable</span>
                 </div>
                 <h1 class="h3 fw-bold text-white mb-1 tracking-tight">Airframe Registry & Fleet Matrix</h1>
                 <p class="text-slate-400 mb-0 small font-sans opacity-90">Monitor certified line-operation vectors, dispatch availability telemetry, and core structural asset payloads.</p>

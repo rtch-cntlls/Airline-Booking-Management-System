@@ -1,166 +1,156 @@
 @extends('layout.admin')
 
 @section('content')
-<div class="">
-    <div class="mb-4 border-bottom border-secondary-subtle pb-3">
-        <a href="{{ route('admin.booking.index') }}" class="text-decoration-none text-secondary d-inline-flex align-items-center gap-1 small fw-medium hover-text-dark font-monospace mb-2">
-            <i class="bi bi-arrow-left-short fs-5"></i> RETURN TO MASTER RESERVATION METRICS LOG
-        </a>
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mt-1">
-            <div>
-                <h1 class="h5 fw-bold text-dark mb-0 d-flex align-items-center gap-2 font-monospace text-uppercase tracking-tight">
-                    <i class="bi bi-terminal-dash-fill text-secondary"></i> 
-                    PNR Record Master Matrix: <span class="bg-light text-primary border px-2 py-0.5 rounded" style="font-size: 0.95rem;">#{{ strtoupper($booking->booking_reference) }}</span>
-                </h1>
-                <p class="text-secondary mb-0 small mt-1" style="font-size: 0.825rem;">Authorized terminal portal for real-time manifest interrogation, fiscal audit histories, and manual operational state overrides.</p>
+<div class="container-fluid px-0">
+    <a href="{{ route('admin.booking.index') }}" class="text-decoration-none text-secondary d-inline-flex align-items-center gap-1 small fw-medium hover-text-dark font-monospace mb-2">
+        <i class="bi bi-arrow-left-short fs-5"></i> RETURN TO LOG
+    </a>
+    <div class="position-relative overflow-hidden rounded-4 p-4 border border-slate-200 station-hero-banner mb-4">
+        <div class="row align-items-center g-3 position-relative z-1">
+            <div class="col-12 col-md-8 text-white">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <span class="badge bg-primary bg-opacity-25 text-primary border border-primary border-opacity-25 text-uppercase font-monospace tracking-widest px-2 py-1">
+                        PNR_ID: {{ strtoupper($booking->booking_reference) }}
+                    </span>
+                    <span class="text-white opacity-75 small font-monospace">
+                        <i class="bi bi-clock"></i> CREATED: {{ $booking->created_at->format('Y-m-d H:i') }}
+                    </span>
+                </div>
+                <h1 class="h3 fw-bold text-white mb-1 tracking-tight">Booking Audit Terminal</h1>
+                <p class="text-slate-400 mb-0 small font-sans opacity-90">Authorized fiscal control interface for passenger reconciliation and transaction lifecycle management.</p>
             </div>
-            <div>
-                @if($booking->status === 'confirmed')
-                    <span class="badge bg-success-subtle text-success border border-success-subtle font-monospace px-3 py-2 text-xs fw-bold">[PNR_STATUS_CONFIRMED]</span>
-                @elseif($booking->status === 'pending')
-                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle font-monospace px-3 py-2 text-xs fw-bold">[PNR_STATUS_CLEARING_HOLD]</span>
-                @elseif($booking->status === 'cancelled')
-                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle font-monospace px-3 py-2 text-xs fw-bold">[PNR_STATUS_CANCELLED_VOID]</span>
-                @else
-                    <span class="badge bg-dark-subtle text-dark border border-dark-subtle font-monospace px-3 py-2 text-xs fw-bold">[PNR_STATUS_SETTLED_REFUND]</span>
-                @endif
+            <div class="col-12 col-md-4 text-md-end">
+                <div class="d-inline-block text-end">
+                    <div class="text-slate-400 small text-uppercase fw-bold mb-1">Operational State</div>
+                    <span class="badge bg-{{ $booking->status === 'confirmed' ? 'success' : 'warning' }}-subtle text-{{ $booking->status === 'confirmed' ? 'success' : 'danger' }} border border-{{ $booking->status === 'confirmed' ? 'success' : 'warning' }}-subtle px-3 py-2 text-uppercase fw-bold shadow-sm">
+                        {{ strtoupper($booking->status) }}_PHASE
+                    </span>
+                </div>
             </div>
         </div>
     </div>
 
-    @if(session('success'))
-        <script>Swal.fire({ icon: 'success', title: '[SYS_OK]: ARCHIVE SYNCHRONIZED', text: "{{ session('success') }}", buttonsStyling: false, customClass: { confirmButton: 'btn btn-dark btn-sm font-monospace' } });</script>
-    @endif
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-gray-200 rounded-3 shadow-sm h-100 bg-white p-3">
+                <div class="text-muted fw-medium text-uppercase small" style="font-size: 0.65rem;">Net Tariff Value</div>
+                <h4 class="fw-bold text-dark mb-0 font-monospace">₱{{ number_format($booking->total_price, 2) }}</h4>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-gray-200 rounded-3 shadow-sm h-100 bg-white p-3">
+                <div class="text-muted fw-medium text-uppercase small" style="font-size: 0.65rem;">Manifest Count</div>
+                <h4 class="fw-bold text-dark mb-0 font-monospace">{{ $booking->tickets->count() }} PAX</h4>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-gray-200 rounded-3 shadow-sm h-100 bg-white p-3">
+                <div class="text-muted fw-medium text-uppercase small" style="font-size: 0.65rem;">Yield Per Pax</div>
+                <h4 class="fw-bold text-dark mb-0 font-monospace">₱{{ number_format($booking->total_price / ($booking->tickets->count() ?: 1), 2) }}</h4>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-gray-200 rounded-3 shadow-sm h-100 bg-white p-3">
+                <div class="text-muted fw-medium text-uppercase small" style="font-size: 0.65rem;">Override Count</div>
+                <h4 class="fw-bold text-{{ $booking->overrides->count() > 0 ? 'danger' : 'success' }} mb-0 font-monospace">
+                    {{ $booking->overrides->count() }} LOGS
+                </h4>
+            </div>
+        </div>
+    </div>
 
     <div class="row g-4">
         <div class="col-12 col-lg-8">
-            <div class="card border-light-subtle shadow-xs bg-white rounded-2 overflow-hidden mb-4">
-                <div class="card-header bg-light border-bottom border-light-subtle py-2.5 px-4">
-                    <h5 class="card-title h7 fw-bold mb-0 text-dark font-monospace text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.02em;">
-                        <i class="bi bi-people-fill me-1.5 text-secondary"></i> Active Passenger Manifest Array
-                    </h5>
+            <div class="card border-gray-200 rounded-3 shadow-sm overflow-hidden bg-white mb-4">
+                <div class="card-header bg-white border-bottom border-gray-200 py-3 px-3">
+                    <h2 class="h6 fw-bold text-dark mb-0">Passenger Manifest Details</h2>
                 </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0 font-monospace" style="font-size: 0.75rem;">
-                            <thead class="table-dark text-uppercase" style="font-size: 0.68rem; letter-spacing: 0.05em;">
-                                <tr>
-                                    <th class="ps-4 py-2.5">Legal Identity Name (Last, First)</th>
-                                    <th class="py-2.5">Passport Docs Spec</th>
-                                    <th class="py-2.5">LOPA Seat Code</th>
-                                    <th class="py-2.5">Flight Node</th>
-                                    <th class="text-end pe-4 py-2.5">Net Coupon Tariff</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($booking->tickets as $ticket)
-                                <tr>
-                                    <td class="ps-4 fw-bold text-dark text-uppercase">
-                                        {{ $ticket->passenger_last_name }}, {{ $ticket->passenger_first_name }}
-                                    </td>
-                                    <td>
-                                        <span class="text-secondary fw-semibold">{{ $ticket->passenger_passport_number ?? 'RECOGNITION_NOT_REQ' }}</span>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-dark rounded-1 font-monospace px-2 py-1">{{ $ticket->seat->seat_number ?? $ticket->seat_id }}</span>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <span class="fw-bold text-primary">FL-{{ sprintf('%04d', $ticket->flight_id) }}</span>
-                                            <a href="{{ route('admin.booking.manifest', $ticket->flight_id) }}" class="text-decoration-none text-muted border px-1.5 py-0.5 rounded bg-light hover-text-dark" style="font-size: 0.65rem;" title="Export Physical Flight Manifest Node">
-                                                <i class="bi bi-file-earmark-spreadsheet-fill"></i> CSV
-                                            </a>
-                                        </div>
-                                    </td>
-                                    <td class="text-end pe-4 fw-bold text-dark">${{ number_format($ticket->final_price, 2) }}</td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                <div class="card-footer bg-light border-0 py-3 text-end pe-4 font-monospace border-top border-light-subtle">
-                    <span class="text-muted text-xs me-2 text-uppercase fw-semibold">Manifest Aggregate Ledger Value:</span>
-                    <span class="fs-5 fw-bold text-dark">${{ number_format($booking->total_price, 2) }}</span>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 custom-dashboard-table">
+                        <thead class="bg-light">
+                            <tr class="bg-dark">
+                                <th class="text-uppercase tracking-wider small">Passenger</th>
+                                <th class="text-center text-uppercase tracking-wider small">Seat</th>
+                                <th class="text-center text-uppercase tracking-wider small">Flight ID</th>
+                                <th class="text-end text-uppercase tracking-wider small">Tariff (PHP)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($booking->tickets as $ticket)
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-dark">{{ $ticket->passenger_last_name }}, {{ $ticket->passenger_first_name }}</div>
+                                    <small class="text-muted font-monospace">DOC: {{ $ticket->passenger_passport_number ?? 'NONE' }}</small>
+                                </td>
+                                <td class="text-center"><span class="badge bg-dark rounded-1 font-monospace">{{ $ticket->seat->seat_number ?? 'TBD' }}</span></td>
+                                <td class="text-center font-monospace small">FL-{{ sprintf('%04d', $ticket->flight_id) }}</td>
+                                <td class="text-end fw-bold text-dark font-monospace small">₱{{ number_format($ticket->final_price, 2) }}</td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
-            <div class="card border-light-subtle shadow-xs bg-white rounded-2 overflow-hidden">
-                <div class="card-header bg-light border-bottom border-light-subtle py-2.5 px-4">
-                    <h5 class="card-title h7 fw-bold mb-0 text-dark font-monospace text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.02em;">
-                        <i class="bi bi-shield-lock-fill me-1.5 text-secondary"></i> System Log Verification Ledger (Audit Trail)
-                    </h5>
+            <div class="card border-gray-200 rounded-3 shadow-sm bg-white">
+                <div class="card-header bg-white border-bottom border-gray-200 py-3 px-3 d-flex justify-content-between align-items-center">
+                    <h2 class="h6 fw-bold text-dark mb-0">Financial Override Ledger</h2>
+                    <span class="badge bg-light text-secondary border">HISTORICAL_SYNC</span>
                 </div>
-                <div class="card-body p-4">
+                <div class="card-body p-0">
                     @forelse($booking->overrides as $override)
-                        <div class="p-3 border rounded border-light-subtle mb-2 bg-light font-monospace" style="font-size: 0.725rem;">
-                            <div class="d-flex justify-content-between mb-1">
-                                <span class="fw-bold text-danger text-uppercase">[OVERRIDE_EXEC]: {{ str_replace('_', ' ', $override->action_type) }}</span>
-                                <small class="text-muted">{{ $override->created_at->format('Y-m-d H:i:s') }} UTC</small>
+                        <div class="p-3 border-bottom d-flex align-items-start gap-3">
+                            <div class="bg-danger-subtle text-danger rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                                <i class="bi bi-shield-exclamation"></i>
                             </div>
-                            <div class="mb-2 text-secondary bg-white p-2 border rounded-1 font-sans">"{{ $override->reason }}"</div>
-                            <div class="text-muted d-flex gap-3 text-xs pt-1 border-top border-light-subtle" style="font-size: 0.68rem;">
-                                <span>SIGN-OFF OFFICER ID: <strong class="text-dark">{{ strtoupper($override->admin->name ?? 'SYSTEM_AUTOMATION') }}</strong></span>
-                                @if($override->refund_amount > 0)
-                                    <span class="vr"></span>
-                                    <span>DISBURSED DISPOSITION: <strong class="text-success">${{ number_format($override->refund_amount, 2) }}</strong></span>
-                                @endif
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between">
+                                    <span class="fw-bold small text-dark">{{ str_replace('_', ' ', strtoupper($override->action_type)) }}</span>
+                                    <span class="small text-muted font-monospace">{{ $override->created_at->format('Y-m-d H:i') }}</span>
+                                </div>
+                                <p class="mb-1 text-muted small">{{ $override->reason }}</p>
+                                <div class="small fw-bold text-primary">Officer: {{ $override->admin->name ?? 'SYSTEM_AUTO' }}</div>
                             </div>
                         </div>
                     @empty
-                        <div class="text-center py-4 font-monospace text-secondary" style="font-size: 0.75rem;">
-                            <i class="bi bi-patch-check-fill text-success-emphasis me-1"></i> [LOG_OK]: Record operates within nominal baseline autonomous thresholds. No manual override sequences logged.
-                        </div>
+                        <div class="p-4 text-center text-muted small">No manual overrides or fiscal adjustments applied to this transaction.</div>
                     @endforelse
                 </div>
             </div>
         </div>
 
         <div class="col-12 col-lg-4">
-            <div class="card border-light-subtle shadow-sm bg-white rounded-2 overflow-hidden sticky-top" style="top: 2rem;">
-                <div class="card-header bg-dark text-white py-2.5 px-4 d-flex justify-content-between align-items-center">
-                    <h5 class="card-title h7 fw-bold mb-0 font-monospace text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.05em;">
-                        <i class="bi bi-sliders2-vertical me-1.5 text-secondary"></i> Override Control Block
-                    </h5>
-                    <span class="badge bg-secondary-subtle text-dark font-monospace text-xs" style="font-size: 0.6rem;">LVL_AUTH_02</span>
+            <div class="card border-gray-200 rounded-3 shadow-sm bg-white sticky-top" style="top: 2rem;">
+                <div class="card-header bg-dark text-white py-3">
+                    <h6 class="h7 fw-bold mb-0 text-uppercase">
+                        <i class="bi bi-gear-wide-connected me-2"></i> Override Protocol
+                    </h6>
                 </div>
                 <div class="card-body p-4">
                     @if(in_array($booking->status, ['cancelled', 'refunded']))
-                        <div class="alert alert-secondary border border-secondary-subtle bg-light text-muted p-3 mb-0 font-monospace rounded-1" style="font-size: 0.725rem;" role="alert">
-                            <div class="fw-bold mb-1"><i class="bi bi-lock-fill me-1"></i> [RESTRAINED_TERMINAL_STATE]</div>
-                            This PNR data configuration object has reached an unalterable operational state status. Terminal sequences cannot be manually overwritten.
+                        <div class="alert alert-danger p-3 small border-0">
+                            <strong>[LOCKED]</strong> Transaction lifecycle completed. No modifications permitted.
                         </div>
                     @else
                         <form action="{{ route('admin.booking.override', $booking->id) }}" method="POST">
                             @csrf
                             <div class="mb-3">
-                                <label class="form-label text-xs fw-bold text-secondary text-uppercase mb-1">Select Directive Override Protocol</label>
-                                <select name="action_type" id="actionTypeSelect" class="form-select form-select-sm border-light-subtle font-monospace rounded-1" onchange="toggleControlSubsections()">
-                                    <option value="modify_price">[CMD_017] MANUAL FARE ADJUSTMENT ADJUST</option>
-                                    <option value="cancel">[CMD_042] ADMINISTRATIVE DISMISSAL CANCELLATION</option>
-                                    <option value="refund">[CMD_099] CORE HULL LEDGER RETURN DISBURSEMENT</option>
+                                <label class="text-uppercase fw-bold text-muted mb-1" style="font-size: 0.65rem;">Target Directive</label>
+                                <select name="action_type" class="form-select form-select-sm border-gray-300">
+                                    <option value="modify_price">Adjust Tariff</option>
+                                    <option value="cancel">Administrative Void</option>
+                                    <option value="refund">Process Refund</option>
                                 </select>
                             </div>
-
-                            <div class="mb-3 control-fields-group" id="group_modify_price">
-                                <label class="form-label text-xs fw-bold text-secondary text-uppercase mb-1">Target Modified Invoice Sum ($)</label>
-                                <input type="number" step="0.01" name="new_total" class="form-control form-control-sm border-light-subtle font-monospace rounded-1" value="{{ $booking->total_price }}">
+                            <div class="mb-3">
+                                <label class="text-uppercase fw-bold text-muted mb-1" style="font-size: 0.65rem;">Adjustment Amount (PHP)</label>
+                                <input type="number" step="0.01" name="amount" class="form-control form-control-sm border-gray-300" value="{{ $booking->total_price }}">
                             </div>
-                            
-                            <div class="mb-3 control-fields-group d-none" id="group_refund">
-                                <label class="form-label text-xs fw-bold text-secondary text-uppercase mb-1">Authorized Outbound Refund Volume ($)</label>
-                                <input type="number" step="0.01" name="refund_amount" class="form-control form-control-sm border-light-subtle font-monospace rounded-1" value="{{ $booking->total_price }}">
-                                <span class="text-muted mt-1 d-block font-monospace" style="font-size: 0.625rem;">[RULE_WARN]: Limit cap rules restrict value from exceeding maximum core entry balances.</span>
+                            <div class="mb-3">
+                                <label class="text-uppercase fw-bold text-muted mb-1" style="font-size: 0.65rem;">Engineering Justification</label>
+                                <textarea name="reason" class="form-control form-control-sm border-gray-300" rows="3" placeholder="Explain the rationale for this ledger override..." required></textarea>
                             </div>
-
-                            <div class="mb-4">
-                                <label class="form-label text-xs fw-bold text-secondary text-uppercase mb-1">Mandatory Business Justification Ledger Log</label>
-                                <textarea name="reason" rows="3" class="form-control form-control-sm border-light-subtle rounded-1" placeholder="Enter explicit procedural engineering justification logic text..." required style="font-size: 0.75rem;"></textarea>
-                            </div>
-
-                            <button type="submit" class="btn btn-danger btn-sm w-100 fw-bold font-monospace text-uppercase shadow-xs py-2" style="font-size: 0.75rem; letter-spacing: 0.05em;" onclick="return confirm('CRITICAL SEQUENCE ACTION: You are initializing manual database overrides on a commercial financial transaction file object. Write operation logs will permanently serialize to system trails. Execute?');">
-                                Force Administrative System Adjustment [F9]
-                            </button>
+                            <button type="submit" class="btn btn-danger btn-sm w-100 fw-bold shadow-sm py-2">EXECUTE SYSTEM OVERRIDE</button>
                         </form>
                     @endif
                 </div>
@@ -168,29 +158,4 @@
         </div>
     </div>
 </div>
-
-<style>
-
-.shadow-xs { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
-.text-xs { font-size: 0.75rem !important; }
-.h7 { font-size: 0.8rem; }
-.hover-text-dark:hover { color: #212529 !important; }
-
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #f8f9fa; }
-::-webkit-scrollbar-thumb { background: #ced4da; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #6c757d; }
-</style>
-
-<script>
-function toggleControlSubsections() {
-    const action = document.getElementById('actionTypeSelect').value;
-    document.querySelectorAll('.control-fields-group').forEach(element => element.classList.add('d-none'));
-    
-    const contextGroup = document.getElementById('group_' + action);
-    if(contextGroup) {
-        contextGroup.classList.remove('d-none');
-    }
-}
-</script>
 @endsection

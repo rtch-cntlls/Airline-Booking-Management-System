@@ -12,7 +12,6 @@
                     <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 text-uppercase font-monospace tracking-widest px-2 py-1" style="font-size: 0.65rem;">
                         Core Datastream Matrix
                     </span>
-                    <span class="text-slate-400 small font-monospace">v2.4_Stable</span>
                 </div>
                 <h1 class="h3 fw-bold text-white mb-1 tracking-tight">Network Sector Registry & Dynamic Yield</h1>
                 <p class="text-slate-400 mb-0 small font-sans opacity-90">Routing optimization nodes, active flight segment operational blocks, and yield management logic matrices.</p>
