@@ -28,32 +28,51 @@ class AdminRouteController extends Controller
             return (($current - $previous) / $previous) * 100;
         };
 
+        $styleMap = [
+            'AIRPORTS'    => ['bg' => '#eff6ff', 'text' => '#2563eb'],
+            'OPERATIONAL' => ['bg' => '#f0fdf4', 'text' => '#16a34a'],
+        ];
+    
         $thisWeekStart = Carbon::now()->startOfWeek();
-        $lastWeekStart = Carbon::now()->subWeek()->startOfWeek();
-        $lastWeekEnd = Carbon::now()->subWeek()->endOfWeek();
-
+        $lastWeek = [now()->copy()->subWeek()->startOfWeek(), now()->copy()->subWeek()->endOfWeek()];
+    
         $summaryCards = [
             [
-                'title' => 'Registered Active Gateways',
-                'badge' => 'AIRPORTS',
-                'value' => sprintf('%02d', Airport::count()),
+                'title'  => 'Registered Active Gateways',
+                'badge'  => 'AIRPORTS',
+                'value'  => sprintf('%02d', Airport::count()),
                 'growth' => $calcGrowth(
                     Airport::where('created_at', '>=', $thisWeekStart)->count(),
-                    Airport::whereBetween('created_at', [$lastWeekStart, $lastWeekEnd])->count()
+                    Airport::whereBetween('created_at', $lastWeek)->count()
                 ),
+                'style'  => $styleMap['AIRPORTS']
             ],
             [
-                'title' => 'Active Pricing Multipliers Online',
-                'badge' => 'OPERATIONAL',
-                'value' => sprintf('%02d', DynamicPricingRule::where('is_active', true)->count()),
+                'title'  => 'Active Pricing Multipliers',
+                'badge'  => 'OPERATIONAL',
+                'value'  => sprintf('%02d', DynamicPricingRule::where('is_active', true)->count()),
                 'growth' => $calcGrowth(
                     DynamicPricingRule::where('is_active', true)->where('created_at', '>=', $thisWeekStart)->count(),
-                    DynamicPricingRule::where('is_active', true)->whereBetween('created_at', [$lastWeekStart, $lastWeekEnd])->count()
+                    DynamicPricingRule::where('is_active', true)->whereBetween('created_at', $lastWeek)->count()
                 ),
+                'style'  => $styleMap['OPERATIONAL']
             ]
         ];
 
         $query = Route::query()->with(['departureAirport', 'arrivalAirport']);
+
+        $sort = $request->get('p_sort', 'id');
+        $dir = $request->get('p_dir', 'desc');
+
+        if ($sort === 'departureAirport.iata_code') {
+            $query->join('airports as dep', 'routes.departure_airport_id', '=', 'dep.id')
+                  ->orderBy('dep.iata_code', $dir)
+                  ->select('routes.*');
+        } else {
+            $query->orderBy($sort, $dir);
+        }
+    
+        $routes = $query->paginate(10)->withQueryString();
 
         if ($request->filled('search')) {
             $searchTerm = $request->search;
@@ -64,7 +83,12 @@ class AdminRouteController extends Controller
         }
 
         $routes = $query->orderBy('id', 'desc')->paginate(10)->withQueryString();
-        $pricingRules = DynamicPricingRule::orderBy('days_before_departure', 'desc')->paginate(10)->withQueryString();
+        $pricingQuery = DynamicPricingRule::query();
+
+        $pSort = $request->get('r_sort', 'days_before_departure');
+        $pDir = $request->get('r_dir', 'desc');
+        
+        $pricingRules = $pricingQuery->orderBy($pSort, $pDir)->paginate(10)->withQueryString();
 
         return view('admin.pages.routing.index', compact(
             'totalAirports', 

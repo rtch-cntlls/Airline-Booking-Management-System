@@ -11,3 +11,13 @@
 .btn-sm{
     font-size: 12px;
 }
+
+.btn-custom1{
+    background-color: #1a2455;
+    color: white;
+}
+
+.btn-custom1:hover{
+    background-color: #14395c;
+    color: white;
+}

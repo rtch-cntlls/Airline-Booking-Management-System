@@ -15,16 +15,43 @@ class AdminStationController extends Controller
         if ($request->filled('search')) {
             $query->where(function($q) use ($request) {
                 $q->where('iata_code', 'like', '%' . $request->search . '%')
-                  ->orWhere('name', 'like', '%' . $request->search . '%')
-                  ->orWhere('city', 'like', '%' . $request->search . '%');
+                ->orWhere('name', 'like', '%' . $request->search . '%')
+                ->orWhere('city', 'like', '%' . $request->search . '%');
             });
         }
 
-        $station = $query->orderBy('iata_code', 'asc')->paginate(10);
-      
+        $sort = $request->get('s_sort', 'iata_code');
+        $dir = $request->get('s_dir', 'asc');
+ 
+        $allowedSorts = ['iata_code', 'name', 'city', 'timezone'];
+        $sort = in_array($sort, $allowedSorts) ? $sort : 'iata_code';
+
+        $station = $query->orderBy($sort, $dir)->paginate(10)->withQueryString();
+        
         $timezones = \DateTimeZone::listIdentifiers();
 
-        return view('admin.pages.station.index', compact('station', 'timezones'));
+        $thisWeekStart = now()->startOfWeek();
+        $lastWeek = [now()->copy()->subWeek()->startOfWeek(), now()->copy()->subWeek()->endOfWeek()];
+
+        $calcGrowth = function($current, $previous) {
+            if ($previous == 0) return $current > 0 ? 100 : 0;
+            return (($current - $previous) / $previous) * 100;
+        };
+
+        $summaryCards = [
+            [
+                'title'  => 'Total Active Stations',
+                'badge'  => 'NETWORK',
+                'value'  => sprintf('%02d', Airport::count()),
+                'growth' => $calcGrowth(
+                    Airport::where('created_at', '>=', $thisWeekStart)->count(),
+                    Airport::whereBetween('created_at', $lastWeek)->count()
+                ),
+                'style'  => ['bg' => '#fef3c7', 'text' => '#d97706']
+            ]
+        ];
+
+        return view('admin.pages.station.index', compact('station', 'timezones', 'summaryCards'));
     }
 
     public function store(Request $request)

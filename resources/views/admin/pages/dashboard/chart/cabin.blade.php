@@ -1,4 +1,4 @@
-<div class="card border-0 rounded-4 shadow-sm bg-white mb-4">
+<div class="card border-0 rounded-2 shadow-sm bg-white mb-4">
     <div class="card-body p-4">
         <div class="row align-items-center">
             <div class="col-12 col-md-5">
@@ -16,7 +16,7 @@
                             $val = $data ? $data->gross_sales : 0;
                             $color = $cabin === 'First' ? '#2fa8d0' : ($cabin === 'Business' ? '#334155' : '#94a3b8');
                         @endphp
-                        <div class="p-3 rounded-3 border d-flex justify-content-between align-items-center">
+                        <div class="p-3 rounded-3 border-0 shadow-sm d-flex justify-content-between align-items-center">
                             <div class="d-flex align-items-center gap-2">
                                 <span class="rounded-circle" style="width: 12px; height: 12px; background-color: {{ $color }};"></span>
                                 <span class="fw-bold text-dark">{{ $cabin }} Class</span>

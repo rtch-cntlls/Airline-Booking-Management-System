@@ -2,52 +2,33 @@
 
 @section('content')
 <div class="container-fluid px-0">
-    <div class="position-relative overflow-hidden rounded-4 p-4 border border-slate-200 station-hero-banner">
-        <div class="position-absolute top-0 end-0 opacity-10 translate-middle-y translate-middle-x station-hero-icon">
-            <i class="bi bi-broadcast"></i>
+    <div class="card border-0 overflow-hidden position-relative">
+        <div class="position-absolute top-0 start-0 w-100 h-100" 
+             style="background: linear-gradient(rgba(255, 255, 255, 0.319), rgba(255,255,255,0.9)), url('{{ asset('images/bg-image.avif') }}'); background-size: cover; background-position: center; z-index: 0;">
         </div>
-        <div class="row align-items-center g-3 position-relative z-1">
-            <div class="col-12 col-md-8 text-white">
-                <div class="d-flex align-items-center gap-2 mb-2">
-                    <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 text-uppercase font-monospace tracking-widest px-2 py-1 real-time-badge">
-                        Global Infrastructure Matrix
-                    </span>
+    
+        <div class="card-body position-relative" style="z-index: 1;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h5 class="card-title fw-bold mb-1 text-dark">Route Engineering & Corridor Management</h5>
+                    <p class="text-muted small mb-0">
+                        Define new flight paths, configure dynamic pricing, and manage network-wide connectivity.
+                    </p>
                 </div>
-                <h1 class="h3 fw-bold text-white mb-1 tracking-tight">Global Station Node Registry</h1>
-                <p class="text-slate-400 mb-0 small font-sans opacity-90">Provision routing nodes, coordinate systemic timezones, and audit operational station identifiers across global frameworks.</p>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-custom1 btn-sm px-3 py-2" data-bs-toggle="modal" data-bs-target="#addAirportModal">
+                        <i class="bi bi-plus-lg me-2"></i>Register Station Node
+                    </button>
+                    <button type="button" class="btn btn-dark btn-sm px-3 py-2">
+                        <i class="bi bi-download me-1"></i> Export Registry
+                    </button>
+                </div>
             </div>
-            <div class="col-12 col-md-4 text-md-end">
-                <button type="button" class="btn btn-action-glow btn-sm font-sans fw-semibold rounded-3 px-4 py-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#addAirportModal">
-                    <i class="bi bi-plus-lg me-2"></i>Register Station Node
-                </button>
-            </div>
+            
+            @include('admin.pages.station.card')
+            
         </div>
     </div>
-
-    @if(session('success'))
-        <div class="alert alert-modern-success d-flex align-items-center p-3 mb-4 rounded-3 border shadow-sm fade show" role="alert">
-            <i class="bi bi-check-circle-fill me-3 fs-5"></i>
-            <div>
-                <strong class="font-monospace text-uppercase alert-title-tracking">System Confirmation</strong>
-                <div class="small font-sans mt-1">{{ session('success') }}</div>
-            </div>
-            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
-    @if(session('error') || $errors->any())
-        <div class="alert alert-modern-danger d-flex align-items-center p-3 mb-4 rounded-3 border shadow-sm fade show" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-3 fs-5"></i>
-            <div>
-                <strong class="font-monospace text-uppercase alert-title-tracking">Execution Error</strong>
-                <div class="small font-sans mt-1">
-                    {{ session('error') ?? 'Validation exception encountered during station payload validation.' }}
-                </div>
-            </div>
-            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
-
     <div class="py-4">
         <form action="{{ route('admin.station.index') }}" method="GET" class="row g-2 align-items-center">
             <div class="col-12 col-md-5">
@@ -64,90 +45,60 @@
             </div>
         </form>
     </div>
-
-    <div class="card border-slate-200 rounded-4 shadow-sm overflow-hidden bg-white mb-4">
-        <div class="card-header bg-white border-bottom border-slate-100 py-3 px-4">
-            <div class="d-flex align-items-center gap-2">
-                <div class="header-indicator-pill-dark rounded-pill"></div>
-                <h2 class="h6 fw-bold text-slate-900 mb-0 font-sans">Node Allocation Registry Matrix</h2>
-            </div>
+    @include('components.alert')
+    <div class="card border-gray-200 rounded-3 shadow-sm overflow-hidden bg-white mb-4">
+        <div class="card-header bg-white border-bottom border-gray-200 py-3 px-3">
+            <h2 class="h6 fw-bold text-dark mb-0">Node Allocation Registry Matrix</h2>
+            <p class="text-muted mb-0 small" style="font-size: 0.75rem;">Real-time inventory of global gateway nodes and network timezone alignment.</p>
         </div>
+        
         <div class="table-responsive">
-            <table class="table align-middle mb-0 core-sector-table">
+            <table class="table table-hover align-middle mb-0 custom-telemetry-table">
                 <thead>
-                    <tr>
-                        <th scope="col" style="width: 15%;">IATA / Node</th>
-                        <th scope="col" style="width: 35%;">Station Metric Name</th>
-                        <th scope="col" style="width: 25%;">Geographic Matrix</th>
-                        <th scope="col" style="width: 15%;">UTC Systemic Zone</th>
-                        <th scope="col" style="width: 10%;" class="text-end">Actions</th>
+                    <tr class="text-uppercase" style="font-size: 0.7rem;">
+                        <th style="width: 15%;"><a href="?s_sort=iata_code&s_dir={{ request('s_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">IATA / Node</a></th>
+                        <th style="width: 35%;"><a href="?s_sort=name&s_dir={{ request('s_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">Station Metric Name</a></th>
+                        <th style="width: 25%;"><a href="?s_sort=city&s_dir={{ request('s_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">Geographic Matrix</a></th>
+                        <th style="width: 15%;"><a href="?s_sort=timezone&s_dir={{ request('s_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">UTC Systemic Zone</a></th>
+                        <th style="width: 10%;" class="text-end text-muted">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($station as $airport)
-                        <tr>
-                            <td>
-                                <span class="fw-bold bg-slate-900 text-white px-2 py-1 rounded-2 font-monospace tracking-wider shadow-sm table-cell-ref">
-                                    {{ strtoupper($airport->iata_code) }}
-                                </span>
-                            </td>
-                            <td>
-                                <div class="text-slate-900 fw-semibold table-cell-station-name">
-                                    {{ $airport->name }}
-                                </div>
-                            </td>
-                            <td>
-                                <div class="font-sans text-slate-700 table-cell-geo">
-                                    <span class="fw-medium">{{ $airport->city }}</span>, <span class="text-slate-400 small">{{ $airport->country }}</span>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="text-slate-500 font-monospace table-cell-timezone text-nowrap">
-                                    <i class="bi bi-clock-history text-slate-300 me-1"></i>{{ $airport->timezone }}
-                                </div>
-                            </td>
-                            <td>
-                                <div class="d-flex justify-content-end align-items-center gap-1">
-                                    <button onclick="openEditModal({{ json_encode($airport) }})" class="btn btn-action-edit px-2 py-1 rounded-2 d-inline-flex align-items-center justify-content-center" title="Edit Station">
-                                        <i class="bi bi-pencil-square"></i>
-                                    </button>
-                                    <form action="{{ route('admin.station.destroy', $airport->id) }}" method="POST" onsubmit="return confirm('CRITICAL WARNING: Purging this routing node removes all legacy dependencies across active schedules. Proceed?');" class="m-0">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-action-delete px-2 py-1 rounded-2 d-inline-flex align-items-center justify-content-center" title="Purge Record">
-                                            <i class="bi bi-trash3"></i>
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
+                    <tr>
+                        <td>
+                            <span class="fw-bold bg-dark text-white px-2 py-0 rounded font-monospace" style="font-size: 0.725rem;">{{ strtoupper($airport->iata_code) }}</span>
+                        </td>
+                        <td>
+                            <div class="text-dark fw-semibold" style="font-size: 0.8rem;">{{ $airport->name }}</div>
+                        </td>
+                        <td>
+                            <div class="text-dark" style="font-size: 0.75rem;">{{ $airport->city }}, <span class="text-muted">{{ $airport->country }}</span></div>
+                        </td>
+                        <td>
+                            <div class="text-muted font-monospace" style="font-size: 0.75rem;">
+                                <i class="bi bi-clock-history me-1"></i>{{ $airport->timezone }}
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <button onclick="openEditModal({{ json_encode($airport) }})" class="btn btn-sm btn-outline-secondary border-0 p-1"><i class="bi bi-pencil-square"></i></button>
+                            <form action="{{ route('admin.station.destroy', $airport->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Purge node?');">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="btn btn-sm btn-outline-danger border-0 p-1"><i class="bi bi-trash3"></i></button>
+                            </form>
+                        </td>
+                    </tr>
                     @empty
-                        <tr>
-                            <td colspan="5" class="text-center py-5 text-muted bg-slate-50 bg-opacity-40">
-                                <div class="py-4">
-                                    <i class="bi bi-cone-striped text-slate-300 fs-1 d-block mb-3"></i>
-                                    <span class="fw-semibold text-slate-600 d-block mb-1 font-sans">No Stations Found</span>
-                                    <span class="small text-slate-400 font-sans">No active global airport coordinates match your specific localized query.</span>
-                                </div>
-                            </td>
-                        </tr>
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted small">No active nodes registered in the system.</td>
+                    </tr>
                     @endforelse
                 </tbody>
             </table>
-        </div>
-
-        <div class="bg-slate-50 border-top border-slate-100 p-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3">
-            <div class="d-flex align-items-center gap-2 text-slate-400 font-monospace dashboard-footer-text">
-                <span class="position-relative d-flex" style="width: 6px; height: 6px;">
-                    <span class="relative inline-flex rounded-full bg-success" style="width: 6px; height: 6px;"></span>
-                </span>
-                DATASTREAM ACCESS STATUS: SYSTEM_OK <span class="text-slate-300">|</span> NODE_COUNT: {{ $station->total() }}
+            
+            <div class="card-footer bg-white border-0 py-3 d-flex justify-content-center">
+                {{ $station->links('pagination::bootstrap-5') }}
             </div>
-            @if(method_exists($station, 'links'))
-                <div class="custom-pagination-wrapper font-sans">
-                    {{ $station->appends(request()->query())->links('pagination::bootstrap-5') }}
-                </div>
-            @endif
         </div>
     </div>
 </div>
@@ -170,3 +121,5 @@
     }
 </script>
 @endsection
+
+

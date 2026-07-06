@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class AdminAnalyticsController extends Controller
 {
-    public function revenue()
+    public function revenue(Request $request)
     {
         $formatCurrency = function ($number) {
             if ($number >= 1000000) return '₱' . number_format($number / 1000000, 1) . 'M';
@@ -31,11 +31,42 @@ class AdminAnalyticsController extends Controller
 
         $calcGrowth = fn($curr, $prev) => $prev == 0 ? ($curr > 0 ? 100 : 0) : (($curr - $prev) / $prev) * 100;
 
+        $colors = [
+            'primary' => ['bg' => '#eff6ff', 'text' => '#2563eb', 'border' => '#3b82f6'],
+            'success' => ['bg' => '#f0fdf4', 'text' => '#16a34a', 'border' => '#22c55e'],
+            'warning' => ['bg' => '#fffbeb', 'text' => '#d97706', 'border' => '#f59e0b'],
+            'danger'  => ['bg' => '#fef2f2', 'text' => '#dc2626', 'border' => '#ef4444'],
+        ];
+        
         $summaryCards = [
-            ['title' => 'Gross Liquidation', 'badge' => 'PHP_ACTUAL', 'value' => $formatCurrency(Booking::where('status', 'confirmed')->sum('total_price')), 'growth' => $calcGrowth($getRevenue($thisWeek), $getRevenue($lastWeek)), 'color' => 'text-dark'],
-            ['title' => 'Ticket Stock Issued', 'badge' => 'OK_COUPONS', 'value' => number_format(Booking::where('status', 'confirmed')->count()), 'growth' => $calcGrowth($getBookings($thisWeek), $getBookings($lastWeek)), 'color' => 'text-dark'],
-            ['title' => 'Voided Outflows', 'badge' => 'REFUNDED', 'value' => $formatCurrency(DB::table('booking_overrides')->where('action_type', 'refund')->sum('refund_amount')), 'growth' => $calcGrowth($getRefunds($thisWeek), $getRefunds($lastWeek)), 'color' => 'text-danger'],
-            ['title' => 'Purged Dispositions', 'badge' => 'PNR_CNCL', 'value' => number_format(Booking::where('status', 'cancelled')->count()), 'growth' => $calcGrowth($getCancelled($thisWeek), $getCancelled($lastWeek)), 'color' => 'text-secondary']
+            [
+                'title' => 'Total Revenue', 
+                'badge' => 'ACTUAL', 
+                'value' => $formatCurrency(Booking::where('status', 'confirmed')->sum('total_price')), 
+                'growth' => $calcGrowth($getRevenue($thisWeek), $getRevenue($lastWeek)), 
+                'style' => $colors['primary']
+            ],
+            [
+                'title' => 'Active Bookings', 
+                'badge' => 'TICKETS', 
+                'value' => number_format(Booking::where('status', 'confirmed')->count()), 
+                'growth' => $calcGrowth($getBookings($thisWeek), $getBookings($lastWeek)), 
+                'style' => $colors['success']
+            ],
+            [
+                'title' => 'Refunded Amount', 
+                'badge' => 'REFUNDS', 
+                'value' => $formatCurrency(DB::table('booking_overrides')->where('action_type', 'refund')->sum('refund_amount')), 
+                'growth' => $calcGrowth($getRefunds($thisWeek), $getRefunds($lastWeek)), 
+                'style' => $colors['warning']
+            ],
+            [
+                'title' => 'Cancelled Seats', 
+                'badge' => 'PNR_CNCL', 
+                'value' => number_format(Booking::where('status', 'cancelled')->count()), 
+                'growth' => $calcGrowth($getCancelled($thisWeek), $getCancelled($lastWeek)), 
+                'style' => $colors['danger']
+            ]
         ];
 
         $chartData = Booking::where('status', 'confirmed')
@@ -54,6 +85,13 @@ class AdminAnalyticsController extends Controller
             $movingAverage[] = array_sum($slice) / count($slice);
         }
         
+        $sort = $request->get('sort', 'gross_sales');
+        $direction = $request->get('dir', 'desc');
+    
+        $allowedSorts = ['class', 'tickets_issued', 'gross_sales', 'average_yield'];
+        $sort = in_array($sort, $allowedSorts) ? $sort : 'gross_sales';
+        $direction = $direction === 'asc' ? 'asc' : 'desc';
+    
         $yieldByClass = Ticket::join('seats', 'tickets.seat_id', '=', 'seats.id')
             ->join('bookings', 'tickets.booking_id', '=', 'bookings.id')
             ->where('bookings.status', 'confirmed')
@@ -64,16 +102,26 @@ class AdminAnalyticsController extends Controller
                 DB::raw('AVG(tickets.final_price) as average_yield')
             )
             ->groupBy('seats.class')
-            ->paginate(3);
+            ->orderBy($sort, $direction)
+            ->paginate(3)
+            ->appends(['sort' => $sort, 'dir' => $direction]);
 
-        $topRoutes = Route::with(['departureAirport', 'arrivalAirport'])
-            ->leftJoin('flights', 'routes.id', '=', 'flights.route_id')
-            ->leftJoin('tickets', 'flights.id', '=', 'tickets.flight_id')
-            ->leftJoin('bookings', 'tickets.booking_id', '=', 'bookings.id')
-            ->select('routes.id', 'routes.departure_airport_id', 'routes.arrival_airport_id', 'routes.distance_miles', DB::raw('SUM(CASE WHEN bookings.status = "confirmed" THEN tickets.final_price ELSE 0 END) as route_revenue'))
-            ->groupBy('routes.id', 'routes.departure_airport_id', 'routes.arrival_airport_id', 'routes.distance_miles')
-            ->orderBy('route_revenue', 'desc')
-            ->paginate(5);
+            $routeSort = $request->get('r_sort', 'route_revenue');
+            $routeDir = $request->get('r_dir', 'desc');
+            
+            $topRoutes = Route::with(['departureAirport', 'arrivalAirport'])
+                ->leftJoin('flights', 'routes.id', '=', 'flights.route_id')
+                ->leftJoin('tickets', 'flights.id', '=', 'tickets.flight_id')
+                ->leftJoin('bookings', 'tickets.booking_id', '=', 'bookings.id')
+                ->select(
+                    'routes.id', 'routes.departure_airport_id', 'routes.arrival_airport_id', 'routes.distance_miles',
+                    DB::raw('SUM(CASE WHEN bookings.status = "confirmed" THEN tickets.final_price ELSE 0 END) as route_revenue'),
+                    DB::raw('SUM(CASE WHEN bookings.status = "confirmed" THEN tickets.final_price ELSE 0 END) / NULLIF(routes.distance_miles, 0) as yield_per_mile')
+                )
+                ->groupBy('routes.id', 'routes.departure_airport_id', 'routes.arrival_airport_id', 'routes.distance_miles')
+                ->orderBy($routeSort, $routeDir)
+                ->paginate(5)
+                ->appends(['r_sort' => $routeSort, 'r_dir' => $routeDir]);
 
         $cabinLabels = $yieldByClass->pluck('class')->map(fn($c) => ucfirst($c));
         $cabinValues = $yieldByClass->pluck('gross_sales');
@@ -98,55 +146,58 @@ class AdminAnalyticsController extends Controller
         $routeLabels = $topRoutesChart->map(fn($r) => $r->departureAirport->iata_code . ' → ' . $r->arrivalAirport->iata_code);
         $routeValues = $topRoutesChart->pluck('route_revenue');
         $routeEfficiency = $topRoutesChart->pluck('yield_per_mile');
-
+            
         return view('admin.pages.dashboard.analytics', compact(
             'summaryCards', 'yieldByClass', 'topRoutes', 'labels', 'dataPoints', 
             'cabinLabels', 'cabinValues', 'routeLabels', 'routeValues', 'routeEfficiency', 'movingAverage'
         ));
     }
 
-    public function performance()
+    public function performance(Request $request)
     {
         $now = now();
         $thisWeek = [$now->copy()->startOfWeek(), $now->copy()->endOfWeek()];
         $lastWeek = [$now->copy()->subWeek()->startOfWeek(), $now->copy()->subWeek()->endOfWeek()];
-    
+
         $getCount = fn($status, $range) => Flight::where('status', $status)->whereBetween('created_at', $range)->count();
         $calcGrowth = fn($curr, $prev) => $prev == 0 ? ($curr > 0 ? 100 : 0) : (($curr - $prev) / $prev) * 100;
 
+        $colors = [
+            'primary' => ['bg' => '#eff6ff', 'text' => '#2563eb'],
+            'success' => ['bg' => '#f0fdf4', 'text' => '#16a34a'],
+            'warning' => ['bg' => '#fffbeb', 'text' => '#d97706'],
+            'danger'  => ['bg' => '#fef2f2', 'text' => '#dc2626'],
+        ];
+
         $summaryCards = [
-            [
-                'title' => 'Network Throughput', 
-                'badge' => 'TOTAL_FLIGHTS', 
-                'value' => number_format(Flight::count()), 
-                'growth' => $calcGrowth($getCount('Scheduled', $thisWeek) + $getCount('Landed', $thisWeek), $getCount('Scheduled', $lastWeek) + $getCount('Landed', $lastWeek))
-            ],
-            [
-                'title' => 'On-Time Performance', 
-                'badge' => 'OTP_INDEX', 
-                'value' => round(Flight::whereIn('status', ['Scheduled', 'Departed', 'Landed'])->count() / max(Flight::count(), 1) * 100, 1) . '%', 
-                'growth' => 100 
-            ],
-            [
-                'title' => 'Active Delays', 
-                'badge' => 'DELAYED', 
-                'value' => number_format($getCount('Delayed', $thisWeek)), 
-                'growth' => $calcGrowth($getCount('Delayed', $thisWeek), $getCount('Delayed', $lastWeek))
-            ],
-            [
-                'title' => 'Enforced Cancellations', 
-                'badge' => 'CANCELLED', 
-                'value' => number_format($getCount('Cancelled', $thisWeek)), 
-                'growth' => $calcGrowth($getCount('Cancelled', $thisWeek), $getCount('Cancelled', $lastWeek))
-            ]
+            ['title' => 'Network Throughput', 'badge' => 'TOTAL_FLIGHTS', 'value' => number_format(Flight::count()), 'growth' => $calcGrowth($getCount('Scheduled', $thisWeek) + $getCount('Landed', $thisWeek), $getCount('Scheduled', $lastWeek) + $getCount('Landed', $lastWeek)), 'style' => $colors['primary']],
+            ['title' => 'On-Time Performance', 'badge' => 'OTP_INDEX', 'value' => round(Flight::whereIn('status', ['Scheduled', 'Departed', 'Landed'])->count() / max(Flight::count(), 1) * 100, 1) . '%', 'growth' => 0, 'style' => $colors['success']],
+            ['title' => 'Active Delay Flights', 'badge' => 'DELAYED', 'value' => number_format($getCount('Delayed', $thisWeek)), 'growth' => $calcGrowth($getCount('Delayed', $thisWeek), $getCount('Delayed', $lastWeek)), 'style' => $colors['warning']],
+            ['title' => 'Enforced Cancellations', 'badge' => 'CANCELLED', 'value' => number_format($getCount('Cancelled', $thisWeek)), 'growth' => $calcGrowth($getCount('Cancelled', $thisWeek), $getCount('Cancelled', $lastWeek)), 'style' => $colors['danger']]
         ];
     
+        $sort = $request->get('p_sort', 'aggregate_flights');
+        $dir = $request->get('p_dir', 'desc');
+
+        $allowedSorts = ['aggregate_flights', 'delayed_flights', 'cancelled_flights'];
+        $sort = in_array($sort, $allowedSorts) ? $sort : 'aggregate_flights';
+
         $routePerformance = Route::with(['departureAirport', 'arrivalAirport'])
             ->withCount([
                 'flights as aggregate_flights',
                 'flights as delayed_flights' => fn($q) => $q->where('status', 'Delayed'),
                 'flights as cancelled_flights' => fn($q) => $q->where('status', 'Cancelled')
-            ])->get();
+            ])
+            ->orderBy($sort, $dir) 
+            ->paginate(10)
+            ->through(function ($rp) {
+                $disrupted = $rp->delayed_flights + $rp->cancelled_flights;
+                $rp->reliability = $rp->aggregate_flights > 0 
+                    ? (($rp->aggregate_flights - $disrupted) / $rp->aggregate_flights) * 100 
+                    : 100;
+                return $rp;
+            })
+            ->appends(['p_sort' => $sort, 'p_dir' => $dir]);
     
         return view('admin.pages.dashboard.performance', compact('summaryCards', 'routePerformance'));
     }

@@ -21,39 +21,50 @@ class AdminFlightController extends Controller
             ->where('arrival_time', '<=', Carbon::now())
             ->update(['status' => 'Landed']);
 
-        $now = Carbon::now();
-        $lastWeekStart = Carbon::now()->subWeek()->startOfWeek();
-        $lastWeekEnd = Carbon::now()->subWeek()->endOfWeek();
-        $thisWeekStart = Carbon::now()->startOfWeek();
-
-        $statuses = ['Scheduled', 'Delayed', 'Boarding', 'Departed', 'Landed', 'Cancelled'];
-        $summaryCards = [];
-
-        foreach ($statuses as $status) {
-            $currentCount = Flight::where('status', $status)->where('created_at', '>=', $thisWeekStart)->count();
-            $previousCount = Flight::where('status', $status)->whereBetween('created_at', [$lastWeekStart, $lastWeekEnd])->count();
-            
-            $growth = $previousCount > 0 ? (($currentCount - $previousCount) / $previousCount) * 100 : ($currentCount > 0 ? 100 : 0);
-
-            $summaryCards[] = [
-                'title'  => $status . ' Flights',
-                'value'  => Flight::where('status', $status)->count(),
-                'badge'  => 'Status Group',
-                'growth' => $growth
+            $now = Carbon::now();
+            $lastWeek = [$now->copy()->subWeek()->startOfWeek(), $now->copy()->subWeek()->endOfWeek()];
+            $thisWeekStart = $now->copy()->startOfWeek();
+  
+            $colorMap = [
+                'Scheduled' => ['bg' => '#eff6ff', 'text' => '#2563eb'],
+                'Boarding'  => ['bg' => '#fef3c7', 'text' => '#d97706'],
+                'Departed'  => ['bg' => '#ede9fe', 'text' => '#7c3aed'],
+                'Landed'    => ['bg' => '#f0fdf4', 'text' => '#16a34a'],
+                'Delayed'   => ['bg' => '#fef2f2', 'text' => '#dc2626'],
+                'Cancelled' => ['bg' => '#f8fafc', 'text' => '#475569'],
             ];
-        }
+        
+            $statuses = ['Scheduled', 'Boarding', 'Departed', 'Landed', 'Delayed', 'Cancelled'];
+            $summaryCards = [];
+        
+            foreach ($statuses as $status) {
+                $currentCount = Flight::where('status', $status)->where('created_at', '>=', $thisWeekStart)->count();
+                $previousCount = Flight::where('status', $status)->whereBetween('created_at', $lastWeek)->count();
+                
+                $growth = $previousCount > 0 ? (($currentCount - $previousCount) / $previousCount) * 100 : ($currentCount > 0 ? 100 : 0);
+        
+                $summaryCards[] = [
+                    'title'  => $status . ' Flights',
+                    'value'  => Flight::where('status', $status)->count(),
+                    'badge'  => strtoupper(substr($status, 0, 3)),
+                    'growth' => $growth,
+                    'style'  => $colorMap[$status] ?? ['bg' => '#f1f5f9', 'text' => '#475569']
+                ];
+            }
 
         $query = Flight::with(['route.departureAirport', 'route.arrivalAirport', 'airplane']);
 
-        if ($request->filled('search')) {
-            $query->where('flight_number', 'like', "%{$request->search}%");
+        $sort = $request->input('sort', 'departure_time');
+        $dir = $request->input('dir', 'asc');
+            
+        $allowedSorts = ['flight_number', 'departure_time', 'arrival_time', 'status'];
+        if (in_array($sort, $allowedSorts)) {
+            $query->orderBy($sort, $dir);
+        } else {
+            $query->orderBy('departure_time', 'asc');
         }
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
-        $flights = $query->orderBy('departure_time', 'asc')->paginate(10)->withQueryString();
+        
+        $flights = $query->paginate(10)->withQueryString();
         
         $routes = Route::with(['departureAirport', 'arrivalAirport'])->get();
         $airplanes = Airplane::where('status', 'active')->get();

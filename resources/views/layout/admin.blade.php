@@ -91,7 +91,7 @@
             </div>
         </header>
     
-        <main class="p-4">
+        <main class="p-4 bg-light">
             @yield('content')
         </main>
     </div>

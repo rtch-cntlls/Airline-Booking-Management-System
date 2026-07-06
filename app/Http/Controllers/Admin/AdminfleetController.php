@@ -13,13 +13,18 @@ class AdminfleetController extends Controller
 
     public function index(Request $request)
     {
-        $now = Carbon::now();
         $thisWeekStart = Carbon::now()->startOfWeek();
         $lastWeekStart = Carbon::now()->subWeek()->startOfWeek();
         $lastWeekEnd = Carbon::now()->subWeek()->endOfWeek();
     
         $statuses = ['active', 'maintenance', 'retired'];
         $summaryCards = [];
+  
+        $config = [
+            'active'      => ['label' => 'OPERATIONAL', 'bg' => '#dcfce7', 'text' => '#166534'],
+            'maintenance' => ['label' => 'SERVICE',     'bg' => '#fef9c3', 'text' => '#854d0e'],
+            'retired'     => ['label' => 'ARCHIVED',    'bg' => '#fee2e2', 'text' => '#991b1b'],
+        ];
     
         foreach ($statuses as $status) {
             $currentCount = Airplane::where('status', $status)
@@ -32,37 +37,37 @@ class AdminfleetController extends Controller
                 ? (($currentCount - $previousCount) / $previousCount) * 100 
                 : ($currentCount > 0 ? 100 : 0);
     
-            $badgeMap = [
-                'active'      => 'OPERATIONAL',
-                'maintenance' => 'SERVICE',
-                'retired'     => 'ARCHIVED'
-            ];
-    
-            $colorMap = [
-                'active'      => '#2fa8d0',
-                'maintenance' => '#2fa8d0',
-                'retired'     => '#2fa8d0'
-            ];
-    
             $summaryCards[] = [
                 'title'  => ucwords($status) . ' Units',
                 'value'  => Airplane::where('status', $status)->count(),
                 'growth' => $growth,
-                'badge'  => $badgeMap[$status],
-                'color'  => $colorMap[$status]
+                'badge'  => $config[$status]['label'],
+                'style'  => [
+                    'bg'   => $config[$status]['bg'],
+                    'text' => $config[$status]['text']
+                ]
             ];
         }
     
         $query = Airplane::query();
+
         if ($request->filled('search')) {
             $query->where(fn($q) => $q->where('model', 'like', "%{$request->search}%")
-                                     ->orWhere('tail_number', 'like', "%{$request->search}%"));
+                                    ->orWhere('tail_number', 'like', "%{$request->search}%"));
         }
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
-    
-        $fleet = $query->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
+
+        $sort = $request->get('p_sort', 'created_at');
+        $direction = $request->get('p_dir', 'desc');
+        
+        $allowedSorts = ['tail_number', 'model', 'total_capacity', 'status', 'created_at'];
+        if (in_array($sort, $allowedSorts)) {
+            $query->orderBy($sort, $direction === 'asc' ? 'asc' : 'desc');
+        }
+
+        $fleet = $query->paginate(10)->withQueryString();
     
         return view('admin.pages.fleet.index', compact('fleet', 'summaryCards'));
     }
