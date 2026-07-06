@@ -35,7 +35,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::post('/routing', [AdminRouteController::class, 'storeRoute'])->name('routing.store');
     Route::post('/routing/{id}', [AdminRouteController::class, 'destroyRoute'])->name('routing.destroy');
 
-    Route::resource('fleet', AdminfleetController::class)->except(['create', 'show', 'edit']);
+    Route::prefix('fleet')->name('fleet.')->group(function () {
+        Route::get('/', [AdminfleetController::class, 'index'])->name('index');
+        Route::post('/', [AdminfleetController::class, 'store'])->name('store');
+        Route::put('/{airplane}', [AdminfleetController::class, 'update'])->name('update');
+        Route::delete('/{airplane}', [AdminfleetController::class, 'destroy'])->name('destroy');
+    });
+    
     Route::resource('station', AdminStationController::class)->except(['create', 'show', 'edit']);
 
     Route::get('/booking', [AdminReservationController::class, 'index'])->name('booking.index');

@@ -65,10 +65,36 @@
     </aside>
 
     <div class="app-main-container">
+        <header class="navbar navbar-expand-lg bg-white border-bottom px-4 py-3 shadow-sm sticky-top">
+            <div class="container-fluid">
+                <div class="d-flex align-items-center">
+                    <span class="text-muted small fw-bold text-uppercase">Administrator</span>
+                    <span class="ms-2 badge bg-dark">PANEL</span>
+                </div>
+    
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn btn-sm btn-light position-relative">
+                        <i class="bi bi-bell"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+                    </button>
+                    
+                    <div class="vr"></div>
+                    
+                    <div class="d-flex align-items-center">
+                        <div class="text-end me-3 d-none d-md-block">
+                            <div class="small fw-bold text-dark">System Admin</div>
+                            <div class="x-small text-muted" style="font-size: 0.7rem;">ID: 8829-X</div>
+                        </div>
+                        <img src="{{ asset('images/logo.png') }}" class="rounded-circle border" width="35" height="35" alt="Profile">
+                    </div>
+                </div>
+            </div>
+        </header>
+    
         <main class="p-4">
             @yield('content')
         </main>
     </div>
-
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

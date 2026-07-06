@@ -54,7 +54,70 @@
             <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
-
+    <div class="row g-3 mb-4">
+        @foreach($summaryCards as $card)
+        <div class="col-12 col-sm-6 col-md-4 col-xl-2">
+            <div class="card rounded-4 border-0 shadow-sm h-100 bg-white overflow-hidden position-relative" 
+                 style="border-bottom: 4px solid #2fa8d0 !important;">
+                
+                <div class="card-body p-3">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="text-uppercase fw-bold text-muted" style="font-size: 0.6rem; letter-spacing: 0.05em;">
+                            {{ $card['title'] }}
+                        </span>
+                    </div>
+    
+                    <div class="d-flex align-items-end justify-content-between">
+                        <h3 class="h4 fw-bolder mb-0" style="color: #1e293b;">{{ $card['value'] }}</h3>
+                        <span class="px-1 rounded-2 small fw-bold {{ $card['growth'] >= 0 ? 'text-success' : 'text-danger' }}" 
+                              style="font-size: 0.7rem; background: rgba(0,0,0,0.03);">
+                            <i class="bi {{ $card['growth'] >= 0 ? 'bi-graph-up-arrow' : 'bi-graph-down-arrow' }}"></i>
+                            {{ number_format(abs($card['growth']), 0) }}%
+                        </span>
+                    </div>
+                    <p class="text-muted mt-1 mb-0" style="font-size: 0.6rem;">vs. last week</p>
+                </div>
+            </div>
+        </div>
+        @endforeach
+    </div>
+    <div class="mb-4">
+        <form action="{{ route('admin.dispatch.index') }}" method="GET" class="row g-2 align-items-center">
+            <div class="col-12 col-md-5">
+                <div class="input-group search-input-group shadow-sm">
+                    <span class="input-group-text bg-white border-end-0 text-slate-400 border-slate-200">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="search" value="{{ request('search') }}" 
+                           placeholder="Search flight number..." 
+                           class="form-control border-start-0 ps-0 font-sans text-dark border-slate-200">
+                </div>
+            </div>
+    
+            <div class="col-12 col-md-3">
+                <select name="status" class="form-select rounded-3 border-slate-200 font-sans shadow-sm">
+                    <option value="">All Flight Statuses</option>
+                    @foreach(['Scheduled', 'Delayed', 'Boarding', 'Departed', 'Landed', 'Cancelled'] as $s)
+                        <option value="{{ $s }}" {{ request('status') == $s ? 'selected' : '' }}>
+                            {{ $s }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+    
+            <div class="col-12 col-md-auto d-flex gap-2">
+                <button type="submit" class="btn btn-dark btn-sm px-4 py-2 rounded-3 fw-semibold font-sans shadow-sm">
+                    Apply Filters
+                </button>
+                @if(request('search') || request('status'))
+                    <a href="{{ route('admin.dispatch.index') }}" 
+                       class="btn btn-outline-secondary btn-sm px-3 py-2 rounded-3 fw-semibold font-sans d-inline-flex align-items-center">
+                        Reset
+                    </a>
+                @endif
+            </div>
+        </form>
+    </div>
     <div class="card border-slate-200 rounded-4 shadow-sm overflow-hidden bg-white mb-4">
         <div class="card-header bg-white border-bottom border-slate-100 py-3 px-4">
             <div class="d-flex align-items-center gap-2">

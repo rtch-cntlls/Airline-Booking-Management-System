@@ -8,10 +8,11 @@ use App\Models\Airport;
 use App\Models\DynamicPricingRule;
 use App\Models\Route;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class AdminRouteController extends Controller
 {
-    public function routingEngineering()
+    public function routingEngineering(Request $request)
     {
         $totalAirports = Airport::count();
         $countriesServed = Airport::distinct('country')->count('country');
@@ -22,12 +23,55 @@ class AdminRouteController extends Controller
       
         $pricingRules = DynamicPricingRule::orderBy('days_before_departure', 'desc')->get();
 
+        $calcGrowth = function($current, $previous) {
+            if ($previous == 0) return $current > 0 ? 100 : 0;
+            return (($current - $previous) / $previous) * 100;
+        };
+
+        $thisWeekStart = Carbon::now()->startOfWeek();
+        $lastWeekStart = Carbon::now()->subWeek()->startOfWeek();
+        $lastWeekEnd = Carbon::now()->subWeek()->endOfWeek();
+
+        $summaryCards = [
+            [
+                'title' => 'Registered Active Gateways',
+                'badge' => 'AIRPORTS',
+                'value' => sprintf('%02d', Airport::count()),
+                'growth' => $calcGrowth(
+                    Airport::where('created_at', '>=', $thisWeekStart)->count(),
+                    Airport::whereBetween('created_at', [$lastWeekStart, $lastWeekEnd])->count()
+                ),
+            ],
+            [
+                'title' => 'Active Pricing Multipliers Online',
+                'badge' => 'OPERATIONAL',
+                'value' => sprintf('%02d', DynamicPricingRule::where('is_active', true)->count()),
+                'growth' => $calcGrowth(
+                    DynamicPricingRule::where('is_active', true)->where('created_at', '>=', $thisWeekStart)->count(),
+                    DynamicPricingRule::where('is_active', true)->whereBetween('created_at', [$lastWeekStart, $lastWeekEnd])->count()
+                ),
+            ]
+        ];
+
+        $query = Route::query()->with(['departureAirport', 'arrivalAirport']);
+
+        if ($request->filled('search')) {
+            $searchTerm = $request->search;
+            $query->whereHas('departureAirport', fn($q) => $q->where('city', 'like', "%{$searchTerm}%")
+                                                        ->orWhere('iata_code', 'like', "%{$searchTerm}%"))
+                ->orWhereHas('arrivalAirport', fn($q) => $q->where('city', 'like', "%{$searchTerm}%")
+                                                            ->orWhere('iata_code', 'like', "%{$searchTerm}%"));
+        }
+
+        $routes = $query->orderBy('id', 'desc')->paginate(10)->withQueryString();
+        $pricingRules = DynamicPricingRule::orderBy('days_before_departure', 'desc')->paginate(10)->withQueryString();
+
         return view('admin.pages.routing.index', compact(
             'totalAirports', 
             'countriesServed', 
             'airports',
             'routes',
-            'pricingRules'
+            'pricingRules', 'summaryCards'
         ));
     }
 

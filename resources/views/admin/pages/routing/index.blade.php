@@ -45,45 +45,58 @@
         </div>
     @endif
 
-    <div class="row g-4 mb-4">
-        <div class="col-12 col-md-6">
-            <div class="card h-100 border border-slate-200 shadow-sm rounded-4 bg-white overflow-hidden">
-                <div class="card-body p-4 d-flex align-items-center justify-content-between position-relative">
-                    <div>
-                        <span class="text-uppercase fw-semibold text-slate-400 tracking-wider font-monospace d-block mb-1" style="font-size: 0.7rem;">Active Hub Networks</span>
-                        <h2 class="h2 fw-bold text-slate-900 mb-0 font-monospace tracking-tight">{{ sprintf('%02d', $totalAirports) }}</h2>
-                        <span class="text-muted font-sans mt-12 d-inline-block small">Registered Active Gateways</span>
+    <div class="row g-3 mb-4">
+        @foreach($summaryCards as $card)
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card rounded-4 border-0 shadow-sm h-100 bg-white overflow-hidden position-relative" 
+                 style="border-bottom: 4px solid #2fa8d0 !important;">
+                
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="text-uppercase fw-bold tracking-widest text-muted" style="font-size: 0.65rem; letter-spacing: 0.05em;">
+                                {{ $card['title'] }}
+                            </span>
+                        </div>
+                        <span class="badge rounded-pill" style="background-color: rgba(47, 168, 208, 0.1); color: #2fa8d0; font-size: 0.6rem;">
+                            {{ $card['badge'] }}
+                        </span>
                     </div>
-                    <div class="bg-slate-50 text-slate-500 rounded-3 p-3 border border-slate-100">
-                        <i class="bi bi-building fs-3"></i>
+    
+                    <div class="d-flex align-items-baseline justify-content-between">
+                        <h3 class="h3 fw-bolder mb-0" style="color: #1e293b;">
+                            {{ is_numeric($card['value']) ? sprintf('%02d', $card['value']) : $card['value'] }}
+                        </h3>
+                        
+                        <span class="px-2 py-1 rounded-2 small fw-bold {{ $card['growth'] >= 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}" 
+                              style="font-size: 0.75rem;">
+                            <i class="bi {{ $card['growth'] >= 0 ? 'bi-graph-up-arrow' : 'bi-graph-down-arrow' }} me-1"></i>
+                            {{ number_format(abs($card['growth']), 1) }}%
+                        </span>
                     </div>
-                </div>
-                <div class="bg-slate-50 border-top border-slate-100 px-4 py-2 d-flex justify-content-between align-items-center">
-                    <span class="small font-monospace text-slate-500" style="font-size: 0.7rem;">SOVEREIGN REGIONS MANAGED:</span>
-                    <span class="badge bg-white text-slate-700 border border-slate-200 rounded font-monospace fw-bold">{{ $countriesServed }}</span>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-md-6">
-            <div class="card h-100 border border-slate-200 shadow-sm rounded-4 bg-white overflow-hidden">
-                <div class="card-body p-4 d-flex align-items-center justify-content-between position-relative">
-                    <div>
-                        <span class="text-uppercase fw-semibold text-slate-400 tracking-wider font-monospace d-block mb-1" style="font-size: 0.7rem;">Automated Tariff Engine</span>
-                        <h2 class="h2 fw-bold text-success mb-0 font-monospace tracking-tight">{{ sprintf('%02d', $pricingRules->where('is_active', true)->count()) }}</h2>
-                        <span class="text-muted font-sans mt-12 d-inline-block small">Active Pricing Multipliers Online</span>
-                    </div>
-                    <div class="bg-success-subtle bg-opacity-20 text-success rounded-3 p-3 border border-success-subtle border-opacity-30">
-                        <i class="bi bi-cpu fs-3"></i>
-                    </div>
-                </div>
-                <div class="bg-slate-50 border-top border-slate-100 px-4 py-2 d-flex justify-content-between align-items-center">
-                    <span class="small font-monospace text-slate-500" style="font-size: 0.7rem;">REVENUE BALANCING SYSTEM STATUS:</span>
-                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded font-monospace fw-bold px-2 py-" style="font-size: 0.65rem;">OPERATIONAL</span>
+                    
+                    <p class="text-muted mt-2 mb-0" style="font-size: 0.65rem;">vs. previous week</p>
                 </div>
             </div>
         </div>
+        @endforeach
     </div>
-
+    <div class="mb-4">
+        <form action="{{ route('admin.routing.index') }}" method="GET" class="row g-2 align-items-center">
+            <div class="col-12 col-md-5">
+                <div class="input-group search-input-group">
+                    <span class="input-group-text bg-white border-end-0 text-slate-400"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by IATA code, city, or name..." class="form-control border-start-0 ps-0 font-sans text-dark">
+                </div>
+            </div>
+            <div class="col-12 col-md-auto d-flex gap-2">
+                <button type="submit" class="btn btn-dark btn-sm px-4 py-2 rounded-3 fw-semibold font-sans">Filter Parameters</button>
+                @if(request('search'))
+                    <a href="{{ route('admin.routing.index') }}" class="btn btn-slate-light btn-sm px-3 py-2 rounded-3 fw-semibold font-sans d-inline-flex align-items-center">Reset</a>
+                @endif
+            </div>
+        </form>
+    </div>
     <div class="card border-slate-200 rounded-4 shadow-sm overflow-hidden bg-white mb-4">
         <div class="card-header bg-white border-bottom border-slate-100 py-3 px-4">
             <div class="d-flex align-items-center gap-2">
@@ -156,6 +169,9 @@
                     @endforelse
                 </tbody>
             </table>
+            <div class="px-4 py-3 border-top border-slate-100 bg-slate-50">
+                {{ $routes->links('pagination::bootstrap-5') }}
+            </div>
         </div>
     </div>
 
@@ -205,6 +221,9 @@
                     @endforeach
                 </tbody>
             </table>
+            <div class="px-4 py-3 border-top border-slate-100 bg-slate-50">
+                {{ $pricingRules->links('pagination::bootstrap-5') }}
+            </div>
         </div>
         <div class="bg-slate-50 border-top border-slate-100 p-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
             <div class="d-flex align-items-center gap-2 text-slate-400 font-monospace" style="font-size: 0.68rem;">

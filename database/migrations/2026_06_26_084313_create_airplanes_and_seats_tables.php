@@ -9,7 +9,7 @@ return new class extends Migration {
 
         Schema::create('airplanes', function (Blueprint $table) {
             $table->id();
-            $table->string('tail_number')->unique();
+            $table->string('tail_number');
             $table->string('model');
             $table->integer('total_capacity');
             $table->enum('status', ['active', 'maintenance', 'retired'])->default('active');

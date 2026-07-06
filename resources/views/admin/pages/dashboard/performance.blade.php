@@ -29,50 +29,34 @@
     </div>
 
     <div class="row g-3 mb-4">
+        @foreach($summaryCards as $card)
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-gray-200 rounded-3 shadow-sm h-100 bg-white">
-                <div class="card-body p-3">
-                    <span class="text-muted fw-medium text-uppercase tracking-wider d-block mb-2" style="font-size: 0.7rem;">Network Throughput</span>
-                    <div class="d-flex align-items-baseline gap-2">
-                        <h3 class="h3 fw-bold text-dark mb-0 tracking-tight font-monospace">{{ number_format($networkMetrics['total_flights']) }}</h3>
-                        <span class="text-muted small font-sans" style="font-size: 0.75rem;">Logged Sectors</span>
+            <div class="card rounded-4 border-0 shadow-sm h-100 bg-white overflow-hidden position-relative" 
+                 style="border-bottom: 4px solid #2fa8d0 !important;">
+                
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="text-uppercase fw-bold tracking-widest text-muted" style="font-size: 0.65rem; letter-spacing: 0.05em;">
+                            {{ $card['title'] }}
+                        </span>
+                        <span class="badge rounded-pill" style="background-color: rgba(47, 168, 208, 0.1); color: #2fa8d0; font-size: 0.6rem;">
+                            {{ $card['badge'] }}
+                        </span>
                     </div>
+    
+                    <div class="d-flex align-items-baseline justify-content-between">
+                        <h3 class="h3 fw-bolder mb-0" style="color: #1e293b;">{{ $card['value'] }}</h3>
+                        <span class="px-2 py-1 rounded-2 small fw-bold {{ $card['growth'] >= 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}" 
+                              style="font-size: 0.75rem;">
+                            <i class="bi {{ $card['growth'] >= 0 ? 'bi-graph-up-arrow' : 'bi-graph-down-arrow' }} me-1"></i>
+                            {{ number_format(abs($card['growth']), 1) }}%
+                        </span>
+                    </div>
+                    <p class="text-muted mt-2 mb-0" style="font-size: 0.65rem;">vs. previous week</p>
                 </div>
             </div>
         </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-gray-200 rounded-3 shadow-sm h-100 bg-white">
-                <div class="card-body p-3">
-                    <span class="text-muted fw-medium text-uppercase tracking-wider d-block mb-2" style="font-size: 0.7rem;">On-Time Performance (OTP)</span>
-                    <div class="d-flex align-items-baseline gap-2">
-                        <h3 class="h3 fw-bold text-success mb-0 tracking-tight font-monospace">{{ $networkMetrics['on_time_rate'] }}%</h3>
-                        <span class="badge bg-success-subtle text-success border border-success-subtle font-sans" style="font-size: 0.65rem; font-weight: 600;">NOMINAL</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-gray-200 rounded-3 shadow-sm h-100 bg-white">
-                <div class="card-body p-3">
-                    <span class="text-muted fw-medium text-uppercase tracking-wider d-block mb-2" style="font-size: 0.7rem;">Active Delays</span>
-                    <div class="d-flex align-items-baseline gap-2">
-                        <h3 class="h3 fw-bold text-warning mb-0 tracking-tight font-monospace">{{ sprintf('%02d', $networkMetrics['delayed_count']) }}</h3>
-                        <span class="text-muted small font-sans" style="font-size: 0.75rem;">Affected Nodes</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-gray-200 rounded-3 shadow-sm h-100 bg-white">
-                <div class="card-body p-3">
-                    <span class="text-muted fw-medium text-uppercase tracking-wider d-block mb-2" style="font-size: 0.7rem;">Enforced Cancellations</span>
-                    <div class="d-flex align-items-baseline gap-2">
-                        <h3 class="h3 fw-bold text-danger mb-0 tracking-tight font-monospace">{{ sprintf('%02d', $networkMetrics['cancelled_count']) }}</h3>
-                        <span class="text-muted small font-sans" style="font-size: 0.75rem;">Dropped Frames</span>
-                    </div>
-                </div>
-            </div>
-        </div>
+        @endforeach
     </div>
 
     <div class="card border-gray-200 rounded-3 shadow-sm overflow-hidden bg-white mb-4">

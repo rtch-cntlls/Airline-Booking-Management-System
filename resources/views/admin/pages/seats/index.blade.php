@@ -20,49 +20,31 @@
     </div>
 
     <div class="row g-3 mb-4">
-        <div class="col-12 col-sm-6 col-xl-4">
-            <div class="card border-slate-200 rounded-3 shadow-sm bg-white">
-                <div class="card-body p-3 d-flex align-items-center justify-content-between">
-                    <div>
-                        <span class="text-uppercase fw-semibold text-slate-400 tracking-wider font-monospace d-block mb-1" style="font-size: 0.7rem;">Total Assets Managed</span>
-                        <h3 class="h3 fw-bold text-slate-900 mb-0 font-monospace tracking-tight">{{ sprintf('%02d', count($fleet)) }}</h3>
+        @foreach($summaryCards as $card)
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card rounded-4 border-0 shadow-sm h-100 bg-white overflow-hidden position-relative" 
+                 style="border-bottom: 4px solid #2fa8d0 !important;">
+                
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="text-uppercase fw-bold tracking-widest text-muted" style="font-size: 0.65rem; letter-spacing: 0.05em;">
+                                {{ $card['title'] }}
+                            </span>
+                        </div>
+                        <span class="badge rounded-pill" style="background-color: rgba(47, 168, 208, 0.1); color: #2fa8d0; font-size: 0.7rem;">
+                            <i class="bi {{ $card['icon'] }}"></i>
+                        </span>
                     </div>
-                    <div class="bg-slate-50 text-slate-500 rounded-3 p-2 border border-slate-100">
-                        <i class="bi bi-airplane fs-4"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-sm-6 col-xl-4">
-            <div class="card border-slate-200 rounded-3 shadow-sm bg-white">
-                <div class="card-body p-3 d-flex align-items-center justify-content-between">
-                    <div>
-                        <span class="text-uppercase fw-semibold text-slate-400 tracking-wider font-monospace d-block mb-1" style="font-size: 0.7rem;">Mapped Configurations</span>
-                        <h3 class="h3 fw-bold text-success mb-0 font-monospace tracking-tight">
-                            {{ sprintf('%02d', $fleet->filter(fn($p) => $p->seats_count > 0)->count()) }}
-                        </h3>
-                    </div>
-                    <div class="bg-success-subtle bg-opacity-20 text-success rounded-3 p-2 border border-success-subtle border-opacity-30">
-                        <i class="bi bi-check-circle fs-4"></i>
+    
+                    <div class="d-flex align-items-baseline">
+                        <h3 class="h2 fw-bolder mb-0" style="color: #1e293b;">{{ $card['value'] }}</h3>
+                        <span class="ms-2 text-muted small">{{ $card['badge'] }}</span>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-12 col-xl-4">
-            <div class="card border-slate-200 rounded-3 shadow-sm bg-white">
-                <div class="card-body p-3 d-flex align-items-center justify-content-between">
-                    <div>
-                        <span class="text-uppercase fw-semibold text-slate-400 tracking-wider font-monospace d-block mb-1" style="font-size: 0.7rem;">Pending Initialization</span>
-                        <h3 class="h3 fw-bold text-danger mb-0 font-monospace tracking-tight">
-                            {{ sprintf('%02d', $fleet->filter(fn($p) => $p->seats_count == 0)->count()) }}
-                        </h3>
-                    </div>
-                    <div class="bg-danger-subtle bg-opacity-20 text-danger rounded-3 p-2 border border-danger-subtle border-opacity-30">
-                        <i class="bi bi-exclamation-triangle fs-4"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
+        @endforeach
     </div>
 
     <div class="card border-slate-200 rounded-4 shadow-sm overflow-hidden bg-white">

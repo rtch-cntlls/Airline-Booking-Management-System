@@ -12,13 +12,13 @@
     <div class="container-fluid p-0">
         <div class="row g-0 min-vh-100-custom">
             
-            <div class="col-md-6 auth-img-col d-flex flex-column justify-content-center align-items-center p-5 text-white">
-               <div>
-                    <img src="../images/logo.png" alt="SkyBook Logo" width="85" class="mb-3 filter-white">
-                    <h2 class="fw-bold display-5 tracking-tight mb-2">SkyBook Administrator</h2>
-                    <p class="lead text-white-50 max-w-md">The complete management ecosystem for flight operations, scheduling, and real-time portal monitoring.</p>
-               </div>
-            </div>
+            <div class="col-md-6 auth-img-col d-none d-md-flex flex-column justify-content-center align-items-center p-5 text-white">
+                <div>
+                     <img src="../images/logo.png" alt="SkyBook Logo" width="85" class="mb-3 filter-white">
+                     <h2 class="fw-bold display-5 tracking-tight mb-2">SkyBook Administrator</h2>
+                     <p class="lead text-white max-w-md">The complete management ecosystem for flight operations.</p>
+                </div>
+             </div>
 
             <div class="col-md-6 d-flex align-items-center justify-content-center bg-white p-4 p-sm-5">
                 <div class="w-100" style="max-width: 400px;">

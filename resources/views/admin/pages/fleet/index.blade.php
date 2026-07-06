@@ -25,7 +25,7 @@
     </div>
 
     @if(session('success'))
-        <div class="alert alert-modern-success d-flex align-items-center p-3 mb-4 rounded-3 border shadow-sm fade show" role="alert">
+        <div class="alert alert-modern-success d-flex align-items-center p-3 mb-4 mt-3 rounded-3 border shadow-sm fade show" role="alert">
             <i class="bi bi-check-circle-fill me-3 fs-5"></i>
             <div>
                 <strong class="font-monospace text-uppercase alert-title-tracking">System Confirmation</strong>
@@ -36,7 +36,7 @@
     @endif
 
     @if(session('error') || $errors->any())
-        <div class="alert alert-modern-danger d-flex align-items-center p-3 mb-4 rounded-3 border shadow-sm fade show" role="alert">
+        <div class="alert alert-modern-danger d-flex align-items-center p-3 mb-4 mt-3 rounded-3 border shadow-sm fade show" role="alert">
             <i class="bi bi-exclamation-triangle-fill me-3 fs-5"></i>
             <div>
                 <strong class="font-monospace text-uppercase alert-title-tracking">Execution Error</strong>
@@ -45,27 +45,67 @@
             <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
-
-    <div class="py-4">
-        <form action="{{ route('admin.fleet.index') }}" method="GET" class="row g-2 align-items-center">
-            <div class="col-12 col-md-5">
-                <div class="input-group input-group-sm filter-input-group">
-                    <span class="input-group-text bg-white border-end-0 text-slate-400"><i class="bi bi-search"></i></span>
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search tail registration or family..." class="form-control form-control-sm border-start-0 ps-0 text-dark font-sans">
+    <div class="row g-3 mb-4 mt-3">
+        @foreach($summaryCards as $card)
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card rounded-4 border-0 shadow-sm h-100 bg-white overflow-hidden position-relative" 
+                 style="border-bottom: 4px solid {{ $card['color'] }} !important;">
+                
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="text-uppercase fw-bold tracking-widest text-muted" style="font-size: 0.65rem; letter-spacing: 0.05em;">
+                                {{ $card['title'] }}
+                            </span>
+                        </div>
+                        <span class="badge rounded-pill" 
+                              style="background-color: {{ $card['color'] }}1a; color: {{ $card['color'] }}; font-size: 0.6rem;">
+                            {{ $card['badge'] }}
+                        </span>
+                    </div>
+    
+                    <div class="d-flex align-items-baseline justify-content-between">
+                        <h3 class="h3 fw-bolder mb-0" style="color: #1e293b;">
+                            {{ sprintf('%02d', $card['value']) }}
+                        </h3>
+                        
+                        <span class="px-2 py-1 rounded-2 small fw-bold {{ $card['growth'] >= 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}" 
+                              style="font-size: 0.75rem;">
+                            <i class="bi {{ $card['growth'] >= 0 ? 'bi-graph-up-arrow' : 'bi-graph-down-arrow' }} me-1"></i>
+                            {{ number_format(abs($card['growth']), 1) }}%
+                        </span>
+                    </div>
+                    
+                    <p class="text-muted mt-2 mb-0" style="font-size: 0.65rem;">vs. previous week</p>
                 </div>
             </div>
+        </div>
+        @endforeach
+    </div>
+    <div class="mb-4">
+        <form action="{{ route('admin.fleet.index') }}" method="GET" class="row g-2 align-items-center">
+            <div class="col-12 col-md-5">
+                <div class="input-group search-input-group">
+                    <span class="input-group-text bg-white border-end-0 text-slate-400">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by IATA code, city, or name..." class="form-control border-start-0 ps-0 font-sans text-dark">
+                </div>
+            </div>
+    
             <div class="col-12 col-md-3">
-                <select name="status" class="form-select form-select-sm font-sans rounded-2 border-slate-200 text-slate-700">
-                    <option value="">All Flight Line Statuses</option>
+                <select name="status" class="form-select font-sans rounded-3 border-slate-200 text-slate-700 py-2">
+                    <option value="">All Statuses</option>
                     <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active Service</option>
                     <option value="maintenance" {{ request('status') == 'maintenance' ? 'selected' : '' }}>Grounded Maintenance</option>
                     <option value="retired" {{ request('status') == 'retired' ? 'selected' : '' }}>Decommissioned</option>
                 </select>
             </div>
-            <div class="col-12 col-md-auto d-flex gap-2 ms-md-auto">
-                <button type="submit" class="btn btn-dark btn-sm px-3 fw-semibold font-sans rounded-2">Apply Filters</button>
+    
+            <div class="col-12 col-md-auto d-flex gap-2">
+                <button type="submit" class="btn btn-dark btn-sm px-4 py-2 rounded-3 fw-semibold font-sans">Filter Parameters</button>
                 @if(request('search') || request('status'))
-                    <a href="{{ route('admin.fleet.index') }}" class="btn btn-link text-slate-500 text-decoration-none font-sans text-sm align-self-center px-1">Reset</a>
+                    <a href="{{ route('admin.fleet.index') }}" class="btn btn-slate-light btn-sm px-3 py-2 rounded-3 fw-semibold font-sans d-inline-flex align-items-center">Reset</a>
                 @endif
             </div>
         </form>
@@ -127,7 +167,6 @@
                                     </button>
                                     <form action="{{ route('admin.fleet.destroy', $plane->id) }}" method="POST" onsubmit="return confirm('CRITICAL: Executing a profile purge completely erases this airframe record from active tracking lines. This action cannot be reversed. Confirm data wipe?');" class="m-0">
                                         @csrf
-                                        @method('DELETE')
                                         <button type="submit" class="btn btn-action-delete px-2 py-1 rounded-2 d-inline-flex align-items-center justify-content-center" title="Purge Record">
                                             <i class="bi bi-trash3"></i>
                                         </button>

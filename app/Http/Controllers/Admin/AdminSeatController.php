@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Airplane;
+use Carbon\Carbon;
 use App\Models\Seat;
 use Illuminate\Http\Request;
 
@@ -11,8 +12,43 @@ class AdminSeatController extends Controller
 {
     public function index()
     {
+
         $fleet = Airplane::withCount('seats')->orderBy('model', 'asc')->get();
-        return view('admin.pages.seats.index', compact('fleet'));
+
+        $totalAssets = $fleet->count();
+        $mappedConfigs = $fleet->where('seats_count', '>', 0)->count();
+        $pendingInit = $totalAssets - $mappedConfigs;
+        
+        $totalCapacity = $fleet->sum('total_capacity');
+
+        $summaryCards = [
+            [
+                'title' => 'Total Assets',
+                'badge' => 'Fleet Count',
+                'value' => sprintf('%02d', $totalAssets),
+                'icon' => 'bi-airplane'
+            ],
+            [
+                'title' => 'Mapped Configurations',
+                'badge' => 'Operational',
+                'value' => sprintf('%02d', $mappedConfigs),
+                'icon' => 'bi-check-circle'
+            ],
+            [
+                'title' => 'Pending Initialization',
+                'badge' => 'Attention',
+                'value' => sprintf('%02d', $pendingInit),
+                'icon' => 'bi-exclamation-triangle'
+            ],
+            [
+                'title' => 'Global Capacity',
+                'badge' => 'Total Seats',
+                'value' => number_format($totalCapacity),
+                'icon' => 'bi-people'
+            ]
+        ];
+
+        return view('admin.pages.seats.index', compact('fleet', 'summaryCards'));
     }
 
     public function configure(Airplane $airplane)
