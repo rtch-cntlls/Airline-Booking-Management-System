@@ -1,7 +1,7 @@
 :root {
     --sidebar-bg: #ffffff;
     --sidebar-hover: #f4f4f5;
-    --sidebar-active: #18181b;
+    --sidebar-active: #d2d2d27d;
     --sidebar-text: #71717a;
     --sidebar-border: #e4e4e7;
 }
@@ -51,7 +51,7 @@ body {
 
 .sidebar-nav-link.active { 
     background-color: var(--sidebar-active); 
-    color: #2fa8d0; 
+    color: #1a2455; 
     font-weight: 500; 
 }
 

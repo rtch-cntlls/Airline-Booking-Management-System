@@ -28,7 +28,7 @@
             
         </div>
     </div>
-    <div class="mb-4">
+    <div class="py-3">
         <form action="{{ route('admin.dispatch.index') }}" method="GET" class="row g-2 align-items-center">
             <div class="col-12 col-md-5">
                 <div class="input-group search-input-group shadow-sm">
@@ -117,9 +117,11 @@
                             </form>
                         </td>
                         <td class="text-end pe-4">
-                            <form action="{{ route('admin.dispatch.destroy', $flight->id) }}" method="POST" onsubmit="return confirm('Confirm purge?');">
+                            <form action="{{ route('admin.dispatch.destroy', $flight->id) }}" method="POST" onsubmit="return confirm('Purge flight from dispatch?');">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger border-0"><i class="bi bi-trash3"></i></button>
+                                <button type="submit" class="btn btn-sm btn-danger rounded-2 py-1 px-3 shadow-sm" style="font-size: 0.7rem;">
+                                    <i class="bi bi-trash3 me-1"></i> DELETE
+                                </button>
                             </form>
                         </td>
                     </tr>

@@ -13,7 +13,7 @@
                 </div>
 
                 <div class="d-flex align-items-baseline justify-content-between">
-                    <h3 class="h3 fw-bolder mb-0" style="color: {{ $card['style']['text'] }}">{{ $card['value'] }}</h3>
+                    <h4 class=" fw-bolder mb-0" style="color: {{ $card['style']['text'] }}">{{ $card['value'] }}</h4>
                     <span class="px-2 py-1 rounded-2 small fw-bold {{ $card['growth'] >= 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}" 
                           style="font-size: 0.75rem;">
                         <i class="bi {{ $card['growth'] >= 0 ? 'bi-graph-up-arrow' : 'bi-graph-down-arrow' }} me-1"></i>
@@ -21,7 +21,7 @@
                     </span>
                 </div>
                 
-                <p class="text-muted mt-2 mb-0" style="font-size: 0.65rem;">Compared to previous week</p>
+                <p class="text-muted mt-1 mb-0" style="font-size: 0.65rem;">Compared to previous week</p>
             </div>
         </div>
     </div>

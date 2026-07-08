@@ -22,6 +22,17 @@ class AdminReservationController extends Controller
     {
         $query = Booking::with(['user', 'tickets.flight.route.departureAirport', 'tickets.flight.route.arrivalAirport']);
 
+        $sort = $request->query('s', 'created_at');
+        $direction = $request->query('d', 'desc');
+       
+        $allowedSorts = ['booking_reference', 'total_price', 'status', 'created_at'];
+        $sort = in_array($sort, $allowedSorts) ? $sort : 'created_at';
+        $direction = in_array($direction, ['asc', 'desc']) ? $direction : 'desc';
+
+        $query->orderBy($sort, $direction);
+
+        $bookings = $query->paginate(15)->withQueryString();
+
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
@@ -43,18 +54,34 @@ class AdminReservationController extends Controller
         if ($request->filled('date')) {
             $query->whereDate('created_at', $request->date);
         }
+        $now = now();
+        $currentWeekStart = $now->copy()->startOfWeek();
+        $prevWeekStart = $now->copy()->subWeek()->startOfWeek();
+        $prevWeekEnd = $now->copy()->subWeek()->endOfWeek();
+
+        $getCount = fn($start, $end, $status) => Booking::where('status', $status)
+            ->whereBetween('created_at', [$start, $end])->count();
+
+        $currConfirmed = $getCount($currentWeekStart, $now, 'confirmed');
+        $prevConfirmed = $getCount($prevWeekStart, $prevWeekEnd, 'confirmed');
+        $confirmedGrowth = $prevConfirmed > 0 ? (($currConfirmed - $prevConfirmed) / $prevConfirmed) * 100 : 0;
+
+        $summaryCards = [
+            ['title' => 'Confirmed', 'value' => Booking::where('status', 'confirmed')->count(), 'badge' => 'LIVE', 'growth' => $confirmedGrowth, 'style' => ['bg' => '#dcfce7', 'text' => '#166534']],
+            ['title' => 'Pending', 'value' => Booking::where('status', 'pending')->count(), 'badge' => 'QUEUE', 'growth' => 0, 'style' => ['bg' => '#fef9c3', 'text' => '#854d0e']],
+            ['title' => 'Cancelled', 'value' => Booking::where('status', 'cancelled')->count(), 'badge' => 'VOID', 'growth' => 0, 'style' => ['bg' => '#fee2e2', 'text' => '#991b1b']],
+            ['title' => 'Refunded', 'value' => Booking::where('status', 'refunded')->count(), 'badge' => 'REVOKE', 'growth' => 0, 'style' => ['bg' => '#f3f4f6', 'text' => '#374151']],
+        ];
 
         $bookings = $query->latest()->paginate(15)->withQueryString();
         
-        // Context resources to populate reservation generation terminal
         $activeFlights = Flight::with(['route.departureAirport', 'route.arrivalAirport', 'airplane'])->whereIn('status', ['Scheduled', 'Delayed'])->get();
 
-        return view('admin.pages.booking.index', compact('bookings', 'activeFlights'));
+        return view('admin.pages.booking.index', compact('bookings', 'activeFlights', 'summaryCards'));
     }
 
     public function getAvailableSeats(Flight $flight)
     {
-        // Pull plane cabin map seats that haven't been issued for this flight
         $occupiedSeatIds = Ticket::where('flight_id', $flight->id)->pluck('seat_id')->toArray();
         
         $seats = Seat::where('airplane_id', $flight->airplane_id)
@@ -81,18 +108,15 @@ class AdminReservationController extends Controller
         return DB::transaction(function () use ($validated) {
             $flight = Flight::with('route')->findOrFail($validated['flight_id']);
             $seat = Seat::findOrFail($validated['seat_id']);
-            
-            // 1. Core Fare Calculation via Base Route Value
+
             $basePrice = $flight->route->base_price;
 
-            // 2. Class Modifier Mapping Evaluation
             $classModifier = RouteClassPrice::where('route_id', $flight->route_id)
                 ->where('class', $seat->class)
                 ->value('multiplier') ?? 1.00;
 
             $calculatedFare = $basePrice * $classModifier;
 
-            // 3. Dynamic Yield Matrix Factor Adjustment
             $daysToDeparture = now()->diffInDays($flight->departure_time, false);
             $soldSeatsCount = Ticket::where('flight_id', $flight->id)->count();
 
@@ -108,7 +132,6 @@ class AdminReservationController extends Controller
                 $calculatedFare += ($calculatedFare * ($dynamicRule->price_modifier_percentage / 100));
             }
 
-            // 4. Marketing Incentive Voucher Application
             $promoId = null;
             if (!empty($validated['promo_code'])) {
                 $promo = PromoCode::where('code', strtoupper($validated['promo_code']))
@@ -132,7 +155,6 @@ class AdminReservationController extends Controller
 
             $finalFare = max($calculatedFare, 0.00);
 
-            // 5. Commit Entry Log Streams
             $booking = Booking::create([
                 'booking_reference' => strtoupper(Str::random(6)),
                 'user_id'           => Auth::id() ?? null,
@@ -161,7 +183,7 @@ class AdminReservationController extends Controller
         $booking->load(['user', 'tickets.flight', 'tickets.seat', 'overrides.admin']);
         return view('admin.pages.booking.show', compact('booking'));
     }
-
+    
     public function override(Request $request, Booking $booking)
     {
         $request->validate([

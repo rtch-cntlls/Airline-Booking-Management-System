@@ -8,7 +8,7 @@
         </div>
     
         <div class="card-body position-relative" style="z-index: 1;">
-            <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
                 <div>
                     <h5 class="card-title fw-bold mb-1 text-dark">Route Engineering & Corridor Management</h5>
                     <p class="text-muted small mb-0">
@@ -29,7 +29,7 @@
             
         </div>
     </div>
-    <div class="py-4">
+    <div class="py-3">
         <form action="{{ route('admin.station.index') }}" method="GET" class="row g-2 align-items-center">
             <div class="col-12 col-md-5">
                 <div class="input-group search-input-group">
@@ -49,55 +49,74 @@
     <div class="card border-gray-200 rounded-3 shadow-sm overflow-hidden bg-white mb-4">
         <div class="card-header bg-white border-bottom border-gray-200 py-3 px-3">
             <h2 class="h6 fw-bold text-dark mb-0">Node Allocation Registry Matrix</h2>
-            <p class="text-muted mb-0 small" style="font-size: 0.75rem;">Real-time inventory of global gateway nodes and network timezone alignment.</p>
+            <p class="text-muted mb-0 small" style="font-size: 0.75rem;">Comprehensive inventory of global gateway nodes, geographic positioning, and sync status.</p>
         </div>
         
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0 custom-telemetry-table">
                 <thead>
-                    <tr class="text-uppercase" style="font-size: 0.7rem;">
-                        <th style="width: 15%;"><a href="?s_sort=iata_code&s_dir={{ request('s_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">IATA / Node</a></th>
-                        <th style="width: 35%;"><a href="?s_sort=name&s_dir={{ request('s_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">Station Metric Name</a></th>
-                        <th style="width: 25%;"><a href="?s_sort=city&s_dir={{ request('s_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">Geographic Matrix</a></th>
-                        <th style="width: 15%;"><a href="?s_sort=timezone&s_dir={{ request('s_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">UTC Systemic Zone</a></th>
-                        <th style="width: 10%;" class="text-end text-muted">Actions</th>
+                    <tr class="text-uppercase text-muted" style="font-size: 0.7rem;">
+                        <th class="ps-3"><a href="?s_sort=id&s_dir={{ request('s_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">Node ID</a></th>
+                        <th><a href="?s_sort=iata_code&s_dir={{ request('s_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">IATA / CODE</a></th>
+                        <th><a href="?s_sort=name&s_dir={{ request('s_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">Station Metric Name</a></th>
+                        <th><a href="?s_sort=city&s_dir={{ request('s_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">Geographic Vector</a></th>
+                        <th><a href="?s_sort=timezone&s_dir={{ request('s_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">System Timezone</a></th>
+                        <th>Registered</th>
+                        <th class="text-end pe-3">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($station as $airport)
                     <tr>
+                        <td class="ps-3 font-monospace text-muted" style="font-size: 0.7rem;">#{{ str_pad($airport->id, 3, '0', STR_PAD_LEFT) }}</td>
                         <td>
-                            <span class="fw-bold bg-dark text-white px-2 py-0 rounded font-monospace" style="font-size: 0.725rem;">{{ strtoupper($airport->iata_code) }}</span>
+                            <span class="fw-bold bg-dark text-white px-2 py-1 rounded font-monospace" style="font-size: 0.75rem;">{{ strtoupper($airport->iata_code) }}</span>
                         </td>
                         <td>
-                            <div class="text-dark fw-semibold" style="font-size: 0.8rem;">{{ $airport->name }}</div>
+                            <div class="text-dark fw-bold" style="font-size: 0.85rem;">{{ $airport->name }}</div>
                         </td>
                         <td>
-                            <div class="text-dark" style="font-size: 0.75rem;">{{ $airport->city }}, <span class="text-muted">{{ $airport->country }}</span></div>
+                            <div class="text-dark" style="font-size: 0.8rem;">{{ $airport->city }}</div>
+                            <div class="text-muted" style="font-size: 0.7rem;">{{ $airport->country }}</div>
                         </td>
                         <td>
                             <div class="text-muted font-monospace" style="font-size: 0.75rem;">
                                 <i class="bi bi-clock-history me-1"></i>{{ $airport->timezone }}
                             </div>
                         </td>
-                        <td class="text-end">
-                            <button onclick="openEditModal({{ json_encode($airport) }})" class="btn btn-sm btn-outline-secondary border-0 p-1"><i class="bi bi-pencil-square"></i></button>
-                            <form action="{{ route('admin.station.destroy', $airport->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Purge node?');">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger border-0 p-1"><i class="bi bi-trash3"></i></button>
-                            </form>
+                        <td class="text-muted font-monospace" style="font-size: 0.7rem;">
+                            {{ $airport->created_at->format('Y-m-d') }}
+                        </td>
+                        <td class="text-end pe-3">
+                            <div class="d-flex justify-content-end gap-2">
+                                <button onclick="openEditModal({{ json_encode($airport) }})" 
+                                    class="btn btn-sm btn-primary rounded-2 py-1 px-3 shadow-sm" style="font-size: 0.7rem;">
+                                    <i class="bi bi-sliders me-1"></i>EDIT
+                                </button>
+                                <form action="{{ route('admin.station.destroy', $airport->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Purge this network node?');">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-danger rounded-2 py-1 px-3 shadow-sm" style="font-size: 0.7rem;">
+                                        <i class="bi bi-trash3 me-1"></i>DELETE
+                                    </button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="text-center py-5 text-muted small">No active nodes registered in the system.</td>
+                        <td colspan="7" class="text-center py-5">
+                            <div class="text-muted">
+                                <i class="bi bi-radar d-block fs-3 mb-2 opacity-50"></i>
+                                <span class="small">No active nodes registered in the system.</span>
+                            </div>
+                        </td>
                     </tr>
                     @endforelse
                 </tbody>
             </table>
             
             <div class="card-footer bg-white border-0 py-3 d-flex justify-content-center">
-                {{ $station->links('pagination::bootstrap-5') }}
+                {{ $station->appends(request()->query())->links('pagination::bootstrap-5') }}
             </div>
         </div>
     </div>
@@ -121,5 +140,3 @@
     }
 </script>
 @endsection
-
-

@@ -65,7 +65,7 @@
     </aside>
 
     <div class="app-main-container">
-        <header class="navbar navbar-expand-lg bg-white border-bottom px-4 py-3 shadow-sm sticky-top">
+        <header class="navbar bg-white border-bottom  shadow-sm sticky-top">
             <div class="container-fluid">
                 <div class="d-flex align-items-center">
                     <span class="text-muted small fw-bold text-uppercase">Administrator</span>
