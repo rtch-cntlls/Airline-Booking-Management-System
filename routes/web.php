@@ -24,6 +24,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::post('/logout', [AdminLoginController::class, 'logout'])->name('logout');
 
     Route::get('/analytics/revenue', [AdminAnalyticsController::class, 'revenue'])->name('dashboard.analytics');
+    Route::get('/analytics/export', [AdminAnalyticsController::class, 'export'])->name('analytics.export');
     Route::get('/analytics/performance', [AdminAnalyticsController::class, 'performance'])->name('dashboard.performance');
 
     Route::get('/flights/dispatch', [AdminFlightController::class, 'index'])->name('dispatch.index');

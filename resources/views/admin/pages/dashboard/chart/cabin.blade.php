@@ -14,7 +14,7 @@
                         @php
                             $data = $yieldByClass->firstWhere('class', strtolower($cabin));
                             $val = $data ? $data->gross_sales : 0;
-                            $color = $cabin === 'First' ? '#2fa8d0' : ($cabin === 'Business' ? '#334155' : '#94a3b8');
+                            $color = $cabin === 'First' ? '#142fb7' : ($cabin === 'Business' ? '#334155' : '#94a3b8');
                         @endphp
                         <div class="p-3 rounded-3 border-0 shadow-sm d-flex justify-content-between align-items-center">
                             <div class="d-flex align-items-center gap-2">
@@ -57,7 +57,7 @@
             labels: {!! json_encode($cabinLabels) !!},
             datasets: [{
                 data: {!! json_encode($cabinValues) !!},
-                backgroundColor: ['#2fa8d0', '#334155', '#94a3b8'],
+                backgroundColor: ['#142fb7', '#334155', '#94a3b8'],
                 borderWidth: 0,
                 hoverOffset: 10
             }]

@@ -17,16 +17,32 @@
                     </p>
                 </div>
                 <div class="text-end d-none d-md-block">
-                    <button type="button" class="btn btn-dark btn-sm px-3 py-2">
+                    <a href="{{ route('admin.analytics.export', request()->query()) }}" class="btn btn-dark btn-sm px-3 py-2">
                         <i class="bi bi-download me-1"></i> Export Report
-                    </button>
+                    </a>
                 </div>
             </div>
             
             @include('admin.pages.dashboard.includes.card1')
             
+            <div>
+                <form method="GET" action="{{ url()->current() }}" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="small fw-bold text-muted">Start Date</label>
+                        <input type="date" name="start_date" class="form-control form-control-sm" value="{{ request('start_date', now()->subDays(30)->format('Y-m-d')) }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="small fw-bold text-muted">End Date</label>
+                        <input type="date" name="end_date" class="form-control form-control-sm" value="{{ request('end_date', now()->format('Y-m-d')) }}">
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-custom1 btn-sm py-2 w-50">Apply Filter</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
+
     <div class="row mt-3">
         <div class="col-12 col-xl-6">
             <div class="card border-0 rounded-2 shadow-sm bg-white overflow-hidden">
@@ -58,9 +74,9 @@
                                 <td class="text-end font-monospace">₱{{ number_format($yield->gross_sales, 0) }}</td>
                                 <td class="text-end pe-4" style="width: 150px;">
                                     <div class="d-flex align-items-center justify-content-end gap-2">
-                                        <span class="font-monospace fw-bold" style="color: #2fa8d0;">{{ number_format($yield->average_yield, 0) }}</span>
+                                        <span class="font-monospace fw-bold" style="color: #142fb7;">{{ number_format($yield->average_yield, 0) }}</span>
                                         <div class="progress flex-grow-1" style="height: 4px; max-width: 60px;">
-                                            <div class="progress-bar" style="width: 75%; background-color: #2fa8d0;"></div>
+                                            <div class="progress-bar" style="width: 75%; background-color: #142fb7;"></div>
                                         </div>
                                     </div>
                                 </td>

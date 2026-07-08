@@ -23,7 +23,21 @@
             </div>
             
             @include('admin.pages.dashboard.includes.card2')
-            
+            <div>
+                <form method="GET" action="{{ url()->current() }}" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="small fw-bold text-muted">Start Date</label>
+                        <input type="date" name="start_date" class="form-control form-control-sm" value="{{ request('start_date', now()->subDays(30)->format('Y-m-d')) }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="small fw-bold text-muted">End Date</label>
+                        <input type="date" name="end_date" class="form-control form-control-sm" value="{{ request('end_date', now()->format('Y-m-d')) }}">
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-custom1 btn-sm py-2 w-50">Apply Filter</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 

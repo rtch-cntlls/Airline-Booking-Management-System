@@ -31,7 +31,7 @@
                 datasets: [{
                     label: 'Revenue',
                     data: {!! json_encode($routeValues) !!},
-                    backgroundColor: '#2fa8d0',
+                    backgroundColor: '#142fb7',
                     borderRadius: 6,
                     barThickness: 24
                 }]

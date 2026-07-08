@@ -1,13 +1,13 @@
 @extends('layout.admin')
 @section('content')
 <div class="container-fluid px-0">
-    <div class="card border-0 overflow-hidden position-relative mb-4">
+    <div class="card border-0 overflow-hidden position-relative">
         <div class="position-absolute top-0 start-0 w-100 h-100" 
              style="background: linear-gradient(rgba(255, 255, 255, 0.319), rgba(255,255,255,0.9)), url('{{ asset('images/bg-image.avif') }}'); background-size: cover; background-position: center; z-index: 0;">
         </div>
     
         <div class="card-body position-relative" style="z-index: 1;">
-            <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
                 <div>
                     <h5 class="card-title fw-bold mb-1 text-dark">Central Dispatch & Operational Timetable</h5>
                     <p class="text-muted small mb-0">
