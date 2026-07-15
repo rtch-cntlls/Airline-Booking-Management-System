@@ -3,6 +3,7 @@
 @section('title', 'Skyline Airways | Online Check-In Gateway')
 
 @section('content')
+@include('components.toast')
 <main class="container mt-5">
     <div class="row justify-content-center g-4">
         

@@ -1,6 +1,7 @@
 @extends('layout.client')
 @section('title', 'Skyline Airways | Rebook Flight Segment')
 @section('content')
+@include('components.toast')
 <main class="container my-5 py-4">
     <div class="card border-0 p-4 p-md-5 rounded-4 shadow-sm bg-white">
         <h4 class="fw-bold text-dark mb-2">Reschedule Flight Segment Datetime</h4>

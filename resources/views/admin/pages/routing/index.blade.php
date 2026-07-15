@@ -68,26 +68,25 @@
                     <tr>
                         <td class="ps-3">
                             <div class="d-flex align-items-center gap-2 mb-1">
-                                <span class="fw-bold bg-dark text-white px-2 py-1 rounded font-monospace" style="font-size: 0.75rem;">{{ strtoupper($rt->departureAirport->iata_code) }}</span>
+                                <span class="fw-bold bg-dark text-white px-2 py-1 rounded " style="font-size: 0.75rem;">{{ strtoupper($rt->departureAirport->iata_code) }}</span>
                                 <i class="bi bi-arrow-right text-muted"></i>
-                                <span class="fw-bold bg-dark text-white px-2 py-1 rounded font-monospace" style="font-size: 0.75rem;">{{ strtoupper($rt->arrivalAirport->iata_code) }}</span>
+                                <span class="fw-bold bg-dark text-white px-2 py-1 rounded " style="font-size: 0.75rem;">{{ strtoupper($rt->arrivalAirport->iata_code) }}</span>
                             </div>
                             <div class="text-dark fw-semibold" style="font-size: 0.8rem;">{{ $rt->departureAirport->name }} &rarr; {{ $rt->arrivalAirport->name }}</div>
-                            <div class="text-muted" style="font-size: 0.7rem;">{{ $rt->departureAirport->city }}, {{ $rt->departureAirport->country }}</div>
                         </td>
-                        <td class="text-center fw-semibold text-dark font-monospace">{{ number_format($rt->distance_miles) }} NM</td>
+                        <td class="text-center fw-semibold text-dark ">{{ number_format($rt->distance_miles) }} NM</td>
                         <td class="text-center">
-                            <span class="font-monospace text-slate-600 bg-slate-100 px-2 py-1 rounded" style="font-size: 0.75rem;">
+                            <span class="badge bg-success px-2 py-1 rounded" style="font-size: 0.75rem;">
                                 <i class="bi bi-clock me-1"></i>{{ floor($rt->estimated_duration_minutes / 60) }}h {{ $rt->estimated_duration_minutes % 60 }}m
                             </span>
                         </td>
-                        <td class="text-center font-monospace text-dark fw-bold">₱{{ number_format($rt->base_price, 2) }}</td>
+                        <td class="text-center  text-primary fw-bold ">₱{{ number_format($rt->base_price, 2) }}</td>
                         <td class="text-end pe-3">
                             <div class="d-flex justify-content-end gap-2">
                                 <form action="{{ route('admin.routing.destroy', $rt->id) }}" method="POST" onsubmit="return confirm('CRITICAL: Purge routing segment?');">
                                     @csrf @method('DELETE')
                                     <button type="submit"  class="btn btn-sm btn-danger rounded-2 py-1 px-3 shadow-sm">
-                                        <i class="bi bi-trash3"></i> DELETE
+                                        <i class="bi bi-trash3"></i>
                                     </button>
                                 </form>
                             </div>
@@ -105,7 +104,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="card-footer bg-white border-0 py-3 d-flex justify-content-center">
+        <div class="px-3">
             {{ $routes->appends(request()->query())->links('pagination::bootstrap-5') }}
         </div>
     </div>
@@ -144,17 +143,17 @@
                             </div>
                         </td>
                         <td class="text-center">
-                            <span class="badge border text-dark font-monospace" style="font-size: 0.75rem;">
+                            <span class="badge border text-dark " style="font-size: 0.75rem;">
                                 {{ $rule->remaining_seats_threshold ?? 'N/A' }} <span class="text-muted fw-normal">Seats left</span>
                             </span>
                         </td>
                         <td class="text-center">
-                            <span class="badge border text-dark font-monospace" style="font-size: 0.75rem;">
+                            <span class="badge border text-dark " style="font-size: 0.75rem;">
                                 {{ $rule->days_before_departure ?? 'N/A' }} <span class="text-muted fw-normal">Days out</span>
                             </span>
                         </td>
                         <td class="text-center">
-                            <div class="fw-bold font-monospace {{ $rule->price_modifier_percentage >= 0 ? 'text-success' : 'text-danger' }}">
+                            <div class="fw-bold  {{ $rule->price_modifier_percentage >= 0 ? 'text-success' : 'text-danger' }}">
                                 {{ $rule->price_modifier_percentage >= 0 ? '+' : '' }}{{ number_format($rule->price_modifier_percentage, 1) }}%
                             </div>
                             <div class="text-muted" style="font-size: 0.65rem;">
@@ -166,7 +165,7 @@
                                 <span class="badge {{ $rule->is_active ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary' }} rounded-pill mb-1" style="font-size: 0.6rem;">
                                     {{ $rule->is_active ? 'ACTIVE' : 'INACTIVE' }}
                                 </span>
-                                <small class="text-muted font-monospace" style="font-size: 0.65rem;">
+                                <small class="text-muted " style="font-size: 0.65rem;">
                                     UPDATED: {{ $rule->updated_at->format('M d, Y') }}
                                 </small>
                             </div>

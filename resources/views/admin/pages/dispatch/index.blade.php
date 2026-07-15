@@ -89,7 +89,7 @@
                     @forelse($flights as $flight)
                     <tr>
                         <td class="ps-4">
-                            <span class="fw-bold text-primary font-monospace">{{ strtoupper($flight->flight_number) }}</span>
+                            <span class="text-primary small">{{ strtoupper($flight->flight_number) }}</span>
                         </td>
                         <td>
                             <div class="d-flex align-items-center gap-2 font-monospace">
@@ -120,7 +120,7 @@
                             <form action="{{ route('admin.dispatch.destroy', $flight->id) }}" method="POST" onsubmit="return confirm('Purge flight from dispatch?');">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-danger rounded-2 py-1 px-3 shadow-sm" style="font-size: 0.7rem;">
-                                    <i class="bi bi-trash3 me-1"></i> DELETE
+                                    <i class="bi bi-trash3 me-1"></i>
                                 </button>
                             </form>
                         </td>

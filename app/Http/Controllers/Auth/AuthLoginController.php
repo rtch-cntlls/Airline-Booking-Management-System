@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 
 class AuthLoginController extends Controller
 {
@@ -50,17 +51,26 @@ class AuthLoginController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'is_admin' => false,
-            'role_id' => null, 
-        ]);
+        try {
+            $user = DB::transaction(function () use ($request) {
+                return User::create([
+                    'name' => $request->name,
+                    'email' => $request->email,
+                    'password' => Hash::make($request->password),
+                    'is_admin' => false,
+                    'role_id' => null,
+                ]);
+            });
 
-        Auth::login($user);
+            Auth::login($user);
 
-        return redirect()->route('client.home')->with('success', 'Welcome to Skyline Privilege Club!');
+            return redirect()->route('guest.login')
+                ->with('success', 'Welcome to Skyline Privilege Club!');
+
+        } catch (\Exception $e) {
+            return back()->withErrors(['register_error' => 'Registration failed. Please try again.'])
+                ->withInput();
+        }
     }
 
     public function logout(Request $request)

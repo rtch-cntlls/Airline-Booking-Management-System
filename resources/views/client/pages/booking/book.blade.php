@@ -1,14 +1,11 @@
 @extends('layout.client')
-
 @section('title', 'Skyline Airways | Book a Premium Journey')
-
 @section('content')
+@include('components.toast')
 <main class="container my-5 py-4">
     <div class="row justify-content-center">
         <div class="col-lg-10 reveal-node">
-            <!-- Search Interface Panel -->
             <div class="card border-0 p-4 p-md-5 rounded-4 shadow-sm bg-white overflow-hidden position-relative">
-                <!-- Premium Background Accent Glow -->
                 <div class="position-absolute top-0 end-0 bg-primary bg-opacity-10 rounded-circle" style="width: 250px; height: 250px; margin-top: -100px; margin-right: -100px; filter: blur(50px); pointer-events: none;"></div>
 
                 <div class="mb-4 position-relative">
@@ -18,7 +15,6 @@
                 </div>
 
                 <form action="{{ route('client.booking.search_results') }}" method="GET">
-                    <!-- Flight Type Switches -->
                     <div class="d-flex gap-4 mb-4 border-bottom pb-3 border-light">
                         <div class="form-check custom-radio-toggle">
                             <input class="form-check-input accent-dark" type="radio" name="flight_type" id="roundTrip" value="round" checked onclick="toggleReturnDate(true)">
@@ -30,7 +26,6 @@
                         </div>
                     </div>
 
-                    <!-- Origin / Destination Fields (Using real airport data attributes) -->
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <label class="form-label text-secondary small fw-bold text-uppercase tracking-wider">Origin Hub</label>
@@ -62,7 +57,6 @@
                         </div>
                     </div>
 
-                    <!-- Dates & Passenger Config Matrices -->
                     <div class="row g-3 mb-4">
                         <div class="col-sm-6 col-md-4">
                             <label class="form-label text-secondary small fw-bold text-uppercase tracking-wider">Departure Date</label>
@@ -91,7 +85,6 @@
                         </div>
                     </div>
 
-                    <!-- Promo & Secondary Matrix Layer -->
                     <div class="row g-3 mb-4 align-items-end">
                         <div class="col-md-4">
                             <label class="form-label text-secondary small fw-bold text-uppercase tracking-wider">Privilege Promo Code</label>

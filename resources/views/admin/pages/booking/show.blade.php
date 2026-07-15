@@ -82,6 +82,7 @@
                                 <th class="text-center">Seat</th>
                                 <th class="text-center">Flight ID</th>
                                 <th class="text-end pe-3">Tariff (PHP)</th>
+                                <th class="text-center pe-3">Approval</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -91,20 +92,32 @@
                                         <div class="fw-bold text-dark" style="font-size: 0.85rem;">
                                             {{ $ticket->passenger_last_name }}, {{ $ticket->passenger_first_name }}
                                         </div>
-                                        <div class="text-muted font-monospace" style="font-size: 0.7rem;">
+                                        <div class="text-muted" style="font-size: 0.7rem;">
                                             DOC: {{ strtoupper($ticket->passenger_passport_number) ?? 'NONE' }}
                                         </div>
                                     </td>
                                     <td class="text-center">
-                                        <span class="badge bg-dark px-2 py-1 rounded-1 font-monospace" style="font-size: 0.75rem;">
+                                        <span class="badge bg-dark px-2 py-1 rounded-1" style="font-size: 0.75rem;">
                                             {{ $ticket->seat->seat_number ?? 'TBD' }}
                                         </span>
                                     </td>
-                                    <td class="text-center font-monospace text-muted" style="font-size: 0.75rem;">
+                                    <td class="text-center text-muted" style="font-size: 0.75rem;">
                                         FL-{{ sprintf('%04d', $ticket->flight_id) }}
                                     </td>
-                                    <td class="text-end pe-3 fw-bold text-dark font-monospace" style="font-size: 0.85rem;">
+                                    <td class="text-end pe-3 fw-bold text-dark" style="font-size: 0.85rem;">
                                         ₱{{ number_format($ticket->final_price, 2) }}
+                                    </td>
+                                    <td class="text-center pe-3">
+                                        @if($booking->status === 'pending' && $ticket->status !== 'confirmed')
+                                            <form action="{{ route('admin.booking.ticket.approve', $ticket->id) }}" method="POST">
+                                                @csrf
+                                                <button type="submit" class="btn btn-success" style="font-size: 12px;">
+                                                    <i class="bi bi-check-lg"></i> Approve this booking
+                                                </button>
+                                            </form>
+                                        @elseif($booking->status === 'confirmed')
+                                            <span class="text-success small fw-bold"><i class="bi bi-shield-check"></i> CONFIRMED</span>
+                                        @endif
                                     </td>
                                 </tr>
                             @empty
@@ -126,7 +139,7 @@
             <div class="card border-gray-200 rounded-3 shadow-sm bg-white">
                 <div class="card-header bg-white border-bottom border-gray-200 py-3 px-3 d-flex justify-content-between align-items-center">
                     <h2 class="h6 fw-bold text-dark mb-0">Financial Override Ledger</h2>
-                    <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.65rem;">HISTORICAL_SYNC</span>
+                    <span class="badge bg-light text-secondary border" style="font-size: 0.65rem;">HISTORICAL_SYNC</span>
                 </div>
                 
                 <div class="card-body p-0">
@@ -139,10 +152,10 @@
                             
                             <div class="flex-grow-1">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="fw-bold text-dark text-uppercase font-monospace" style="font-size: 0.75rem;">
+                                    <span class="fw-bold text-dark text-uppercase" style="font-size: 0.75rem;">
                                         {{ str_replace('_', ' ', $override->action_type) }}
                                     </span>
-                                    <span class="text-muted font-monospace" style="font-size: 0.7rem;">
+                                    <span class="text-muted" style="font-size: 0.7rem;">
                                         {{ $override->created_at->format('Y-m-d H:i') }}
                                     </span>
                                 </div>
@@ -150,7 +163,7 @@
                                 <p class="mb-2 text-muted" style="font-size: 0.8rem; line-height: 1.4;">{{ $override->reason }}</p>
                                 
                                 <div class="d-flex align-items-center gap-2">
-                                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-10 font-monospace" style="font-size: 0.65rem;">
+                                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-10" style="font-size: 0.65rem;">
                                         OFFICER: {{ strtoupper($override->admin->name ?? 'SYSTEM_AUTO') }}
                                     </span>
                                 </div>

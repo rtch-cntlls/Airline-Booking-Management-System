@@ -1,36 +1,47 @@
 @extends('layout.client')
-@section('title', 'Skyline Airways | Secure Checkout - Passenger Details')
+@section('title', 'Skyline Airways | Passenger Details')
 @section('content')
-<main class="container my-5 py-5">
+@include('components.toast')
+<main class="container my-5">
     <div class="row g-4">
+      
         <div class="col-lg-8">
             <div class="card border-0 p-4 p-md-5 rounded-4 shadow-sm bg-white">
-                <span class="text-uppercase tracking-wider font-monospace text-muted small d-block mb-1">Step 1 of 2</span>
-                <h3 class="fw-bold text-dark tracking-tight mb-4">Passenger Information</h3>
-                
+                <div class="mb-4">
+                    <span class="text-uppercase text-primary fw-bold small tracking-wider">Step 1 of 2</span>
+                    <h3 class="fw-bold text-dark mt-1">Passenger Details</h3>
+                    <p class="text-muted small">Please enter your information exactly as it appears on your travel documents.</p>
+                </div>
+
                 <form action="{{ route('client.booking.seats') }}" method="POST">
                     @csrf
                     <input type="hidden" name="flight_id" value="{{ $flight->id }}">
                     <input type="hidden" name="class" value="{{ $class }}">
                     <input type="hidden" name="final_price" value="{{ $finalPrice }}">
-
+                
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label text-secondary small fw-bold text-uppercase tracking-wider">Given First Name</label>
-                            <input type="text" name="passenger_first_name" class="form-control bg-light border-0 px-3 py-2 rounded-3 text-dark fw-medium" placeholder="As it appears on your passport" required>
+                            <label class="form-label text-secondary small fw-bold text-uppercase">First Name</label>
+                            <input type="text" name="passenger_first_name" 
+                                   class="form-control bg-light border-0 px-3 py-2 rounded-3 text-dark" 
+                                   value="{{ $user->first_name ?? '' }}" placeholder="Given name" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label text-secondary small fw-bold text-uppercase tracking-wider">Family Last Name</label>
-                            <input type="text" name="passenger_last_name" class="form-control bg-light border-0 px-3 py-2 rounded-3 text-dark fw-medium" placeholder="As it appears on your passport" required>
+                            <label class="form-label text-secondary small fw-bold text-uppercase">Last Name</label>
+                            <input type="text" name="passenger_last_name" 
+                                   class="form-control bg-light border-0 px-3 py-2 rounded-3 text-dark" 
+                                   value="{{ $user->last_name ?? '' }}" placeholder="Family name" required>
                         </div>
                         <div class="col-12 mt-3">
-                            <label class="form-label text-secondary small fw-bold text-uppercase tracking-wider">Passport Identification Number</label>
-                            <input type="text" name="passenger_passport_number" class="form-control bg-light border-0 px-3 py-2 rounded-3 text-dark font-monospace text-uppercase" placeholder="e.g., P1234567A" required>
+                            <label class="form-label text-secondary small fw-bold text-uppercase">Passport Number</label>
+                            <input type="text" name="passenger_passport_number" 
+                                   class="form-control bg-light border-0 px-3 py-2 rounded-3 text-dark" 
+                                   value="{{ $user->passport_number ?? '' }}" placeholder="Enter passport ID" required>
                         </div>
                     </div>
-
-                    <button type="submit" class="btn btn-dark w-100 rounded-pill py-2.5 mt-5 fw-medium">
-                        Proceed to Seat Map Configuration <i class="fa-solid fa-chevron-right ms-1 small"></i>
+                
+                    <button type="submit" class="btn btn-dark w-100 rounded-pill py-3 mt-5 fw-medium">
+                        Continue to Seat Selection <i class="fa-solid fa-arrow-right ms-2"></i>
                     </button>
                 </form>
             </div>
@@ -38,18 +49,29 @@
 
         <div class="col-lg-4">
             <div class="card border-0 p-4 rounded-4 shadow-sm bg-white position-sticky" style="top: 2rem;">
-                <h5 class="fw-bold text-dark mb-3">Trip Summary</h5>
-                <div class="bg-light p-3 rounded-3 mb-3">
-                    <span class="badge bg-dark bg-opacity-10 text-dark rounded-pill mb-2 small text-uppercase">{{ $class }} Class</span>
-                    <strong class="d-block text-dark font-monospace">{{ $flight->flight_number }}</strong>
-                    <div class="d-flex justify-content-between align-items-center mt-2 small text-dark fw-medium">
-                        <span>{{ $flight->route->departureAirport->iata_code }} &rarr; {{ $flight->route->arrivalAirport->iata_code }}</span>
-                        <span class="text-muted fw-normal">{{ \Carbon\Carbon::parse($flight->departure_time)->format('M d, H:i') }}</span>
+                <h5 class="fw-bold text-dark mb-4">Booking Summary</h5>
+                
+                <div class="bg-light p-3 rounded-3 mb-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small">Flight</span>
+                        <strong class="text-dark">{{ $flight->flight_number }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small">Route</span>
+                        <span class="text-dark fw-medium">{{ $flight->route->departureAirport->iata_code }} to {{ $flight->route->arrivalAirport->iata_code }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted small">Date</span>
+                        <span class="text-dark fw-medium">{{ \Carbon\Carbon::parse($flight->departure_time)->format('M d, Y') }}</span>
                     </div>
                 </div>
+
                 <div class="d-flex justify-content-between align-items-center border-top pt-3">
-                    <span class="text-muted small">All-Inclusive Total:</span>
-                    <h4 class="fw-black text-dark mb-0">₱{{ number_format($finalPrice, 2) }}</h4>
+                    <span class="text-muted small">Total Price</span>
+                    <h4 class="fw-bold text-dark mb-0">₱{{ number_format($finalPrice, 2) }}</h4>
+                </div>
+                <div class="mt-2">
+                    <span class="badge bg-primary bg-opacity-10 text-primary small">{{ ucfirst($class) }} Class</span>
                 </div>
             </div>
         </div>

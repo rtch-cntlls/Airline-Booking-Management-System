@@ -15,6 +15,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\BookingConfirmed;
 
 class AdminReservationController extends Controller
 {
@@ -218,6 +220,20 @@ class AdminReservationController extends Controller
 
         return redirect()->route('admin.booking.show', $booking->id)
                          ->with('success', 'Booking administrative override processed successfully.');
+    }
+
+    public function approveTicket($ticketId)
+    {
+        $ticket = \App\Models\Ticket::findOrFail($ticketId);
+        $booking = $ticket->booking;
+    
+        $booking->update(['status' => 'confirmed']);
+    
+        if ($booking->user && $booking->user->email) {
+            Mail::to($booking->user->email)->send(new BookingConfirmed($booking));
+        }
+    
+        return redirect()->back()->with('success', 'Booking confirmed and email sent to user.');
     }
 
     public function downloadManifest(Flight $flight)

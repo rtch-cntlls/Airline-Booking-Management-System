@@ -12,7 +12,7 @@
 
     <div id="splash-screen" class="position-fixed top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center" style="z-index: 10000; transition: opacity 0.6s ease;">
         <img src="../images/logo.png" alt="Logo" width="150" class="mb-4 filter-white">
-        <h1 class="fw-bold display-4"><span class="title">SkyBook</span> <span class="air">Airline</span> Portal</h1>
+        <h1 class="fw-bold display-4"><span class="title">Skyline</span> <span class="air">Airline</span> Portal</h1>
         <p class="lead mb-4">Professional flight operation management.</p>
         <button id="startBtn" class="btn btn-dark px-5">Get Started</button>
     </div>
@@ -22,7 +22,7 @@
             <div class="row g-0 min-vh-100-custom">
                 <div class="col-md-6 auth-img-col d-none d-md-flex flex-column justify-content-center align-items-center p-5 text-white">
                     <div>
-                         <h2 class="fw-bold display-5 tracking-tight mb-2">SkyBook Admin Portal</h2>
+                         <h2 class="fw-bold display-5 tracking-tight mb-2">Skyline Admin Portal</h2>
                          <p class="lead text-white max-w-md">The complete management ecosystem for flight operations.</p>
                     </div>
                 </div>

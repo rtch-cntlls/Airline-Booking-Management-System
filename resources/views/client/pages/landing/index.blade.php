@@ -3,7 +3,7 @@
 @section('title', 'Skyline Airways | Premium Global Routes')
 
 @section('content')
-<section class="premium-hero-box d-flex align-items-center pt-5 pb-5 text-white">
+<section class="premium-hero-box d-flex align-items-center text-white">
     <div class="premium-hero-backdrop" id="parallax-bg"></div>
     <div class="container hero-text-contain text-center text-lg-start">
         <div class="row pb-5 mb-5 justify-content-center justify-content-lg-start">

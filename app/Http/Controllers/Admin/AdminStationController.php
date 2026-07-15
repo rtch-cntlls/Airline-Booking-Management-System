@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Airport;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class AdminStationController extends Controller
 {
@@ -40,7 +41,7 @@ class AdminStationController extends Controller
 
         $summaryCards = [
             [
-                'title'  => 'Total Active Stations',
+                'title'  => 'Active Stations',
                 'badge'  => 'NETWORK',
                 'value'  => sprintf('%02d', Airport::count()),
                 'growth' => $calcGrowth(
@@ -72,10 +73,10 @@ class AdminStationController extends Controller
             ->with('success', 'Airport hub successfully registered.');
     }
 
-    public function update(Request $request, Airport $airport)
+    public function update(Request $request, Airport $station)
     {
         $validated = $request->validate([
-            'iata_code' => ['required', 'string', 'size:3', Rule::unique('airports')->ignore($airport->id)],
+           'iata_code' => 'required|string|size:3|unique:airports,iata_code,' . $station->id,
             'name'      => 'required|string|max:255',
             'city'      => 'required|string|max:255',
             'country'   => 'required|string|max:255',
@@ -84,7 +85,7 @@ class AdminStationController extends Controller
 
         $validated['iata_code'] = strtoupper($validated['iata_code']);
 
-        $airport->update($validated);
+        $station->update($validated);
 
         return redirect()->route('admin.station.index')
             ->with('success', 'Airport Hub configurations updated successfully.');

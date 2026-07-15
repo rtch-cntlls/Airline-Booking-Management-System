@@ -73,7 +73,7 @@
                         <th><a href="?p_sort=model&p_dir={{ request('p_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">Airframe Specs</a></th>
                         <th class="text-center"><a href="?p_sort=total_capacity&p_dir={{ request('p_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">Capacity</a></th>
                         <th><a href="?p_sort=status&p_dir={{ request('p_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">Status</a></th>
-                        <th>Last Maintenance</th>
+                        <th>Registered At</th>
                         <th class="text-end pe-3">Operations</th>
                     </tr>
                 </thead>
@@ -106,17 +106,17 @@
                                 </span>
                             </td>
                             <td class="text-muted font-monospace" style="font-size: 0.75rem;">
-                                {{ $plane->updated_at->format('Y-m-d') }}
+                                {{ $plane->created_at->format('M-d-Y') }}
                             </td>
                             <td class="text-end pe-3">
                                 <div class="d-flex justify-content-end gap-2">
                                     <button onclick="openEditModal({{ json_encode($plane) }})" class="btn btn-sm btn-primary rounded-2 py-1 px-3 shadow-sm" style="font-size: 0.7rem;">
-                                        <i class="bi bi-sliders me-1"></i>EDIT
+                                        <i class="bi bi-sliders me-1"></i>
                                     </button>
                                     <form action="{{ route('admin.fleet.destroy', $plane->id) }}" method="POST" onsubmit="return confirm('Confirm permanent purge of this asset?');">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-danger rounded-2 py-1 px-3 shadow-sm" style="font-size: 0.7rem;">
-                                            <i class="bi bi-trash3 me-1"></i>DELETE
+                                            <i class="bi bi-trash3 me-1"></i>
                                         </button>
                                     </form>
                                 </div>
@@ -132,7 +132,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="card-footer bg-white border-0 py-3 d-flex justify-content-center">
+        <div class="px-3">
             {{ $fleet->appends(request()->query())->links('pagination::bootstrap-5') }}
         </div>
     </div>

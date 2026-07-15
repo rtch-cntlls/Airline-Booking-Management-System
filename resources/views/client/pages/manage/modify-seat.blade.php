@@ -8,7 +8,7 @@
     .seat-node-box .btn { width: 100%; height: 100%; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; }
     .btn-check:checked + .btn-outline-dark { background-color: #212529 !important; color: #fff !important; border-color: #212529 !important; }
 </style>
-
+@include('components.toast')
 <main class="container my-5 py-4">
     <div class="row g-4">
         <div class="col-lg-8">

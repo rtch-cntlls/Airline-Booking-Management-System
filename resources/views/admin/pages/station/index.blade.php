@@ -56,7 +56,6 @@
             <table class="table table-hover align-middle mb-0 custom-telemetry-table">
                 <thead>
                     <tr class="text-uppercase text-muted" style="font-size: 0.7rem;">
-                        <th class="ps-3"><a href="?s_sort=id&s_dir={{ request('s_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">Node ID</a></th>
                         <th><a href="?s_sort=iata_code&s_dir={{ request('s_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">IATA / CODE</a></th>
                         <th><a href="?s_sort=name&s_dir={{ request('s_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">Station Metric Name</a></th>
                         <th><a href="?s_sort=city&s_dir={{ request('s_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">Geographic Vector</a></th>
@@ -68,7 +67,6 @@
                 <tbody>
                     @forelse($station as $airport)
                     <tr>
-                        <td class="ps-3 font-monospace text-muted" style="font-size: 0.7rem;">#{{ str_pad($airport->id, 3, '0', STR_PAD_LEFT) }}</td>
                         <td>
                             <span class="fw-bold bg-dark text-white px-2 py-1 rounded font-monospace" style="font-size: 0.75rem;">{{ strtoupper($airport->iata_code) }}</span>
                         </td>
@@ -85,18 +83,18 @@
                             </div>
                         </td>
                         <td class="text-muted font-monospace" style="font-size: 0.7rem;">
-                            {{ $airport->created_at->format('Y-m-d') }}
+                            {{ $airport->created_at->format('M-d-Y') }}
                         </td>
                         <td class="text-end pe-3">
                             <div class="d-flex justify-content-end gap-2">
                                 <button onclick="openEditModal({{ json_encode($airport) }})" 
                                     class="btn btn-sm btn-primary rounded-2 py-1 px-3 shadow-sm" style="font-size: 0.7rem;">
-                                    <i class="bi bi-sliders me-1"></i>EDIT
+                                    <i class="bi bi-sliders me-1"></i>
                                 </button>
                                 <form action="{{ route('admin.station.destroy', $airport->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Purge this network node?');">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-danger rounded-2 py-1 px-3 shadow-sm" style="font-size: 0.7rem;">
-                                        <i class="bi bi-trash3 me-1"></i>DELETE
+                                        <i class="bi bi-trash3 me-1"></i>
                                     </button>
                                 </form>
                             </div>
@@ -115,7 +113,7 @@
                 </tbody>
             </table>
             
-            <div class="card-footer bg-white border-0 py-3 d-flex justify-content-center">
+            <div class="card-footer">
                 {{ $station->appends(request()->query())->links('pagination::bootstrap-5') }}
             </div>
         </div>
@@ -127,7 +125,7 @@
 
 <script>
     function openEditModal(airport) {
-        document.getElementById('editForm').action = `/admin/pages/station/${airport.id}`;
+        document.getElementById('editForm').action = `/admin/station/${airport.id}`;
         
         document.getElementById('edit_iata_code').value = airport.iata_code;
         document.getElementById('edit_name').value = airport.name;

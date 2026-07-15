@@ -2,7 +2,6 @@
 @section('title', 'Skyline Airways | Horizontal Cabin Seat Selection')
 @section('content')
 
-<!-- Custom Core CSS Stylesheet For Horizontal Airframe Blueprint Mapping -->
 <style>
     .horizontal-fuselage-scroll {
         overflow-x: auto;
@@ -53,8 +52,8 @@
         width: 80px;
     }
 </style>
-
-<main class="container-fluid px-md-5">
+@include('components.toast')
+<main class="container-fluid px-md-5 py-3">
     <div class="row g-4">
 
         <div class="col-xl-8 col-lg-7">

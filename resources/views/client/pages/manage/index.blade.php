@@ -1,8 +1,7 @@
 @extends('layout.client')
-
 @section('title', 'Skyline Airways | My Trips')
-
 @section('content')
+@include('components.toast')
 <main class="container mt-5">
     <div class="row">
         <div class="col-xl-10 mx-auto">
@@ -47,12 +46,18 @@
                                 </div>
                                 <div class="border-start ps-3">
                                     <span class="text-muted text-uppercase tracking-wider fw-bold d-block" style="font-size: 0.65rem;">Total Value</span>
-                                    <strong class="text-dark">${{ number_format($booking->total_price, 2) }}</strong>
+                                    <strong class="text-dark">₱{{ number_format($booking->total_price, 2) }}</strong>
                                 </div>
                             </div>
                             <div>
-                                <span class="badge bg-success bg-opacity-10 text-success px-3 py-1.5 border border-success border-opacity-10 rounded-pill small text-uppercase fw-bold">
-                                    {{ $booking->status }}
+                                <span class="badge 
+                                    @if($booking->status == 'confirmed') bg-success 
+                                    @elseif($booking->status == 'pending') bg-warning 
+                                    @else bg-danger 
+                                    @endif 
+                                    bg-opacity-10 text-{{ $booking->status == 'confirmed' ? 'success' : ($booking->status == 'pending' ? 'warning' : 'danger') }} 
+                                    px-3 py-1.5 border border-opacity-10 rounded-pill small text-uppercase fw-bold">
+                                    {{ ucfirst($booking->status) }}
                                 </span>
                             </div>
                         </div>
@@ -66,7 +71,7 @@
                                         <h3 class="fw-black text-dark mb-0 tracking-tight mt-1">{{ $ticket->flight->route->departureAirport->iata_code }}</h3>
                                         <h6 class="fw-bold text-dark text-truncate mb-0 mt-1">{{ $ticket->flight->route->departureAirport->city }}</h6>
                                         <span class="text-muted small d-block text-truncate">{{ \Carbon\Carbon::parse($ticket->flight->departure_time)->format('M d, Y') }}</span>
-                                        <span class="badge bg-dark bg-opacity-5 text-dark font-monospace px-2 py-1 rounded small mt-2 d-inline-block">{{ \Carbon\Carbon::parse($ticket->flight->departure_time)->format('H:i') }} LT</span>
+                                        <span class="badge bg-dark bg-opacity-5 text-white font-monospace px-2 py-1 rounded small mt-2 d-inline-block">{{ \Carbon\Carbon::parse($ticket->flight->departure_time)->format('h:i A') }} LT</span>
                                     </div>
 
                                     <div class="col-12 col-md-4 my-3 my-md-0 order-3 order-md-2 text-center">
@@ -83,14 +88,14 @@
                                         <h3 class="fw-black text-dark mb-0 tracking-tight mt-1">{{ $ticket->flight->route->arrivalAirport->iata_code }}</h3>
                                         <h6 class="fw-bold text-dark text-truncate mb-0 mt-1">{{ $ticket->flight->route->arrivalAirport->city }}</h6>
                                         <span class="text-muted small d-block text-truncate">{{ \Carbon\Carbon::parse($ticket->flight->arrival_time)->format('M d, Y') }}</span>
-                                        <span class="badge bg-dark bg-opacity-5 text-dark font-monospace px-2 py-1 rounded small mt-2 d-inline-block">{{ \Carbon\Carbon::parse($ticket->flight->arrival_time)->format('H:i') }} LT</span>
+                                        <span class="badge bg-dark bg-opacity-5 text-white font-monospace px-2 py-1 rounded small mt-2 d-inline-block">{{ \Carbon\Carbon::parse($ticket->flight->arrival_time)->format('h:i A') }} LT</span>
                                     </div>
 
                                     <div class="col-12 col-md-2 order-4 text-md-end border-top border-md-top-0 pt-3 pt-md-0">
                                         <span class="text-muted small d-block text-uppercase tracking-wider fw-bold mb-1" style="font-size: 0.6rem;">Passenger Pass</span>
                                         <span class="fw-bold text-dark text-truncate d-block small mb-3">{{ $ticket->passenger_first_name }} {{ $ticket->passenger_last_name }}</span>
-                                        <a href="{{ route('client.manage.show', $booking->booking_reference) }}" class="btn btn-outline-dark btn-sm rounded-pill px-3 w-100 text-nowrap fw-medium py-1.5">
-                                            Manage Trip <i class="fa-solid fa-chevron-right ms-1 small"></i>
+                                        <a href="{{ route('client.manage.show', $booking->booking_reference) }}" class="btn btn-outline-dark btn-sm rounded-pill px-3 w-100 text-nowrap fw-medium py-1">
+                                            Manage Trip
                                         </a>
                                     </div>
 

@@ -8,6 +8,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syncopate:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./style/landing.css">
     <link rel="stylesheet" href="../style/search.css">
@@ -50,9 +51,7 @@
     @yield('styles')
 </head>
 <body>
-
-
-    <nav class="navbar navbar-expand-xl navbar-dark bg-lux-gradient sticky-top py-3 border-bottom border-secondary border-opacity-10 reveal-node" id="main-nav">
+    <nav class="navbar navbar-expand-xl navbar-dark bg-lux-gradient sticky-top py-3 border-bottom border-secondary border-opacity-10" id="main-nav">
         <div class="container">
             <a class="navbar-brand navbar-brand-lux fw-bold text-white d-flex align-items-center" href="{{ route('client.home') }}">
                 <img src="../../images/logo.png" alt="logo" width="30" class="me-2">

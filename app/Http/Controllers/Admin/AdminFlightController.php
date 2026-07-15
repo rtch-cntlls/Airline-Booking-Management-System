@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreFlightRequest;
 use App\Models\Flight;
 use App\Models\Route;
 use App\Models\Airplane;
@@ -72,16 +73,10 @@ class AdminFlightController extends Controller
         return view('admin.pages.dispatch.index', compact('flights', 'routes', 'airplanes', 'summaryCards'));
     }
 
-    public function store(Request $request)
+    public function store(StoreFlightRequest $request)
     {
-        $validated = $request->validate([
-            'flight_number'     => 'required|string|max:10|unique:flights,flight_number',
-            'route_id'          => 'required|exists:routes,id',
-            'airplane_id'       => 'required|exists:airplanes,id',
-            'departure_time'    => 'required|date|after:now',
-            'arrival_time'      => 'required|date|after:departure_time',
-            'status'            => 'required|in:Scheduled,Delayed,Boarding,Departed,Landed,Cancelled',
-        ]);
+        $validated = $request->validated();
+        $validated['status'] = 'Scheduled';
 
         Flight::create($validated);
 

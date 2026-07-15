@@ -6,22 +6,26 @@ use App\Http\Controllers\Controller;
 use App\Models\Airport;
 use App\Models\Flight;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class HomeController extends Controller
 {
-
     public function index()
     {
-        $airports = Airport::orderBy('city')->get();
+        try {
+            $airports = Airport::orderBy('city')->get();
 
-        $recommendedFlights = Flight::with(['route.departureAirport', 'route.arrivalAirport', 'airplane'])
-            ->where('status', 'Scheduled')
-            ->where('departure_time', '>', now())
-            ->orderBy('departure_time', 'asc')
-            ->take(3)
-            ->get();
+            $recommendedFlights = Flight::with(['route.departureAirport', 'route.arrivalAirport', 'airplane'])
+                ->where('status', 'Scheduled')
+                ->where('departure_time', '>', now())
+                ->orderBy('departure_time', 'asc')
+                ->take(3)
+                ->get();
 
-        return view('client.pages.landing.index', compact('airports', 'recommendedFlights'));
+            return view('client.pages.landing.index', compact('airports', 'recommendedFlights'));
+        } catch (\Exception $e) {
+            return back()->with('error', 'Unable to load flight options at this time.');
+        }
     }
 
     public function trackStatus(Request $request)
@@ -30,16 +34,20 @@ class HomeController extends Controller
             'flight_number' => 'required|string|max:10'
         ]);
 
-        $flight = Flight::with(['route.departureAirport', 'route.arrivalAirport'])
-            ->where('flight_number', strtoupper($request->flight_number))
-            ->orderBy('departure_time', 'desc')
-            ->first();
+        try {
+            $flight = Flight::with(['route.departureAirport', 'route.arrivalAirport'])
+                ->where('flight_number', strtoupper($request->flight_number))
+                ->orderBy('departure_time', 'desc')
+                ->first();
 
-        if (!$flight) {
-            return back()->with('error', 'No flight found with that flight number.');
+            if (!$flight) {
+                return back()->with('error', 'No flight found with that flight number.');
+            }
+
+            return back()->with('tracked_flight', $flight);
+        } catch (\Exception $e) {
+            return back()->with('error', 'An error occurred while tracking the flight.');
         }
-
-        return back()->with('tracked_flight', $flight);
     }
 
     public function searchFlights(Request $request)
@@ -51,21 +59,25 @@ class HomeController extends Controller
             'class'                => 'required|string|in:economy,business,first'
         ]);
 
-        $searchParams = $request->only(['departure_airport_id', 'arrival_airport_id', 'departure_date', 'class']);
+        try {
+            $searchParams = $request->only(['departure_airport_id', 'arrival_airport_id', 'departure_date', 'class']);
 
-        $flights = Flight::with(['route.departureAirport', 'route.arrivalAirport', 'airplane'])
-            ->where('status', 'Scheduled')
-            ->whereHas('route', function($query) use ($request) {
-                $query->where('departure_airport_id', $request->departure_airport_id)
-                      ->where('arrival_airport_id', $request->arrival_airport_id);
-            })
-            ->whereDate('departure_time', $request->departure_date)
-            ->where('departure_time', '>', now())
-            ->orderBy('departure_time', 'asc')
-            ->get();
+            $flights = Flight::with(['route.departureAirport', 'route.arrivalAirport', 'airplane'])
+                ->where('status', 'Scheduled')
+                ->whereHas('route', function($query) use ($request) {
+                    $query->where('departure_airport_id', $request->departure_airport_id)
+                          ->where('arrival_airport_id', $request->arrival_airport_id);
+                })
+                ->whereDate('departure_time', $request->departure_date)
+                ->where('departure_time', '>', now())
+                ->orderBy('departure_time', 'asc')
+                ->get();
 
-        $airports = Airport::orderBy('city')->get();
+            $airports = Airport::orderBy('city')->get();
 
-        return view('client.pages.landing.search_results', compact('flights', 'airports', 'searchParams'));
+            return view('client.pages.landing.search_results', compact('flights', 'airports', 'searchParams'));
+        } catch (\Exception $e) {
+            return back()->with('error', 'An error occurred while searching for flights.');
+        }
     }
 }

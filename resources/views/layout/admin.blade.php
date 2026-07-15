@@ -50,10 +50,6 @@
             <a class="sidebar-nav-link {{ request()->routeIs('admin.booking.*') ? 'active' : '' }}" href="{{ route('admin.booking.index') }}"><i class="bi bi-receipt"></i> Reservation Log</a>
             <a class="sidebar-nav-link {{ request()->routeIs('admin.pricing.*') ? 'active' : '' }}" href="{{ route('admin.pricing.index') }}"><i class="bi bi-sliders2"></i> Fare Matrix</a>
             <a class="sidebar-nav-link {{ request()->routeIs('admin.promos.index') ? 'active' : '' }}" href="{{ route('admin.promos.index') }}"><i class="bi bi-tags-fill"></i> Campaign Incentives</a>
-
-            <div class="sidebar-group-label">SYSTEM_CORE</div>
-            <a class="sidebar-nav-link" href="#"><i class="bi bi-shield-lock"></i> Access Control</a>
-            <a class="sidebar-nav-link" href="#"><i class="bi bi-gear"></i> System Settings</a>
         </div>
 
         <div class="p-3 border-top">
