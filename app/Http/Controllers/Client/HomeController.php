@@ -19,7 +19,7 @@ class HomeController extends Controller
                 ->where('status', 'Scheduled')
                 ->where('departure_time', '>', now())
                 ->orderBy('departure_time', 'asc')
-                ->take(3)
+                ->take(6)
                 ->get();
 
             return view('client.pages.landing.index', compact('airports', 'recommendedFlights'));

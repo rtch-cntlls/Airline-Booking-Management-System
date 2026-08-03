@@ -9,6 +9,7 @@ use App\Models\Route;
 use App\Models\Airplane;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class AdminFlightController extends Controller
 {
@@ -75,13 +76,18 @@ class AdminFlightController extends Controller
 
     public function store(StoreFlightRequest $request)
     {
-        $validated = $request->validated();
-        $validated['status'] = 'Scheduled';
+        try {
+            DB::transaction(function () use ($request) {
+                $validated = $request->validated();
+                $validated['status'] = 'Scheduled';
+                Flight::create($validated);
+            });
 
-        Flight::create($validated);
-
-        return redirect()->route('admin.dispatch.index')
-            ->with('success', 'Flight sequence successfully injected into live operations timetable.');
+            return redirect()->route('admin.dispatch.index')
+                ->with('success', 'Flight sequence successfully injected into live operations timetable.');
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Failed to create flight: ' . $e->getMessage()]);
+        }
     }
 
     public function updateStatus(Request $request, Flight $flight)
@@ -90,17 +96,29 @@ class AdminFlightController extends Controller
             'status' => 'required|in:Scheduled,Delayed,Boarding,Departed,Landed,Cancelled',
         ]);
 
-        $flight->update($validated);
+        try {
+            DB::transaction(function () use ($flight, $validated) {
+                $flight->update($validated);
+            });
 
-        return redirect()->route('admin.dispatch.index')
-            ->with('success', 'Flight status telemetry adjusted successfully.');
+            return redirect()->route('admin.dispatch.index')
+                ->with('success', 'Flight status telemetry adjusted successfully.');
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Failed to update flight status: ' . $e->getMessage()]);
+        }
     }
 
     public function destroy(Flight $flight)
     {
-        $flight->delete();
+        try {
+            DB::transaction(function () use ($flight) {
+                $flight->delete();
+            });
 
-        return redirect()->route('admin.dispatch.index')
-            ->with('success', 'Flight deleted from operational timetable.');
+            return redirect()->route('admin.dispatch.index')
+                ->with('success', 'Flight deleted from operational timetable.');
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Failed to delete flight: ' . $e->getMessage()]);
+        }
     }
 }

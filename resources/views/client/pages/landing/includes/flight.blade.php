@@ -24,7 +24,6 @@
 
                         <div class="card-body p-4 d-flex flex-column justify-content-between">
                             <div class="mb-3">
-                                <span class="text-secondary small fw-bold text-uppercase tracking-wider" style="font-size: 0.7rem;">Upcoming Dynamic Offer</span>
                                 <h4 class="fw-bold text-dark mt-1 mb-0">{{ $flight->route->arrivalAirport->city }}</h4>
                                 <p class="text-muted small mb-0">From {{ $flight->route->departureAirport->city }}</p>
                             </div>
