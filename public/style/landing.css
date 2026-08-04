@@ -25,6 +25,7 @@ body {
 .section-space {
     padding-top: 120px;
     padding-bottom: 120px;
+    background-color: var(--sky-bg-dark);
 }
 
 .sky-glass-card {
@@ -119,4 +120,259 @@ body {
 }
 .sky-card-hover:hover .img-zoom-container img {
     transform: scale(1.06);
+}
+
+
+
+.section-subtitle {
+    text-transform: uppercase;
+    color: #6c757d;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+}
+.section-title {
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.25rem;
+    color: #212529;
+    font-size: 2rem;
+}
+.section-description {
+    color: #6c757d;
+    margin-bottom: 0;
+    font-size: 0.95rem;
+}
+.view-all-link {
+    color: #212529;
+    text-decoration: none;
+    padding: 0;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    transition: all 0.25s ease-in-out;
+}
+.view-all-link:hover {
+    opacity: 0.75;
+}
+
+.empty-title {
+    font-weight: 600;
+    color: #212529;
+    margin-bottom: 0.25rem;
+    font-size: 1.1rem;
+}
+.empty-description {
+    color: #6c757d;
+    margin-bottom: 0;
+    font-size: 0.9rem;
+}
+
+/* Flight Card Content Styles */
+.card-destination-label {
+    text-transform: uppercase;
+    color: #6c757d;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.8px;
+}
+.card-destination-title {
+    font-weight: 700;
+    color: #212529;
+    margin-bottom: 0;
+    font-size: 1.25rem;
+    letter-spacing: -0.01em;
+}
+.flight-number-badge {
+    font-size: 0.75rem;
+    letter-spacing: 0.3px;
+}
+.card-origin-text {
+    color: #6c757d;
+    font-size: 0.85rem;
+    margin-bottom: 1.5rem;
+}
+.airport-code {
+    font-weight: 700;
+    color: #212529;
+    display: block;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+}
+.airport-label {
+    color: #6c757d;
+    font-size: 0.75rem;
+}
+.duration-text {
+    color: #6c757d;
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.7rem;
+}
+.dot-icon-wrap {
+    font-size: 0.65rem;
+}
+.route-type-text {
+    color: #6c757d;
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.7rem;
+}
+.info-chip {
+    font-size: 0.72rem;
+}
+.price-starting-label {
+    color: #6c757d;
+    display: block;
+    font-size: 0.7rem;
+    letter-spacing: 0.2px;
+}
+.price-value {
+    font-weight: 700;
+    color: #212529;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+}
+.select-flight-btn {
+    font-size: 0.85rem;
+    letter-spacing: -0.01em;
+}
+
+.bg-subtle-grey {
+    background-color: #fafafa;
+}
+.border-light-subtle {
+    border-color: #f1f1f3 !important;
+}
+.shadow-2xs {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+.hover-lift {
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.08), 0 4px 8px -4px rgba(0, 0, 0, 0.04);
+}
+.hover-glow:hover {
+    background-color: #1a1a1a;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.15);
+}
+.transition-all {
+    transition: all 0.25s ease-in-out;
+}
+
+
+:root {
+    --airline-navy: #0F172A;
+    --airline-accent: #1E3A8A;
+    --airline-border: #E2E8F0;
+    --airline-bg-subtle: #FAFAFA;
+    --airline-text-muted: #64748B;
+}
+
+.about-section {
+    background-color: #FFFFFF;
+    color: var(--airline-navy);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.eyebrow-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: var(--airline-accent);
+    text-transform: uppercase;
+}
+
+.editorial-heading {
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+    font-weight: 600;
+}
+
+.max-w-prose {
+    max-width: 620px;
+}
+
+.subtle-divider {
+    border: 0;
+    height: 1px;
+    background-color: var(--airline-border);
+    margin: 3.5rem 0;
+    opacity: 1;
+}
+
+.info-panel {
+    background-color: var(--airline-bg-subtle);
+    border: 1px solid var(--airline-border);
+    border-radius: 20px;
+    padding: 2.25rem 2rem;
+    transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 250ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.info-panel:hover {
+    transform: translateY(-3px);
+    border-color: #CBD5E1;
+    box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.05);
+}
+
+.info-panel .panel-icon {
+    font-size: 1.25rem;
+    color: var(--airline-navy);
+    transition: transform 250ms ease;
+    display: inline-block;
+}
+
+.info-panel:hover .panel-icon {
+    transform: translateY(-2px);
+}
+
+.statement-block {
+    background-color: var(--airline-bg-subtle);
+    border: 1px solid var(--airline-border);
+    border-radius: 24px;
+    padding: 3.5rem 2.5rem;
+}
+
+.btn-airline-primary {
+    background-color: var(--airline-navy);
+    color: #FFFFFF;
+    font-weight: 500;
+    border-radius: 12px;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.875rem;
+    border: 1px solid var(--airline-navy);
+    transition: all 200ms ease;
+}
+
+.btn-airline-primary:hover {
+    background-color: var(--airline-accent);
+    border-color: var(--airline-accent);
+    color: #FFFFFF;
+}
+
+.btn-airline-secondary {
+    background-color: transparent;
+    color: var(--airline-navy);
+    font-weight: 500;
+    border-radius: 12px;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.875rem;
+    border: 1px solid var(--airline-border);
+    transition: all 200ms ease;
+}
+
+.btn-airline-secondary:hover {
+    background-color: var(--airline-bg-subtle);
+    border-color: #CBD5E1;
+    color: var(--airline-navy);
 }

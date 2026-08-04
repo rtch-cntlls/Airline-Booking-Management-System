@@ -3,7 +3,7 @@
 @section('title', 'Skyline Airways | Premium Global Routes')
 
 @section('content')
-<section class="position-relative min-vh-100 d-flex align-items-center pt-5 overflow-hidden">
+<section class="position-relative d-flex align-items-center pt-5 overflow-hidden">
     <div class="position-absolute top-0 start-0 w-100 h-100" style="background: radial-gradient(circle at 50% 20%, #0d3b66 0%, #030712 70%); z-index: -2;"></div>
     <div class="position-absolute top-0 start-50 translate-middle-x w-100 h-100 opacity-30" style="background-image: url('https://images.unsplash.com/photo-1506012787146-f92b2d7d6d96?auto=format&fit=crop&w=2000&q=80'); background-size: cover; background-position: center; filter: grayscale(100%) contrast(120%); mix-blend-mode: overlay; z-index: -1;"></div>
 
