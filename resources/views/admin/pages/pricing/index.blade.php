@@ -2,10 +2,7 @@
 
 @section('content')
 <div>
-    <div class="card border-0 overflow-hidden position-relative mb-4 rounded-2 shadow-sm">
-        <div class="position-absolute top-0 start-0 w-100 h-100" 
-             style="background: linear-gradient(rgba(255, 255, 255, 0.8), rgba(255,255,255,0.95)), url('{{ asset('images/bg-image.avif') }}'); background-size: cover; background-position: center;">
-        </div> 
+    <div class="card border-0 overflow-hidden position-relative mb-4 rounded-2 shadow-sm bg-light">
         <div class="card-body position-relative p-4" style="z-index: 1;">
             <h5 class="fw-bolder text-dark mb-1">Pricing & Yield Command Matrix</h5>
             <p class="text-muted small mb-0">Operational control for tariff coefficients and automated yield optimization triggers.</p>    
