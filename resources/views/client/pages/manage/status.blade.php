@@ -3,47 +3,43 @@
 @section('title', 'Skyline Airways | Real-Time Flight Tracker')
 
 @section('content')
-<main class="container mt-3">
-    <div class="row mb-2 text-center">
-        <div class="col-lg-6 mx-auto">
-            <span class="badge bg-dark bg-opacity-10 text-dark mb-2 px-3 py-1 rounded-pill small text-uppercase tracking-wider">Live Operations Hub</span>
-            <h2 class="fw-bold text-dark tracking-tight">Flight Status & Radar Tracking</h2>
-            <p class="text-muted small">Verify actual runway timelines, delays, and tail assignments across our global travel network.</p>
-        </div>
-    </div>
-
-    <div class="row g-4 justify-content-center">
-        <div class="col-lg-4">
-            <div class="card border-0 p-4 p-md-5 rounded-4 shadow-sm bg-white position-sticky" style="top: 2rem;">
-                <h5 class="fw-bold text-dark mb-3">Locate Flight</h5>
-                
-                <form action="{{ route('client.flight_status') }}" method="GET">
-                    <div class="mb-4">
-                        <label class="form-label text-secondary small fw-bold text-uppercase tracking-wider">Flight Serial Designator</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-0 text-muted"><i class="fa-solid fa-plane-up"></i></span>
-                            <input type="text" name="flight_number" class="form-control bg-light border-0 px-3 py-2 text-dark fw-bold tracking-wider text-uppercase" placeholder="e.g., SK-204" value="{{ request('flight_number') }}" required>
-                        </div>
+<div class="banner bg-dark text-white py-5 position-relative overflow-hidden">
+    <div class="container my-lg-4 position-relative z-1 text-center">
+        <h1 class="display-5 fw-bold text-white tracking-tight mb-3">Check Flight Status</h1>
+        <p class="text-white-50 mx-auto mb-4" style="max-width: 540px;">Track any Skyline Airways flight in real-time. Enter your flight number below to view schedule updates, gate details, and progress.</p>
+        
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <form action="{{ route('client.flight_status') }}" method="GET" class="flight-status-search-form bg-white p-2 rounded-pill shadow-lg d-flex align-items-center">
+                    <div class="input-group border-0">
+                        <span class="input-group-text bg-transparent border-0 ps-3 text-muted"><i class="bi bi-search"></i></span>
+                        <input type="text" name="flight_number" class="form-control form-control-sm border-0 shadow-none text-dark fw-bold text-uppercase py-2" placeholder="Enter flight number (e.g. SK204)" value="{{ request('flight_number') }}" required>
                     </div>
-                    <button type="submit" class="btn btn-dark w-100 rounded-pill py-2.5 fw-medium shadow-sm transition-all">
-                        Query Global Infrastructure <i class="fa-solid fa-magnifying-glass ms-1 small"></i>
+                    <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4 py-2 fw-semibold text-nowrap">
+                        Track Flight
                     </button>
                 </form>
             </div>
         </div>
+    </div>
+</div>
 
-        <div class="col-lg-7">
+<main class="container my-5 py-3">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
             @if(request()->has('flight_number'))
                 @if($flightData)
-                    <div class="card border-0 p-4 p-md-5 rounded-4 shadow-sm bg-white h-100 d-flex flex-column justify-content-between">
-                    
-                        <div>
-                            <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-4 gap-2">
-                                <div>
-                                    <h4 class="fw-bold mb-0 text-dark tracking-tight">Flight {{ $flightData->flight_number }}</h4>
-                                    <p class="text-muted small mb-0">Equipment Assignment: <strong class="text-secondary">{{ $flightData->airplane->model }} (Tail #{{ $flightData->airplane->tail_number }})</strong></p>
-                                </div>
-                                
+                    <div class="border rounded-4 p-4 p-md-5 bg-white shadow-sm">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-4 mb-4 gap-3">
+                            <div>
+                                <span class="text-uppercase fs-xs fw-bold text-primary tracking-wider d-block mb-1">Flight Number</span>
+                                <h2 class="h3 fw-bold text-dark mb-0">Flight {{ $flightData->flight_number }}</h2>
+                            </div>
+                            <div class="text-md-end">
+                                <span class="text-uppercase fs-xs fw-bold text-muted tracking-wider d-block mb-1">Aircraft Assigned</span>
+                                <span class="fw-semibold text-dark fs-sm">{{ $flightData->airplane->model }} ({{ $flightData->airplane->tail_number }})</span>
+                            </div>
+                            <div>
                                 @php
                                     $statusClasses = [
                                         'Scheduled' => 'bg-secondary text-secondary',
@@ -59,77 +55,59 @@
                             </div>
                         </div>
 
-                        <div class="my-auto py-4">
-                            <div class="row align-items-center text-center">
-           
-                                <div class="col-md-4 text-md-start">
-                                    <span class="text-primary fw-bold text-uppercase small tracking-wider">Departure</span>
-                                    <h1 class="fw-black my-1 text-dark tracking-tighter" style="font-size: 3rem;">{{ $flightData->route->departureAirport->iata_code }}</h1>
-                                    <h6 class="fw-bold mb-0 text-dark text-truncate">{{ $flightData->route->departureAirport->city }}</h6>
-                                    <span class="text-muted small text-truncate d-block">{{ $flightData->route->departureAirport->name }}</span>
-                                    <div class="mt-3 bg-light p-2 rounded-3">
-                                        <span class="text-muted d-block small">Scheduled Time</span>
-                                        <strong class="text-dark small">{{ \Carbon\Carbon::parse($flightData->departure_time)->format('M d, H:i') }}</strong>
+                        <div class="row align-items-center g-4 py-3">
+                            <div class="col-md-5">
+                                <div class="bg-light p-4 rounded-4 h-100">
+                                    <span class="text-uppercase fs-xs fw-bold text-primary d-block mb-1">Departure</span>
+                                    <div class="display-4 fw-bold text-dark mb-1">{{ $flightData->route->departureAirport->iata_code }}</div>
+                                    <h5 class="fw-bold text-dark mb-1">{{ $flightData->route->departureAirport->city }}</h5>
+                                    <p class="text-muted fs-xs mb-3">{{ $flightData->route->departureAirport->name }}</p>
+                                    <div class="border-top pt-3">
+                                        <span class="text-muted fs-xs d-block">Scheduled Time</span>
+                                        <strong class="text-dark fs-sm">{{ \Carbon\Carbon::parse($flightData->departure_time)->format('M d, Y - H:i') }}</strong>
                                     </div>
                                 </div>
+                            </div>
 
-                                <div class="col-md-4 my-4 my-md-0 position-relative">
-                                    <span class="text-muted small d-block mb-2 fw-medium">{{ $flightData->route->estimated_duration_minutes }} Min Flight Time</span>
-                                    
-                                    <div class="progress overflow-visible bg-light rounded-pill mb-2" style="height: 6px;">
-                                        @php
-                                            $percent = 0;
-                                            if($flightData->status === 'Landed') $percent = 100;
-                                            elseif(in_array($flightData->status, ['Departed', 'Boarding'])) $percent = 55;
-                                        @endphp
-                                        <div class="progress-bar bg-dark rounded-pill position-relative overflow-visible" role="progressbar" style="width: {{ $percent }}%;" aria-valuenow="{{ $percent }}" aria-valuemin="0" aria-valuemax="100">
-                                            <i class="fa-solid fa-plane position-absolute top-50 end-0 translate-middle-y bg-white text-dark p-1 rounded-circle shadow-sm border" style="font-size: 0.75rem; margin-right: -8px; z-index: 2;"></i>
-                                        </div>
-                                    </div>
-                                    <span class="text-muted small tracking-tight d-block opacity-75">{{ $flightData->route->distance_miles }} Great-Circle Miles</span>
+                            <div class="col-md-2 text-center py-3 py-md-0">
+                                <div class="flight-status-plane-icon bg-light text-dark p-3 rounded-circle d-inline-block shadow-sm mb-2">
+                                    <i class="bi bi-airplane fs-4"></i>
                                 </div>
+                                <span class="text-muted fs-xs d-block font-monospace">{{ $flightData->route->estimated_duration_minutes }} Min</span>
+                                <span class="text-muted fs-xs d-block">{{ $flightData->route->distance_miles }} Miles</span>
+                            </div>
 
-                                <div class="col-md-4 text-md-end">
-                                    <span class="text-success fw-bold text-uppercase small tracking-wider">Destination</span>
-                                    <h1 class="fw-black my-1 text-dark tracking-tighter" style="font-size: 3rem;">{{ $flightData->route->arrivalAirport->iata_code }}</h1>
-                                    <h6 class="fw-bold mb-0 text-dark text-truncate">{{ $flightData->route->arrivalAirport->city }}</h6>
-                                    <span class="text-muted small text-truncate d-block">{{ $flightData->route->arrivalAirport->name }}</span>
-                                    <div class="mt-3 bg-light p-2 rounded-3">
-                                        <span class="text-muted d-block small">Expected Arrival</span>
-                                        <strong class="text-dark small">{{ \Carbon\Carbon::parse($flightData->arrival_time)->format('M d, H:i') }}</strong>
+                            <div class="col-md-5">
+                                <div class="bg-light p-4 rounded-4 h-100">
+                                    <span class="text-uppercase fs-xs fw-bold text-success d-block mb-1">Arrival</span>
+                                    <div class="display-4 fw-bold text-dark mb-1">{{ $flightData->route->arrivalAirport->iata_code }}</div>
+                                    <h5 class="fw-bold text-dark mb-1">{{ $flightData->route->arrivalAirport->city }}</h5>
+                                    <p class="text-muted fs-xs mb-3">{{ $flightData->route->arrivalAirport->name }}</p>
+                                    <div class="border-top pt-3">
+                                        <span class="text-muted fs-xs d-block">Expected Arrival</span>
+                                        <strong class="text-dark fs-sm">{{ \Carbon\Carbon::parse($flightData->arrival_time)->format('M d, Y - H:i') }}</strong>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="border-top pt-3 mt-4">
-                            <div class="d-flex justify-content-between align-items-center text-muted small">
-                                <span><i class="fa-solid fa-earth-americas me-1 text-secondary"></i> Timelines reflect local airport facility clocks ({{ $flightData->route->departureAirport->timezone }}).</span>
-                                <span class="d-none d-sm-inline">Updated seconds ago</span>
-                            </div>
+                        <div class="border-top pt-4 mt-4 d-flex justify-content-between align-items-center text-muted fs-xs">
+                            <span><i class="bi bi-clock me-1"></i> Times shown in local airport timezones.</span>
+                            <span class="fw-semibold text-success">Live Tracking Active</span>
                         </div>
-
                     </div>
                 @else
-
-                    <div class="card border-0 p-5 text-center rounded-4 shadow-sm bg-white h-100 d-flex flex-column justify-content-center align-items-center">
-                        <div class="py-4">
-                            <div class="bg-danger bg-opacity-10 text-danger p-3 rounded-circle d-inline-block mb-3">
-                                <i class="fa-solid fa-triangle-exclamation fa-2x"></i>
-                            </div>
-                            <h5 class="fw-bold text-dark">Flight Signature Unresolved</h5>
-                            <p class="text-muted small mx-auto mb-0" style="max-width: 380px;">We were unable to locate an active flight matching "**{{ strtoupper(request('flight_number')) }}**" in our scheduling matrix. Please verify the code and re-submit.</p>
-                        </div>
+                    <div class="border rounded-4 p-5 text-center bg-white shadow-sm">
+                        <i class="bi bi-exclamation-triangle fs-3"></i>
+                        <h6 class="fw-bold text-dark mb-2">Flight Not Found</h6>
+                        <p class="text-secondary small mx-auto mb-0" style="max-width: 380px;">We couldn't find any active flight record matching "<strong>{{ strtoupper(request('flight_number')) }}</strong>". Please double-check your flight number and try again.</p>
                     </div>
                 @endif
             @else
-
-                <div class="card border-2 border-dashed border-secondary border-opacity-25 p-5 text-center rounded-4 h-100 d-flex flex-column justify-content-center align-items-center bg-transparent">
-                    <div class="py-5">
-                        <i class="fa-solid fa-satellite-dish fa-3x text-secondary opacity-25 mb-3"></i>
-                        <h5 class="text-secondary fw-semibold">Awaiting Fleet Tracking Request</h5>
-                        <p class="text-muted small mx-auto mb-0" style="max-width: 300px;">Provide a specific airline code to access current live transponder monitoring feeds.</p>
-                    </div>
+                <div class="border border-dashed p-5 text-center rounded-4 bg-white shadow-sm">
+                    <i class="bi bi-radar fs-2"></i>
+                    <h6 class="fw-bold text-dark mb-1">Ready to Track</h6>
+                    <p class="text-secondary small mx-auto mb-0" style="max-width: 320px;">Use the search bar above to look up any flight schedule and status instantly.</p>
                 </div>
             @endif
         </div>
