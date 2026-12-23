@@ -14,13 +14,16 @@ class Flight extends Model
         'airplane_id',
         'departure_time',
         'arrival_time',
-        'status'
+        'status',
     ];
 
-    protected $casts = [
-        'departure_time' => 'datetime',
-        'arrival_time'   => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'departure_time' => 'datetime',
+            'arrival_time' => 'datetime',
+        ];
+    }
 
     public function route(): BelongsTo
     {

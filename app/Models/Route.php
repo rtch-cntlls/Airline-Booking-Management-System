@@ -19,11 +19,14 @@ class Route extends Model
         'estimated_duration_minutes',
     ];
 
-    protected $casts = [
-        'distance_miles' => 'integer',
-        'base_price' => 'decimal:2',
-        'estimated_duration_minutes' => 'integer',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'distance_miles' => 'integer',
+            'base_price' => 'decimal:2',
+            'estimated_duration_minutes' => 'integer',
+        ];
+    }
 
     public function departureAirport(): BelongsTo
     {
@@ -38,5 +41,15 @@ class Route extends Model
     public function flights(): HasMany
     {
         return $this->hasMany(Flight::class, 'route_id');
+    }
+
+    public function classPrices(): HasMany
+    {
+        return $this->hasMany(RouteClassPrice::class);
+    }
+
+    public function promoCodes(): HasMany
+    {
+        return $this->hasMany(PromoCode::class);
     }
 }

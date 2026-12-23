@@ -10,8 +10,15 @@ class RouteClassPrice extends Model
     protected $fillable = [
         'route_id',
         'class',
-        'multiplier'
+        'multiplier',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'multiplier' => 'decimal:4',
+        ];
+    }
 
     public function route(): BelongsTo
     {

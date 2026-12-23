@@ -10,11 +10,25 @@ class Booking extends Model
 {
     protected $fillable = [
         'booking_reference',
-        'user_id', 
-        'total_price', 
+        'user_id',
+        'total_price',
         'status',
-        'promo_code_id'
+        'promo_code_id',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'total_price' => 'decimal:2',
+        ];
+    }
+
+    public static function generateReference(string $prefix = 'SKL'): string
+    {
+        $bytes = strtoupper(bin2hex(random_bytes(4)));
+
+        return $prefix.'-'.$bytes;
+    }
 
     public function user(): BelongsTo
     {

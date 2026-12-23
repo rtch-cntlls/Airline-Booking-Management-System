@@ -18,7 +18,6 @@ class Airport extends Model
         'timezone',
     ];
 
-
     public function outboundRoutes(): HasMany
     {
         return $this->hasMany(Route::class, 'departure_airport_id');

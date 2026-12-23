@@ -17,8 +17,20 @@ class Airplane extends Model
         'status',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'total_capacity' => 'integer',
+        ];
+    }
+
     public function seats(): HasMany
     {
         return $this->hasMany(Seat::class);
+    }
+
+    public function flights(): HasMany
+    {
+        return $this->hasMany(Flight::class);
     }
 }

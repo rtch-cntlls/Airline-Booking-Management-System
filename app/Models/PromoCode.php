@@ -15,13 +15,19 @@ class PromoCode extends Model
         'starts_at',
         'expires_at',
         'usage_limit',
-        'used_count'
+        'used_count',
     ];
 
-    protected $casts = [
-        'starts_at' => 'datetime',
-        'expires_at' => 'datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'value' => 'decimal:2',
+            'starts_at' => 'datetime',
+            'expires_at' => 'datetime',
+            'usage_limit' => 'integer',
+            'used_count' => 'integer',
+        ];
+    }
 
     public function route(): BelongsTo
     {

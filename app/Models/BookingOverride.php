@@ -7,7 +7,20 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BookingOverride extends Model
 {
-    protected $fillable = ['booking_id', 'admin_id', 'action_type', 'reason', 'refund_amount'];
+    protected $fillable = [
+        'booking_id',
+        'admin_id',
+        'action_type',
+        'reason',
+        'refund_amount',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'refund_amount' => 'decimal:2',
+        ];
+    }
 
     public function booking(): BelongsTo
     {
