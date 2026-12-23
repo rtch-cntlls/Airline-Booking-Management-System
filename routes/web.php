@@ -3,49 +3,51 @@
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->name('admin.')->group(function () {
-
     Route::get('/login', [App\Http\Controllers\Auth\AdminLoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [App\Http\Controllers\Auth\AdminLoginController::class, 'login'])->name('login.submit');
     Route::post('/logout', [App\Http\Controllers\Auth\AdminLoginController::class, 'logout'])->name('logout');
 
-    Route::get('/analytics/revenue', [App\Http\Controllers\Admin\AdminAnalyticsController::class, 'revenue'])->name('dashboard.analytics');
-    Route::get('/analytics/export', [App\Http\Controllers\Admin\AdminAnalyticsController::class, 'export'])->name('analytics.export');
-    Route::get('/analytics/performance', [App\Http\Controllers\Admin\AdminAnalyticsController::class, 'performance'])->name('dashboard.performance');
+    Route::middleware('admin')->group(function () {
+        Route::get('/analytics/revenue', [App\Http\Controllers\Admin\AdminAnalyticsController::class, 'revenue'])->name('dashboard.analytics');
+        Route::get('/analytics/export', [App\Http\Controllers\Admin\AdminAnalyticsController::class, 'export'])->name('analytics.export');
+        Route::get('/analytics/performance', [App\Http\Controllers\Admin\AdminAnalyticsController::class, 'performance'])->name('dashboard.performance');
 
-    Route::prefix('flights')->group(function () {
-        Route::get('/dispatch', [App\Http\Controllers\Admin\AdminFlightController::class, 'index'])->name('dispatch.index');
-        Route::post('/dispatch', [App\Http\Controllers\Admin\AdminFlightController::class, 'store'])->name('dispatch.store');
-        Route::patch('/dispatch/{flight}/status', [App\Http\Controllers\Admin\AdminFlightController::class, 'updateStatus'])->name('dispatch.status');
-        Route::delete('/dispatch/{flight}', [App\Http\Controllers\Admin\AdminFlightController::class, 'destroy'])->name('dispatch.destroy');
-    });
+        Route::prefix('flights')->group(function () {
+            Route::get('/dispatch', [App\Http\Controllers\Admin\AdminFlightController::class, 'index'])->name('dispatch.index');
+            Route::post('/dispatch', [App\Http\Controllers\Admin\AdminFlightController::class, 'store'])->name('dispatch.store');
+            Route::patch('/dispatch/{flight}/status', [App\Http\Controllers\Admin\AdminFlightController::class, 'updateStatus'])->name('dispatch.status');
+            Route::delete('/dispatch/{flight}', [App\Http\Controllers\Admin\AdminFlightController::class, 'destroy'])->name('dispatch.destroy');
+        });
 
-    Route::prefix('routing')->group(function () {
-        Route::get('/', [App\Http\Controllers\Admin\AdminRouteController::class, 'routingEngineering'])->name('routing.index');
-        Route::post('/', [App\Http\Controllers\Admin\AdminRouteController::class, 'storeRoute'])->name('routing.store');
-        Route::post('/{id}', [App\Http\Controllers\Admin\AdminRouteController::class, 'destroyRoute'])->name('routing.destroy');
-    });
+        Route::prefix('routing')->group(function () {
+            Route::get('/', [App\Http\Controllers\Admin\AdminRouteController::class, 'routingEngineering'])->name('routing.index');
+            Route::post('/', [App\Http\Controllers\Admin\AdminRouteController::class, 'storeRoute'])->name('routing.store');
+            Route::post('/{id}', [App\Http\Controllers\Admin\AdminRouteController::class, 'destroyRoute'])->name('routing.destroy');
+        });
 
-    Route::resource('fleet', App\Http\Controllers\Admin\AdminfleetController::class);
-    Route::resource('station', App\Http\Controllers\Admin\AdminStationController::class)->except(['create', 'show', 'edit']);
-    Route::resource('pricing', App\Http\Controllers\Admin\AdminPricingController::class)->except(['create', 'show', 'edit']);
-    Route::resource('promos', App\Http\Controllers\Admin\AdminPromoController::class)->except(['create', 'show', 'edit']);
+        Route::resource('fleet', App\Http\Controllers\Admin\AdminfleetController::class);
+        Route::resource('station', App\Http\Controllers\Admin\AdminStationController::class)->except(['create', 'show', 'edit']);
+        Route::resource('pricing', App\Http\Controllers\Admin\AdminPricingController::class)->except(['create', 'show', 'edit']);
+        Route::resource('promos', App\Http\Controllers\Admin\AdminPromoController::class)->except(['create', 'show', 'edit']);
 
-    Route::prefix('booking')->group(function () {
-        Route::get('/', [App\Http\Controllers\Admin\AdminReservationController::class, 'index'])->name('booking.index');
-        Route::post('/generate', [App\Http\Controllers\Admin\AdminReservationController::class, 'storeBooking'])->name('booking.store');
-        Route::get('/{booking}', [App\Http\Controllers\Admin\AdminReservationController::class, 'show'])->name('booking.show');
-        Route::post('/ticket/{ticket}/approve', [App\Http\Controllers\Admin\AdminReservationController::class, 'approveTicket'])->name('booking.ticket.approve');
-        Route::post('/{booking}/override', [App\Http\Controllers\Admin\AdminReservationController::class, 'override'])->name('booking.override');
-        Route::get('/flights/{flight}/manifest/export', [App\Http\Controllers\Admin\AdminReservationController::class, 'downloadManifest'])->name('booking.manifest');
-    });
+        Route::prefix('booking')->group(function () {
+            Route::get('/', [App\Http\Controllers\Admin\AdminReservationController::class, 'index'])->name('booking.index');
+            Route::post('/generate', [App\Http\Controllers\Admin\AdminReservationController::class, 'storeBooking'])->name('booking.store');
+            Route::get('/{booking}', [App\Http\Controllers\Admin\AdminReservationController::class, 'show'])->name('booking.show');
+            Route::post('/ticket/{ticket}/approve', [App\Http\Controllers\Admin\AdminReservationController::class, 'approveTicket'])->name('booking.ticket.approve');
+            Route::post('/{booking}/override', [App\Http\Controllers\Admin\AdminReservationController::class, 'override'])->name('booking.override');
+            Route::get('/flights/{flight}/manifest/export', [App\Http\Controllers\Admin\AdminReservationController::class, 'downloadManifest'])->name('booking.manifest');
+        });
 
-    Route::prefix('seats')->name('seats.')->group(function () {
-        Route::get('/', [App\Http\Controllers\Admin\AdminSeatController::class, 'index'])->name('index');
-        Route::get('/{airplane}/configure', [App\Http\Controllers\Admin\AdminSeatController::class, 'configure'])->name('configure');
-        Route::post('/{airplane}/generate', [App\Http\Controllers\Admin\AdminSeatController::class, 'generateLayout'])->name('generate');
-        Route::post('/{airplane}/toggle/{seat}', [App\Http\Controllers\Admin\AdminSeatController::class, 'toggleStatus'])->name('toggle');
+        Route::prefix('seats')->name('seats.')->group(function () {
+            Route::get('/', [App\Http\Controllers\Admin\AdminSeatController::class, 'index'])->name('index');
+            Route::get('/{airplane}/configure', [App\Http\Controllers\Admin\AdminSeatController::class, 'configure'])->name('configure');
+            Route::post('/{airplane}/generate', [App\Http\Controllers\Admin\AdminSeatController::class, 'generateLayout'])->name('generate');
+            Route::post('/{airplane}/toggle/{seat}', [App\Http\Controllers\Admin\AdminSeatController::class, 'toggleStatus'])->name('toggle');
+        });
     });
 });
+
 
 Route::get('/', [App\Http\Controllers\Client\HomeController::class, 'index'])->name('client.home');
 Route::post('/flight-tracker', [App\Http\Controllers\Client\HomeController::class, 'trackStatus'])->name('client.track');
