@@ -5,6 +5,10 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class AdminLoginController extends Controller
 {
@@ -15,23 +19,45 @@ class AdminLoginController extends Controller
 
     public function login(Request $request)
     {
-
-        $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|string',
+        $credentials = $request->validate([
+            'email' => ['required', 'string', 'email:rfc', 'max:255'],
+            'password' => ['required', 'string'],
         ]);
 
-        $credentials = $request->only('email', 'password');
+        $email = Str::lower(trim($credentials['email']));
+        $key = 'admin-login|'.Str::transliterate($email).'|'.$request->ip();
 
-        if (Auth::attempt([...$credentials, 'is_admin' => true], $request->filled('remember'))) {
-            $request->session()->regenerate();
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            $seconds = RateLimiter::availableIn($key);
 
-            return redirect()->route('admin.dashboard.analytics');
+            throw ValidationException::withMessages([
+                'email' => "Too many admin login attempts. Try again in {$seconds} seconds.",
+            ]);
         }
 
-        return back()->withErrors([
-            'email' => 'The provided credentials do not match our admin records.',
-        ])->onlyInput('email');
+        $authenticated = Auth::attempt([
+            'email' => $email,
+            'password' => $credentials['password'],
+            'is_admin' => true,
+        ], false);
+
+        if (! $authenticated) {
+            RateLimiter::hit($key, 120);
+
+            Log::warning('Failed admin login attempt', [
+                'email_hash' => hash('sha256', $email),
+                'ip' => $request->ip(),
+            ]);
+
+            throw ValidationException::withMessages([
+                'email' => 'The provided credentials do not match our admin records.',
+            ]);
+        }
+
+        RateLimiter::clear($key);
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('admin.dashboard.analytics'));
     }
 
     public function logout(Request $request)
