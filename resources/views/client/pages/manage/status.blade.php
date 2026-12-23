@@ -7,18 +7,35 @@
     <div class="container my-lg-4 position-relative z-1 text-center">
         <h1 class="display-5 fw-bold text-white tracking-tight mb-3">Check Flight Status</h1>
         <p class="text-white-50 mx-auto mb-4" style="max-width: 540px;">Track any Skyline Airways flight in real-time. Enter your flight number below to view schedule updates, gate details, and progress.</p>
-        
+
         <div class="row justify-content-center">
             <div class="col-lg-6">
                 <form action="{{ route('client.flight_status') }}" method="GET" class="flight-status-search-form bg-white p-2 rounded-pill shadow-lg d-flex align-items-center">
                     <div class="input-group border-0">
                         <span class="input-group-text bg-transparent border-0 ps-3 text-muted"><i class="bi bi-search"></i></span>
-                        <input type="text" name="flight_number" class="form-control form-control-sm border-0 shadow-none text-dark fw-bold text-uppercase py-2" placeholder="Enter flight number (e.g. SK204)" value="{{ request('flight_number') }}" required>
+                        <input
+                            type="text"
+                            name="flight_number"
+                            class="form-control form-control-sm border-0 shadow-none text-dark fw-bold text-uppercase py-2"
+                            placeholder="Enter flight number (e.g. SK204)"
+                            value="{{ request('flight_number') }}"
+                            minlength="3"
+                            maxlength="10"
+                            pattern="[A-Za-z0-9]+"
+                            required
+                        >
                     </div>
                     <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4 py-2 fw-semibold text-nowrap">
                         Track Flight
                     </button>
                 </form>
+
+                @error('flight_number')
+                    <div class="text-warning small mt-2">{{ $message }}</div>
+                @enderror
+                @error('status_error')
+                    <div class="text-warning small mt-2">{{ $message }}</div>
+                @enderror
             </div>
         </div>
     </div>
@@ -27,8 +44,12 @@
 <main class="container my-5 py-3">
     <div class="row justify-content-center">
         <div class="col-lg-9">
-            @if(request()->has('flight_number'))
+            @if(request()->filled('flight_number'))
                 @if($flightData)
+                    @php
+                        $route = $flightData->route;
+                        $duration = (int) ($route?->estimated_duration_minutes ?? 0);
+                    @endphp
                     <div class="border rounded-4 p-4 p-md-5 bg-white shadow-sm">
                         <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-4 mb-4 gap-3">
                             <div>
@@ -37,7 +58,7 @@
                             </div>
                             <div class="text-md-end">
                                 <span class="text-uppercase fs-xs fw-bold text-muted tracking-wider d-block mb-1">Aircraft Assigned</span>
-                                <span class="fw-semibold text-dark fs-sm">{{ $flightData->airplane->model }} ({{ $flightData->airplane->tail_number }})</span>
+                                <span class="fw-semibold text-dark fs-sm">{{ $flightData->airplane?->model ?? 'TBD' }} ({{ $flightData->airplane?->tail_number ?? 'N/A' }})</span>
                             </div>
                             <div>
                                 @php
@@ -59,12 +80,12 @@
                             <div class="col-md-5">
                                 <div class="bg-light p-4 rounded-4 h-100">
                                     <span class="text-uppercase fs-xs fw-bold text-primary d-block mb-1">Departure</span>
-                                    <div class="display-4 fw-bold text-dark mb-1">{{ $flightData->route->departureAirport->iata_code }}</div>
-                                    <h5 class="fw-bold text-dark mb-1">{{ $flightData->route->departureAirport->city }}</h5>
-                                    <p class="text-muted fs-xs mb-3">{{ $flightData->route->departureAirport->name }}</p>
+                                    <div class="display-4 fw-bold text-dark mb-1">{{ $route?->departureAirport?->iata_code ?? '---' }}</div>
+                                    <h5 class="fw-bold text-dark mb-1">{{ $route?->departureAirport?->city ?? 'Unknown' }}</h5>
+                                    <p class="text-muted fs-xs mb-3">{{ $route?->departureAirport?->name ?? '' }}</p>
                                     <div class="border-top pt-3">
                                         <span class="text-muted fs-xs d-block">Scheduled Time</span>
-                                        <strong class="text-dark fs-sm">{{ \Carbon\Carbon::parse($flightData->departure_time)->format('M d, Y - H:i') }}</strong>
+                                        <strong class="text-dark fs-sm">{{ $flightData->departure_time?->format('M d, Y - H:i') ?? 'TBD' }}</strong>
                                     </div>
                                 </div>
                             </div>
@@ -73,19 +94,19 @@
                                 <div class="flight-status-plane-icon bg-light text-dark p-3 rounded-circle d-inline-block shadow-sm mb-2">
                                     <i class="bi bi-airplane fs-4"></i>
                                 </div>
-                                <span class="text-muted fs-xs d-block font-monospace">{{ $flightData->route->estimated_duration_minutes }} Min</span>
-                                <span class="text-muted fs-xs d-block">{{ $flightData->route->distance_miles }} Miles</span>
+                                <span class="text-muted fs-xs d-block font-monospace">{{ intdiv($duration, 60) }}h {{ $duration % 60 }}m</span>
+                                <span class="text-muted fs-xs d-block">{{ number_format((int) ($route?->distance_miles ?? 0)) }} Miles</span>
                             </div>
 
                             <div class="col-md-5">
                                 <div class="bg-light p-4 rounded-4 h-100">
                                     <span class="text-uppercase fs-xs fw-bold text-success d-block mb-1">Arrival</span>
-                                    <div class="display-4 fw-bold text-dark mb-1">{{ $flightData->route->arrivalAirport->iata_code }}</div>
-                                    <h5 class="fw-bold text-dark mb-1">{{ $flightData->route->arrivalAirport->city }}</h5>
-                                    <p class="text-muted fs-xs mb-3">{{ $flightData->route->arrivalAirport->name }}</p>
+                                    <div class="display-4 fw-bold text-dark mb-1">{{ $route?->arrivalAirport?->iata_code ?? '---' }}</div>
+                                    <h5 class="fw-bold text-dark mb-1">{{ $route?->arrivalAirport?->city ?? 'Unknown' }}</h5>
+                                    <p class="text-muted fs-xs mb-3">{{ $route?->arrivalAirport?->name ?? '' }}</p>
                                     <div class="border-top pt-3">
                                         <span class="text-muted fs-xs d-block">Expected Arrival</span>
-                                        <strong class="text-dark fs-sm">{{ \Carbon\Carbon::parse($flightData->arrival_time)->format('M d, Y - H:i') }}</strong>
+                                        <strong class="text-dark fs-sm">{{ $flightData->arrival_time?->format('M d, Y - H:i') ?? 'TBD' }}</strong>
                                     </div>
                                 </div>
                             </div>

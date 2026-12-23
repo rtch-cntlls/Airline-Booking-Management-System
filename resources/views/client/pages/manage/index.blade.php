@@ -31,10 +31,16 @@
                 </div>
             @endif
 
+            @if($errors->has('error'))
+                <div class="alert alert-danger border-0 rounded-4 p-3 shadow-sm small mb-4 d-flex align-items-center">
+                    <i class="bi bi-exclamation-triangle-fill text-danger fs-5 me-2"></i> <span>{{ $errors->first('error') }}</span>
+                </div>
+            @endif
+
             @if($trips->isEmpty())
                 <div class="border rounded-4 p-5 text-center bg-white shadow-sm" style="min-height: 380px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
                     <i class="bi bi-luggage fs-2"></i>
-                    <h6 class=" fw-bold text-dark mb-1">No Active Manifests Found</h6>
+                    <h6 class="fw-bold text-dark mb-1">No Active Manifests Found</h6>
                     <p class="text-secondary small mx-auto mb-4" style="max-width: 380px;">You don't have any upcoming flight vectors registered to your Privilege Club identity profile at this moment.</p>
                     <a href="{{ route('client.home') }}" class="btn btn-outline-dark btn-sm rounded-pill px-4 py-2 fw-semibold">Explore Destinations</a>
                 </div>
@@ -49,7 +55,7 @@
                                 </div>
                                 <div class="border-start ps-4">
                                     <span class="text-muted text-uppercase tracking-wider fw-semibold d-block" style="font-size: 0.65rem;">Total Value</span>
-                                    <strong class="text-dark font-monospace">₱{{ number_format($booking->total_price, 2) }}</strong>
+                                    <strong class="text-dark font-monospace">₱{{ number_format((float) $booking->total_price, 2) }}</strong>
                                 </div>
                             </div>
                             <div>
@@ -57,6 +63,7 @@
                                     $statusBadge = match($booking->status) {
                                         'confirmed' => 'bg-success text-success border-success',
                                         'pending' => 'bg-warning text-dark border-warning',
+                                        'refunded' => 'bg-secondary text-secondary border-secondary',
                                         default => 'bg-danger text-danger border-danger'
                                     };
                                 @endphp
@@ -67,31 +74,36 @@
                         </div>
 
                         <div class="p-4 p-md-5">
-                            @foreach($booking->tickets as $ticket)
+                            @forelse($booking->tickets as $ticket)
+                                @php
+                                    $flight = $ticket->flight;
+                                    $route = $flight?->route;
+                                    $duration = (int) ($route?->estimated_duration_minutes ?? 0);
+                                @endphp
                                 <div class="row align-items-center g-4 {{ !$loop->last ? 'border-bottom pb-4 mb-4' : '' }}">
                                     <div class="col-6 col-md-3">
                                         <span class="text-muted fs-xs text-uppercase tracking-wider fw-semibold">Origin</span>
-                                        <div class="display-6 fw-bold text-dark my-1">{{ $ticket->flight->route->departureAirport->iata_code }}</div>
-                                        <h6 class="fw-bold text-dark text-truncate mb-1">{{ $ticket->flight->route->departureAirport->city }}</h6>
-                                        <span class="text-muted fs-xs d-block">{{ \Carbon\Carbon::parse($ticket->flight->departure_time)->format('M d, Y') }}</span>
-                                        <span class="badge bg-light text-dark font-monospace px-2 py-1 rounded fs-xs mt-2 border">Dep: {{ \Carbon\Carbon::parse($ticket->flight->departure_time)->format('h:i A') }}</span>
+                                        <div class="display-6 fw-bold text-dark my-1">{{ $route?->departureAirport?->iata_code ?? '---' }}</div>
+                                        <h6 class="fw-bold text-dark text-truncate mb-1">{{ $route?->departureAirport?->city ?? 'Unknown' }}</h6>
+                                        <span class="text-muted fs-xs d-block">{{ $flight?->departure_time?->format('M d, Y') ?? 'TBD' }}</span>
+                                        <span class="badge bg-light text-dark font-monospace px-2 py-1 rounded fs-xs mt-2 border">Dep: {{ $flight?->departure_time?->format('h:i A') ?? '--:--' }}</span>
                                     </div>
 
                                     <div class="col-12 col-md-4 my-2 my-md-0 text-center">
-                                        <span class="text-muted fs-xs d-block mb-2 font-monospace">Flight {{ $ticket->flight->flight_number }}</span>
+                                        <span class="text-muted fs-xs d-block mb-2 font-monospace">Flight {{ $flight?->flight_number ?? 'N/A' }}</span>
                                         <div class="position-relative my-2">
                                             <div class="border-top border-secondary border-opacity-25 w-100"></div>
                                             <i class="bi bi-airplane position-absolute top-50 start-50 translate-middle text-muted bg-white px-2 fs-sm"></i>
                                         </div>
-                                        <span class="text-muted fs-xs d-block">{{ $ticket->flight->route->estimated_duration_minutes }} Mins Non-stop</span>
+                                        <span class="text-muted fs-xs d-block">{{ intdiv($duration, 60) }}h {{ $duration % 60 }}m Non-stop</span>
                                     </div>
 
                                     <div class="col-6 col-md-3 text-md-end">
                                         <span class="text-muted fs-xs text-uppercase tracking-wider fw-semibold">Destination</span>
-                                        <div class="display-6 fw-bold text-dark my-1">{{ $ticket->flight->route->arrivalAirport->iata_code }}</div>
-                                        <h6 class="fw-bold text-dark text-truncate mb-1">{{ $ticket->flight->route->arrivalAirport->city }}</h6>
-                                        <span class="text-muted fs-xs d-block">{{ \Carbon\Carbon::parse($ticket->flight->arrival_time)->format('M d, Y') }}</span>
-                                        <span class="badge bg-light text-dark font-monospace px-2 py-1 rounded fs-xs mt-2 border">Arr: {{ \Carbon\Carbon::parse($ticket->flight->arrival_time)->format('h:i A') }}</span>
+                                        <div class="display-6 fw-bold text-dark my-1">{{ $route?->arrivalAirport?->iata_code ?? '---' }}</div>
+                                        <h6 class="fw-bold text-dark text-truncate mb-1">{{ $route?->arrivalAirport?->city ?? 'Unknown' }}</h6>
+                                        <span class="text-muted fs-xs d-block">{{ $flight?->arrival_time?->format('M d, Y') ?? 'TBD' }}</span>
+                                        <span class="badge bg-light text-dark font-monospace px-2 py-1 rounded fs-xs mt-2 border">Arr: {{ $flight?->arrival_time?->format('h:i A') ?? '--:--' }}</span>
                                     </div>
 
                                     <div class="col-12 col-md-2 text-md-end border-top border-md-top-0 pt-3 pt-md-0">
@@ -102,7 +114,11 @@
                                         </a>
                                     </div>
                                 </div>
-                            @endforeach
+                            @empty
+                                <div class="text-center text-muted small py-3">
+                                    No active ticket records remain on this itinerary.
+                                </div>
+                            @endforelse
                         </div>
                     </div>
                 @endforeach

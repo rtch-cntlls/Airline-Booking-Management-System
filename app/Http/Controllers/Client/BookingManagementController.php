@@ -3,55 +3,81 @@
 namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use App\Models\Booking;
 use App\Models\Flight;
 use App\Models\Seat;
 use App\Models\Ticket;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class BookingManagementController extends Controller
 {
+    private const FALLBACK_MULTIPLIERS = [
+        'first' => 2.50,
+        'business' => 1.75,
+        'economy' => 1.00,
+    ];
 
     public function index()
     {
         try {
-            $trips = \App\Models\Booking::with([
-                'tickets.flight.route.departureAirport',
-                'tickets.flight.route.arrivalAirport',
-                'tickets.flight.airplane'
-            ])
-            ->where('user_id', \Auth::id())
-            ->whereIn('status', ['pending', 'confirmed', 'cancelled'])
-            ->orderBy('created_at', 'desc')
-            ->get();
-        
+            $trips = Booking::query()
+                ->with([
+                    'tickets.flight.route.departureAirport:id,city,iata_code',
+                    'tickets.flight.route.arrivalAirport:id,city,iata_code',
+                    'tickets.flight.airplane:id,model,tail_number',
+                    'tickets.seat:id,seat_number,class',
+                ])
+                ->where('user_id', Auth::id())
+                ->whereIn('status', ['pending', 'confirmed', 'cancelled', 'refunded'])
+                ->orderByDesc('created_at')
+                ->get();
+
             return view('client.pages.manage.index', compact('trips'));
-        } catch (\Exception $e) {
-            return redirect()->route('dashboard')
+        } catch (\Throwable $e) {
+            Log::error('BookingManagementController@index failed', [
+                'user_id' => Auth::id(),
+                'error' => $e->getMessage(),
+            ]);
+
+            return redirect()->route('client.home')
                 ->withErrors(['error' => 'Unable to retrieve your booking history.']);
         }
     }
-    
-    public function showTrip($reference)
+
+    public function showTrip(string $reference)
     {
         try {
-            $booking = \App\Models\Booking::with([
-                'tickets.flight.route.departureAirport',
-                'tickets.flight.route.arrivalAirport',
-                'tickets.flight.airplane',
-                'tickets.seat',
-                'promoCode'
-            ])
-            ->where('booking_reference', strtoupper($reference))
-            ->firstOrFail();
-    
+            $normalizedRef = Str::upper(trim($reference));
+
+            $booking = Booking::query()
+                ->with([
+                    'tickets.flight.route.departureAirport:id,city,iata_code',
+                    'tickets.flight.route.arrivalAirport:id,city,iata_code',
+                    'tickets.flight.airplane:id,model,tail_number',
+                    'tickets.seat:id,seat_number,class',
+                    'promoCode:id,code,type,value',
+                ])
+                ->where('booking_reference', $normalizedRef)
+                ->where('user_id', Auth::id())
+                ->firstOrFail();
+
             return view('client.pages.manage.show', compact('booking'));
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        } catch (ModelNotFoundException) {
             return redirect()->route('client.manage.index')
                 ->withErrors(['error' => 'The requested booking reference could not be found.']);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            Log::error('BookingManagementController@showTrip failed', [
+                'user_id' => Auth::id(),
+                'error' => $e->getMessage(),
+            ]);
+
             return redirect()->route('client.manage.index')
                 ->withErrors(['error' => 'An error occurred while loading the booking details.']);
         }
@@ -64,38 +90,59 @@ class BookingManagementController extends Controller
 
     public function processCheckIn(Request $request)
     {
-        $request->validate([
-            'pnr' => 'required|string|size:6',
-            'last_name' => 'required|string|max:100',
+        $throttleKey = 'checkin|'.$request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 10)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return back()
+                ->withInput($request->except('pnr'))
+                ->withErrors(['checkin_error' => "Too many check-in attempts. Try again in {$seconds} seconds."]);
+        }
+
+        $validated = $request->validate([
+            'pnr' => ['required', 'string', 'min:6', 'max:16', 'regex:/^[A-Za-z0-9-]+$/'],
+            'last_name' => ['required', 'string', 'max:100'],
         ]);
-    
+
+        RateLimiter::hit($throttleKey, 60);
+
         try {
-            return DB::transaction(function () use ($request) {
-                $booking = \App\Models\Booking::with([
-                    'tickets.flight.route.departureAirport',
-                    'tickets.flight.route.arrivalAirport',
-                    'tickets.flight.airplane',
-                    'tickets.seat'
+            $pnr = Str::upper(trim($validated['pnr']));
+            $lastName = Str::lower(trim($validated['last_name']));
+
+            $booking = Booking::query()
+                ->with([
+                    'tickets.flight.route.departureAirport:id,city,iata_code',
+                    'tickets.flight.route.arrivalAirport:id,city,iata_code',
+                    'tickets.flight.airplane:id,model,tail_number',
+                    'tickets.seat:id,seat_number,class',
                 ])
-                ->where('booking_reference', strtoupper($request->input('pnr')))
-                ->whereHas('tickets', function ($query) use ($request) {
-                    $query->where('passenger_last_name', 'LIKE', $request->input('last_name'));
+                ->where('booking_reference', $pnr)
+                ->where('status', 'confirmed')
+                ->whereHas('tickets', function ($query) use ($lastName) {
+                    $query->whereRaw('LOWER(passenger_last_name) = ?', [$lastName]);
                 })
                 ->first();
-    
-                if (!$booking) {
-                    throw new \Exception('No active booking record matches that PNR and Last Name combination.');
-                }
-    
-                return redirect()->back()->with([
-                    'success' => 'Digital flight manifest successfully processed.',
-                    'activeCheckIn' => $booking
-                ]);
-            });
-        } catch (\Exception $e) {
-            return redirect()->back()
-                ->withInput()
-                ->withErrors(['checkin_error' => $e->getMessage()]);
+
+            if (! $booking) {
+                return back()
+                    ->withInput($request->except('pnr'))
+                    ->withErrors(['checkin_error' => 'No active booking record matches that PNR and Last Name combination.']);
+            }
+
+            return back()->with([
+                'success' => 'Digital flight manifest successfully processed.',
+                'activeCheckIn' => $booking,
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('BookingManagementController@processCheckIn failed', [
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()
+                ->withInput($request->except('pnr'))
+                ->withErrors(['checkin_error' => 'Unable to process check-in right now.']);
         }
     }
 
@@ -104,209 +151,377 @@ class BookingManagementController extends Controller
         $flightData = null;
 
         try {
-            if ($request->has('flight_number')) {
-                $request->validate([
-                    'flight_number' => 'required|string|max:15'
+            if ($request->filled('flight_number')) {
+                $throttleKey = 'flight-status|'.$request->ip();
+
+                if (RateLimiter::tooManyAttempts($throttleKey, 30)) {
+                    $seconds = RateLimiter::availableIn($throttleKey);
+
+                    return back()
+                        ->withInput()
+                        ->withErrors(['status_error' => "Too many requests. Please wait {$seconds} seconds."]);
+                }
+
+                $validated = $request->validate([
+                    'flight_number' => ['required', 'string', 'min:3', 'max:10', 'regex:/^[A-Za-z0-9]+$/'],
                 ]);
 
-                $flightData = \App\Models\Flight::with([
-                    'route.departureAirport', 
-                    'route.arrivalAirport', 
-                    'airplane'
-                ])
-                ->where('flight_number', strtoupper($request->input('flight_number')))
-                ->first();
+                RateLimiter::hit($throttleKey, 60);
+
+                $flightData = Flight::query()
+                    ->with([
+                        'route.departureAirport:id,city,iata_code',
+                        'route.arrivalAirport:id,city,iata_code',
+                        'airplane:id,model,tail_number',
+                    ])
+                    ->where('flight_number', Str::upper(trim($validated['flight_number'])))
+                    ->orderByDesc('departure_time')
+                    ->first();
             }
 
             return view('client.pages.manage.status', compact('flightData'));
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            Log::error('BookingManagementController@showFlightStatus failed', [
+                'error' => $e->getMessage(),
+            ]);
 
-        } catch (\Exception $e) {
-            return redirect()->back()
+            return back()
+                ->withInput()
                 ->withErrors(['status_error' => 'Unable to retrieve flight status information at this time.']);
         }
     }
 
-    public function modifySeat(Request $request, $reference)
+    public function modifySeat(Request $request, string $reference)
     {
         try {
-            $booking = \App\Models\Booking::with('promoCode')
-                ->where('booking_reference', strtoupper($reference))
-                ->where('user_id', \Auth::id())
+            $booking = Booking::query()
+                ->with(['promoCode', 'tickets.seat'])
+                ->where('booking_reference', Str::upper(trim($reference)))
+                ->where('user_id', Auth::id())
                 ->where('status', 'confirmed')
                 ->firstOrFail();
-    
-            $ticket = \App\Models\Ticket::with('seat')->where('booking_id', $booking->id)->firstOrFail();
-            $flight = \App\Models\Flight::with(['airplane', 'route'])->findOrFail($ticket->flight_id);
-            
-            $occupiedSeatIds = \App\Models\Ticket::where('flight_id', $flight->id)
+
+            $ticketId = $request->query('ticket_id');
+            $ticket = $ticketId
+                ? $booking->tickets->firstWhere('id', (int) $ticketId)
+                : $booking->tickets->first();
+
+            if (! $ticket) {
+                return redirect()->route('client.manage.show', $booking->booking_reference)
+                    ->withErrors(['error' => 'No ticket found for seat modification.']);
+            }
+
+            $flight = Flight::query()
+                ->with(['airplane', 'route.classPrices'])
+                ->findOrFail($ticket->flight_id);
+
+            $occupiedSeatIds = Ticket::query()
+                ->where('flight_id', $flight->id)
                 ->where('id', '!=', $ticket->id)
                 ->pluck('seat_id')
-                ->toArray();
-    
-            $allSeats = \App\Models\Seat::where('airplane_id', $flight->airplane_id)
+                ->all();
+
+            $allSeats = Seat::query()
+                ->where('airplane_id', $flight->airplane_id)
                 ->where('is_active', true)
                 ->orderBy('row_number')
                 ->orderBy('column_letter')
                 ->get()
                 ->groupBy('row_number');
-    
+
+            $classMultipliers = $flight->route->classPrices->pluck('multiplier', 'class');
             $pricing = [
-                'base' => $flight->route->base_price,
-                'first' => 2.50,
-                'business' => 1.75,
-                'economy' => 1.00
+                'base' => (float) $flight->route->base_price,
+                'first' => (float) ($classMultipliers['first'] ?? self::FALLBACK_MULTIPLIERS['first']),
+                'business' => (float) ($classMultipliers['business'] ?? self::FALLBACK_MULTIPLIERS['business']),
+                'economy' => (float) ($classMultipliers['economy'] ?? self::FALLBACK_MULTIPLIERS['economy']),
             ];
-    
-            return view('client.pages.manage.modify-seat', compact('booking', 'ticket', 'flight', 'allSeats', 'occupiedSeatIds', 'pricing'));
-    
-        } catch (\Exception $e) {
+
+            return view('client.pages.manage.modify-seat', compact(
+                'booking',
+                'ticket',
+                'flight',
+                'allSeats',
+                'occupiedSeatIds',
+                'pricing'
+            ));
+        } catch (\Throwable $e) {
+            Log::error('BookingManagementController@modifySeat failed', [
+                'user_id' => Auth::id(),
+                'error' => $e->getMessage(),
+            ]);
+
             return redirect()->route('client.manage.index')
                 ->withErrors(['error' => 'Unable to load the seat selection interface.']);
         }
     }
 
-    public function updateSeat(Request $request, $reference)
+    public function updateSeat(Request $request, string $reference)
     {
-        $request->validate([
-            'ticket_id' => 'required|exists:tickets,id',
-            'seat_id' => 'required|exists:seats,id'
+        $validated = $request->validate([
+            'ticket_id' => ['required', 'integer', 'exists:tickets,id'],
+            'seat_id' => ['required', 'integer', 'exists:seats,id'],
         ]);
 
         try {
-            DB::transaction(function () use ($request, $reference) {
-                $booking = \App\Models\Booking::where('booking_reference', strtoupper($reference))
-                    ->where('user_id', \Auth::id())
+            $normalizedRef = Str::upper(trim($reference));
+
+            $result = DB::transaction(function () use ($validated, $normalizedRef) {
+                $booking = Booking::query()
+                    ->with('promoCode')
+                    ->where('booking_reference', $normalizedRef)
+                    ->where('user_id', Auth::id())
+                    ->where('status', 'confirmed')
+                    ->lockForUpdate()
                     ->firstOrFail();
 
-                $ticket = \App\Models\Ticket::where('id', $request->ticket_id)
+                $ticket = Ticket::query()
+                    ->where('id', (int) $validated['ticket_id'])
                     ->where('booking_id', $booking->id)
+                    ->lockForUpdate()
                     ->firstOrFail();
 
-                $flight = \App\Models\Flight::with('route')->findOrFail($ticket->flight_id);
-                $targetSeat = \App\Models\Seat::findOrFail($request->seat_id);
+                $flight = Flight::query()
+                    ->with(['route.classPrices'])
+                    ->findOrFail($ticket->flight_id);
 
-                $seatTaken = \App\Models\Ticket::where('flight_id', $ticket->flight_id)
-                    ->where('seat_id', $request->seat_id)
+                $targetSeat = Seat::query()
+                    ->where('id', (int) $validated['seat_id'])
+                    ->where('airplane_id', $flight->airplane_id)
+                    ->where('is_active', true)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $targetSeat) {
+                    throw ValidationException::withMessages([
+                        'seat_id' => 'Selected seat is unavailable for this aircraft.',
+                    ]);
+                }
+
+                $seatTaken = Ticket::query()
+                    ->where('flight_id', $flight->id)
+                    ->where('seat_id', $targetSeat->id)
                     ->where('id', '!=', $ticket->id)
                     ->exists();
 
                 if ($seatTaken) {
-                    throw new \Exception('The chosen node coordinates have already been reserved.');
+                    throw ValidationException::withMessages([
+                        'seat_id' => 'The chosen seat has already been reserved.',
+                    ]);
                 }
 
-                $multipliers = [
-                    'first' => 2.50,
-                    'business' => 1.75,
-                    'economy' => 1.00
-                ];
+                $multiplier = (float) ($flight->route->classPrices
+                    ->firstWhere('class', $targetSeat->class)?->multiplier
+                    ?? self::FALLBACK_MULTIPLIERS[$targetSeat->class]
+                    ?? 1.00);
 
-                $basePrice = $flight->route->base_price;
-                $targetMultiplier = $multipliers[$targetSeat->class] ?? 1.00;
-                $newTotalPrice = $basePrice * $targetMultiplier;
+                $newTicketPrice = round((float) $flight->route->base_price * $multiplier, 2);
+                $ticket->update([
+                    'seat_id' => $targetSeat->id,
+                    'final_price' => $newTicketPrice,
+                ]);
 
-                if ($booking->promoCode) {
-                    $newTotalPrice = max(0, $newTotalPrice - $booking->promoCode->value);
-                }
+                $subtotal = (float) Ticket::query()
+                    ->where('booking_id', $booking->id)
+                    ->sum('final_price');
 
-                $ticket->update(['seat_id' => $targetSeat->id]);
+                $newTotalPrice = $this->applyPromoDiscount($subtotal, $booking->promoCode);
                 $booking->update(['total_price' => $newTotalPrice]);
 
-                session()->flash('success', "Seat reassigned to {$targetSeat->seat_number} ({$targetSeat->class} Class). Invoice adjusted.");
+                return $targetSeat;
             });
 
-            return redirect()->route('client.manage.show', $reference);
+            return redirect()
+                ->route('client.manage.show', $normalizedRef)
+                ->with('success', "Seat reassigned to {$result->seat_number} ({$result->class} Class). Invoice adjusted.");
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors())->withInput();
+        } catch (\Throwable $e) {
+            Log::error('BookingManagementController@updateSeat failed', [
+                'user_id' => Auth::id(),
+                'error' => $e->getMessage(),
+            ]);
 
-        } catch (\Exception $e) {
-            return redirect()->back()
-                ->withErrors(['seat_error' => $e->getMessage()])
+            return back()
+                ->withErrors(['seat_error' => 'Unable to update seat assignment. Please try again.'])
                 ->withInput();
         }
     }
 
-    public function changeFlightDate(Request $request, $reference)
+    public function changeFlightDate(Request $request, string $reference)
     {
         try {
-            $booking = Booking::with('tickets.flight.route')
-                ->where('booking_reference', strtoupper($reference))
+            $booking = Booking::query()
+                ->with(['tickets.flight.route', 'tickets.seat'])
+                ->where('booking_reference', Str::upper(trim($reference)))
                 ->where('user_id', Auth::id())
+                ->where('status', 'confirmed')
                 ->firstOrFail();
 
-            $currentFlight = $booking->tickets->first()->flight;
+            $currentFlight = $booking->tickets->first()?->flight;
 
-            $alternativeFlights = Flight::where('route_id', $currentFlight->route_id)
+            if (! $currentFlight) {
+                return redirect()->route('client.manage.index')
+                    ->withErrors(['error' => 'No active flight segment found on this booking.']);
+            }
+
+            $alternativeFlights = Flight::query()
+                ->where('route_id', $currentFlight->route_id)
                 ->where('id', '!=', $currentFlight->id)
+                ->where('status', 'Scheduled')
                 ->where('departure_time', '>=', now())
-                ->orderBy('departure_time', 'asc')
+                ->orderBy('departure_time')
                 ->get();
 
             return view('client.pages.manage.change-date', compact('booking', 'currentFlight', 'alternativeFlights'));
+        } catch (\Throwable $e) {
+            Log::error('BookingManagementController@changeFlightDate failed', [
+                'user_id' => Auth::id(),
+                'error' => $e->getMessage(),
+            ]);
 
-        } catch (\Exception $e) {
             return redirect()->route('client.manage.index')
                 ->withErrors(['error' => 'Unable to retrieve flight scheduling options.']);
         }
     }
 
-    public function updateFlightDate(Request $request, $reference)
+    public function updateFlightDate(Request $request, string $reference)
     {
-        $request->validate([
-            'new_flight_id' => 'required|exists:flights,id'
+        $validated = $request->validate([
+            'new_flight_id' => ['required', 'integer', 'exists:flights,id'],
         ]);
 
-        $booking = Booking::with('tickets')->where('booking_reference', strtoupper($reference))
-            ->where('user_id', Auth::id())
-            ->firstOrFail();
+        $normalizedRef = Str::upper(trim($reference));
 
         try {
-            DB::transaction(function () use ($booking, $request) {
-                $newFlight = Flight::findOrFail($request->new_flight_id);
+            DB::transaction(function () use ($normalizedRef, $validated) {
+                $booking = Booking::query()
+                    ->with(['tickets.seat', 'promoCode'])
+                    ->where('booking_reference', $normalizedRef)
+                    ->where('user_id', Auth::id())
+                    ->where('status', 'confirmed')
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $newFlight = Flight::query()
+                    ->with('route.classPrices')
+                    ->where('id', (int) $validated['new_flight_id'])
+                    ->where('status', 'Scheduled')
+                    ->where('departure_time', '>=', now())
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $assignedSeatIds = Ticket::query()
+                    ->where('flight_id', $newFlight->id)
+                    ->lockForUpdate()
+                    ->pluck('seat_id')
+                    ->all();
+
+                $reassignments = [];
 
                 foreach ($booking->tickets as $ticket) {
-                    $currentSeat = Seat::findOrFail($ticket->seat_id);
+                    $seatClass = $ticket->seat?->class ?? 'economy';
 
-                    $fallbackSeat = Seat::where('airplane_id', $newFlight->airplane_id)
-                        ->where('class', $currentSeat->class)
-                        ->whereNotIn('id', Ticket::where('flight_id', $newFlight->id)->pluck('seat_id')->toArray())
+                    $fallbackSeat = Seat::query()
+                        ->where('airplane_id', $newFlight->airplane_id)
+                        ->where('class', $seatClass)
+                        ->where('is_active', true)
+                        ->whereNotIn('id', $assignedSeatIds)
+                        ->lockForUpdate()
                         ->first();
 
-                    if (!$fallbackSeat) {
-                        throw new \Exception("Target cabin classification class inventory fully depleted on the chosen alternate payload segment.");
+                    if (! $fallbackSeat) {
+                        throw ValidationException::withMessages([
+                            'new_flight_id' => "Cabin class ({$seatClass}) has no available seats on the selected flight.",
+                        ]);
                     }
 
-                    $ticket->update([
+                    $assignedSeatIds[] = $fallbackSeat->id;
+                    $multiplier = (float) ($newFlight->route->classPrices
+                        ->firstWhere('class', $seatClass)?->multiplier
+                        ?? self::FALLBACK_MULTIPLIERS[$seatClass]
+                        ?? 1.00);
+
+                    $reassignments[] = [
+                        'ticket' => $ticket,
+                        'seat_id' => $fallbackSeat->id,
+                        'final_price' => round((float) $newFlight->route->base_price * $multiplier, 2),
+                    ];
+                }
+
+                foreach ($reassignments as $item) {
+                    $item['ticket']->update([
                         'flight_id' => $newFlight->id,
-                        'seat_id' => $fallbackSeat->id
+                        'seat_id' => $item['seat_id'],
+                        'final_price' => $item['final_price'],
                     ]);
                 }
+
+                $subtotal = collect($reassignments)->sum('final_price');
+                $booking->update([
+                    'total_price' => $this->applyPromoDiscount((float) $subtotal, $booking->promoCode),
+                ]);
             });
 
-            return redirect()->route('client.manage.show', $reference)
+            return redirect()
+                ->route('client.manage.show', $normalizedRef)
                 ->with('success', 'Flight segment scheduling window reallocated successfully.');
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors())->withInput();
+        } catch (\Throwable $e) {
+            Log::error('BookingManagementController@updateFlightDate failed', [
+                'user_id' => Auth::id(),
+                'error' => $e->getMessage(),
+            ]);
 
-        } catch (\Exception $e) {
-            return redirect()->back()
-                ->withErrors(['error' => $e->getMessage()]);
+            return back()->withErrors(['error' => 'Unable to change flight date. Please try again.']);
         }
     }
 
-    public function cancelTrip($reference)
+    public function cancelTrip(string $reference)
     {
+        $normalizedRef = Str::upper(trim($reference));
+
         try {
-            $booking = Booking::where('booking_reference', strtoupper($reference))
-                ->where('user_id', Auth::id())
-                ->firstOrFail();
-    
-            DB::transaction(function () use ($booking) {
+            DB::transaction(function () use ($normalizedRef) {
+                $booking = Booking::query()
+                    ->where('booking_reference', $normalizedRef)
+                    ->where('user_id', Auth::id())
+                    ->whereIn('status', ['pending', 'confirmed'])
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
                 $booking->tickets()->delete();
                 $booking->update(['status' => 'cancelled']);
             });
-    
-            return redirect()->route('client.manage.index')
-                ->with('success', "Flight itinerary reference #{$reference} has been officially cancelled.");
-    
-        } catch (\Exception $e) {
-            return redirect()->back()
+
+            return redirect()
+                ->route('client.manage.index')
+                ->with('success', "Flight itinerary reference #{$normalizedRef} has been officially cancelled.");
+        } catch (\Throwable $e) {
+            Log::error('BookingManagementController@cancelTrip failed', [
+                'user_id' => Auth::id(),
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()
                 ->withErrors(['error' => 'An error occurred while processing your cancellation. Please try again or contact support.']);
         }
+    }
+
+    private function applyPromoDiscount(float $subtotal, ?object $promo): float
+    {
+        if (! $promo) {
+            return round($subtotal, 2);
+        }
+
+        if ($promo->type === 'percentage') {
+            $discounted = $subtotal * (1 - ((float) $promo->value / 100));
+            return round(max(0, $discounted), 2);
+        }
+
+        return round(max(0, $subtotal - (float) $promo->value), 2);
     }
 }

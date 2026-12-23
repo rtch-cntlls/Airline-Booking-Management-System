@@ -22,7 +22,7 @@
 
     <div class="container position-relative pb-5 mt-5" style="z-index: 3;">
         <div class="landing-page-booking-matrix-card p-4">
-            
+
             @if(session('error'))
                 <div class="alert alert-danger bg-danger bg-opacity-10 border-danger border-opacity-20 text-danger d-flex align-items-center rounded-3 mb-4" role="alert">
                     <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
@@ -46,19 +46,21 @@
             </div>
 
             <div class="tab-content" id="landingPageEngineTabsContent">
-                
+
                 <div class="tab-pane fade show active" id="landing-page-flights-panel" role="tabpanel">
                     <form action="{{ route('client.flights.search') }}" method="GET">
                         <div class="row g-3 align-items-end">
-                            
+
                             <div class="col-12 col-md-6 col-lg-3">
                                 <label class="form-label text-white-50 fs-xs text-uppercase fw-bold mb-2">From</label>
                                 <div class="input-group">
                                     <span class="input-group-text landing-page-field-icon-addon"><i class="bi bi-geo-alt"></i></span>
                                     <select name="departure_airport_id" class="form-select landing-page-matrix-field" required>
-                                        <option value="" disabled selected>Origin City</option>
+                                        <option value="" disabled {{ old('departure_airport_id') ? '' : 'selected' }}>Origin City</option>
                                         @foreach($airports as $airport)
-                                            <option value="{{ $airport->id }}">{{ $airport->city }} ({{ $airport->iata_code }})</option>
+                                            <option value="{{ $airport->id }}" {{ (int) old('departure_airport_id') === (int) $airport->id ? 'selected' : '' }}>
+                                                {{ $airport->city }} ({{ $airport->iata_code }})
+                                            </option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -69,9 +71,11 @@
                                 <div class="input-group">
                                     <span class="input-group-text landing-page-field-icon-addon"><i class="bi bi-pin-map"></i></span>
                                     <select name="arrival_airport_id" class="form-select landing-page-matrix-field" required>
-                                        <option value="" disabled selected>Destination City</option>
+                                        <option value="" disabled {{ old('arrival_airport_id') ? '' : 'selected' }}>Destination City</option>
                                         @foreach($airports as $airport)
-                                            <option value="{{ $airport->id }}">{{ $airport->city }} ({{ $airport->iata_code }})</option>
+                                            <option value="{{ $airport->id }}" {{ (int) old('arrival_airport_id') === (int) $airport->id ? 'selected' : '' }}>
+                                                {{ $airport->city }} ({{ $airport->iata_code }})
+                                            </option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -79,15 +83,15 @@
 
                             <div class="col-12 col-md-6 col-lg-2">
                                 <label class="form-label text-white-50 fs-xs text-uppercase fw-bold mb-2">Departure</label>
-                                <input type="date" name="departure_date" class="form-control landing-page-matrix-field" min="{{ date('Y-m-d') }}" required>
+                                <input type="date" name="departure_date" class="form-control landing-page-matrix-field" min="{{ now()->format('Y-m-d') }}" value="{{ old('departure_date') }}" required>
                             </div>
 
                             <div class="col-12 col-md-6 col-lg-2">
                                 <label class="form-label text-white-50 fs-xs text-uppercase fw-bold mb-2">Cabin Class</label>
-                                <select name="class" class="form-select landing-page-matrix-field">
-                                    <option value="economy" selected>Economy</option>
-                                    <option value="business">Business</option>
-                                    <option value="first">First Class</option>
+                                <select name="class" class="form-select landing-page-matrix-field" required>
+                                    <option value="economy" {{ old('class', 'economy') === 'economy' ? 'selected' : '' }}>Economy</option>
+                                    <option value="business" {{ old('class') === 'business' ? 'selected' : '' }}>Business</option>
+                                    <option value="first" {{ old('class') === 'first' ? 'selected' : '' }}>First Class</option>
                                 </select>
                             </div>
 
@@ -109,8 +113,21 @@
                                 <label class="form-label text-white-50 fs-xs text-uppercase fw-bold mb-2">Flight Number</label>
                                 <div class="input-group">
                                     <span class="input-group-text landing-page-field-icon-addon"><i class="bi bi-search"></i></span>
-                                    <input type="text" name="flight_number" class="form-control landing-page-matrix-field text-uppercase" placeholder="e.g. SK102" value="{{ old('flight_number') }}" required>
+                                    <input
+                                        type="text"
+                                        name="flight_number"
+                                        class="form-control landing-page-matrix-field text-uppercase"
+                                        placeholder="e.g. SK102"
+                                        value="{{ old('flight_number') }}"
+                                        minlength="3"
+                                        maxlength="10"
+                                        pattern="[A-Za-z0-9]+"
+                                        required
+                                    >
                                 </div>
+                                @error('flight_number')
+                                    <div class="text-warning fs-xs mt-1">{{ $message }}</div>
+                                @enderror
                             </div>
                             <div class="col-12 col-md-4 col-lg-3">
                                 <button type="submit" class="btn landing-page-btn-matrix-submit w-100 py-2.5">
@@ -124,18 +141,18 @@
                         @php $tracked = session('tracked_flight'); @endphp
                         <div class="p-3 rounded-3 border border-white border-opacity-10 bg-white bg-opacity-10 mt-3">
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="text-white-50 fs-xs">Flight Number: <strong class="text-white">{{ $tracked->flight_number }}</strong></span>
-                                <span class="badge bg-info text-dark rounded-pill px-3">{{ $tracked->status }}</span>
+                                <span class="text-white-50 fs-xs">Flight Number: <strong class="text-white">{{ $tracked['flight_number'] }}</strong></span>
+                                <span class="badge bg-info text-dark rounded-pill px-3">{{ $tracked['status'] }}</span>
                             </div>
                             <div class="d-flex align-items-center justify-content-between text-white text-center">
                                 <div>
-                                    <div class="fs-4 fw-bold">{{ $tracked->route->departureAirport->iata_code }}</div>
-                                    <div class="fs-xs text-white-50">{{ $tracked->route->departureAirport->city }}</div>
+                                    <div class="fs-4 fw-bold">{{ $tracked['departure_iata'] }}</div>
+                                    <div class="fs-xs text-white-50">{{ $tracked['departure_city'] }}</div>
                                 </div>
                                 <i class="bi bi-arrow-right text-info fs-4"></i>
                                 <div>
-                                    <div class="fs-4 fw-bold">{{ $tracked->route->arrivalAirport->iata_code }}</div>
-                                    <div class="fs-xs text-white-50">{{ $tracked->route->arrivalAirport->city }}</div>
+                                    <div class="fs-4 fw-bold">{{ $tracked['arrival_iata'] }}</div>
+                                    <div class="fs-xs text-white-50">{{ $tracked['arrival_city'] }}</div>
                                 </div>
                             </div>
                         </div>
@@ -156,7 +173,7 @@
 
 @section('scripts')
 <script>
-    @if(session('tracked_flight'))
+    @if(session('tracked_flight') || $errors->has('flight_number'))
         document.addEventListener("DOMContentLoaded", function() {
             var trackerTab = document.querySelector('#landing-page-tracker-tab');
             if (trackerTab) {
