@@ -1,92 +1,74 @@
-<div class="card border-0 rounded-2 shadow-sm bg-white mb-4">
+<div class="card border-0 bg-white rounded-3 mb-4">
     <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 border-bottom">
             <div>
-                <h6 class="fw-bold text-dark mb-1">Revenue Velocity Trend</h6>
-                <p class="text-muted small mb-0">Daily gross intake vs. 7-day moving average</p>
+                <h6 class="fw-semibold text-dark mb-1">Revenue Velocity Trend</h6>
+                <p class="text-secondary small mb-0">Daily gross intake vs. 7-day moving average</p>
             </div>
-            <div class="d-flex gap-3 small fw-bold">
-                <span class="text-primary"><i class="bi bi-dash-lg"></i> Daily</span>
-                <span class="text-secondary"><i class="bi bi-dash-lg"></i> 7-Day MA</span>
+
+            <div class="btn-group btn-group-sm" role="group" aria-label="Chart series toggles">
+                <button
+                    type="button"
+                    class="btn btn-outline-dark active d-inline-flex align-items-center gap-2"
+                    data-series-toggle="0"
+                    aria-pressed="true"
+                >
+                    <span>Daily</span>
+                </button>
+                <button
+                    type="button"
+                    class="btn btn-outline-dark active d-inline-flex align-items-center gap-2"
+                    data-series-toggle="1"
+                    aria-pressed="true"
+                >
+                    <span>7-Day MA</span>
+                </button>
             </div>
         </div>
-        
+
         @if(empty($dataPoints))
-            <div class="d-flex flex-column align-items-center justify-content-center text-muted" style="height: 300px;">
-                <i class="bi bi-graph-up fs-1 mb-2 opacity-25"></i>
-                <p class="small">Insufficient data for revenue trend analysis.</p>
+            <div class="d-flex flex-column align-items-center justify-content-center gap-2 text-secondary small rev-stage">
+                <i class="bi bi-graph-up fs-3 text-secondary"></i>
+                <span>Insufficient data for revenue trend analysis.</span>
             </div>
         @else
-            <div style="height: 300px;">
-                <canvas id="revenueChart"></canvas>
+            @php
+                $totalRevenue = array_sum($dataPoints);
+                $avgRevenue = count($dataPoints) > 0 ? $totalRevenue / count($dataPoints) : 0;
+                $peakRevenue = count($dataPoints) > 0 ? max($dataPoints) : 0;
+            @endphp
+
+            <div class="row g-0 border-bottom">
+                <div class="col-12 col-sm-4 py-3 pe-sm-3 border-bottom border-sm-bottom-0 border-sm-end">
+                    <div class="text-secondary small">Period Total</div>
+                    <div class="fw-semibold text-dark font-monospace rev-tabular">
+                        ₱{{ number_format($totalRevenue, 0) }}
+                    </div>
+                </div>
+                <div class="col-12 col-sm-4 py-3 px-sm-3 border-bottom border-sm-bottom-0 border-sm-end">
+                    <div class="text-secondary small">Daily Avg</div>
+                    <div class="fw-semibold text-dark font-monospace rev-tabular">
+                        ₱{{ number_format($avgRevenue, 0) }}
+                    </div>
+                </div>
+                <div class="col-12 col-sm-4 py-3 ps-sm-3">
+                    <div class="text-secondary small">Peak Day</div>
+                    <div class="fw-semibold text-dark font-monospace rev-tabular">
+                        ₱{{ number_format($peakRevenue, 0) }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="position-relative pt-3 rev-stage">
+                <canvas
+                    id="revenueChart"
+                    data-labels='@json($labels)'
+                    data-values='@json($dataPoints)'
+                    data-moving-average='@json($movingAverage)'
+                ></canvas>
             </div>
         @endif
     </div>
 </div>
+    <script src="{{ asset('scripts/chart/revenue-chart.js') }}"></script>
 
-<script>
-    const ctx = document.getElementById('revenueChart')?.getContext('2d');
-    if (ctx) {
-        const gradient = ctx.createLinearGradient(0, 0, 0, 300);
-        gradient.addColorStop(0, 'rgba(47, 168, 208, 0.2)');
-        gradient.addColorStop(1, 'rgba(47, 168, 208, 0)');
-
-        const formatCurrency = (val) => {
-            if (val >= 1000000) return `₱${(val/1000000).toFixed(1)}M`;
-            if (val >= 1000) return `₱${(val/1000).toFixed(1)}K`;
-            return `₱${val.toLocaleString()}`;
-        };
-
-        new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: {!! json_encode($labels) !!},
-                datasets: [
-                    {
-                        label: 'Daily Revenue',
-                        data: {!! json_encode($dataPoints) !!},
-                        borderColor: '#2fa8d0',
-                        backgroundColor: gradient,
-                        fill: true,
-                        tension: 0.4,
-                        borderWidth: 3,
-                        pointRadius: 0,
-                        pointHoverRadius: 6
-                    },
-                    {
-                        label: '7-Day MA',
-                        data: {!! json_encode($movingAverage) !!},
-                        borderColor: '#94a3b8',
-                        borderDash: [6, 4],
-                        borderWidth: 2,
-                        pointRadius: 0,
-                        tension: 0.4
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: '#1e293b',
-                        padding: 12,
-                        displayColors: false,
-                        callbacks: {
-                            label: (context) => `${context.dataset.label}: ${formatCurrency(context.raw)}`
-                        }
-                    }
-                },
-                scales: {
-                    y: { 
-                        beginAtZero: true,
-                        grid: { color: '#f1f5f9' },
-                        ticks: { callback: (val) => formatCurrency(val), color: '#64748b' } 
-                    },
-                    x: { grid: { display: false }, ticks: { color: '#64748b' } }
-                }
-            }
-        });
-    }
-</script>

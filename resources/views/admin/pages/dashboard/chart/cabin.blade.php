@@ -1,80 +1,74 @@
-<div class="card border-0 rounded-2 shadow-sm bg-white mb-4">
-    <div class="card-body p-4">
-        <div class="row align-items-center">
-            <div class="col-12 col-md-5">
-                <div style="height: 250px; position: relative;">
-                    <canvas id="cabinDonutChart"></canvas>
-                </div>
-            </div>
+@php
+    $cabins = [
+        ['name' => 'First', 'key' => 'first', 'swatch' => 'cabin-swatch--first'],
+        ['name' => 'Business', 'key' => 'business', 'swatch' => 'cabin-swatch--business'],
+        ['name' => 'Economy', 'key' => 'economy', 'swatch' => 'cabin-swatch--economy'],
+    ];
 
-            <div class="col-12 col-md-7">
-                <h6 class="fw-bold text-dark mb-3">Yield Composition Breakdown</h6>
-                <div class="d-flex flex-column gap-2">
-                    @foreach(['First', 'Business', 'Economy'] as $cabin)
-                        @php
-                            $data = $yieldByClass->firstWhere('class', strtolower($cabin));
-                            $val = $data ? $data->gross_sales : 0;
-                            $color = $cabin === 'First' ? '#142fb7' : ($cabin === 'Business' ? '#334155' : '#94a3b8');
-                        @endphp
-                        <div class="p-3 rounded-3 border-0 shadow-sm d-flex justify-content-between align-items-center">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="rounded-circle" style="width: 12px; height: 12px; background-color: {{ $color }};"></span>
-                                <span class="fw-bold text-dark">{{ $cabin }} Class</span>
+    $totalYield = (float) ($cabinValues->sum() ?? 0);
+    $chartLabels = collect($cabins)->pluck('name')->values();
+    $chartValues = collect($cabins)->map(function ($cabin) use ($yieldByClass) {
+        $row = $yieldByClass->first(fn ($item) => strtolower((string) $item->class) === $cabin['key']);
+        return $row ? (float) $row->gross_sales : 0.0;
+    })->values();
+@endphp
+
+<div class="d-flex flex-column h-100">
+    <div class="d-flex justify-content-between align-items-start gap-2 pb-3 border-bottom">
+        <div>
+            <h2 class="h6 fw-semibold text-dark mb-0">Yield Composition Breakdown</h2>
+            <div class="text-secondary small">Revenue share across First, Business, and Economy cabins.</div>
+        </div>
+        <span class="text-secondary small  cabin-tabular">
+            ₱{{ number_format($totalYield, 0) }}
+        </span>
+    </div>
+
+    <div class="row g-4 align-items-center pt-3 flex-grow-1">
+        <div class="col-12 col-sm-5">
+            <div class="position-relative mx-auto cabin-donut-wrap">
+                <canvas
+                    id="cabinDonutChart"
+                    data-labels='@json($chartLabels)'
+                    data-values='@json($chartValues)'
+                    data-total-label="₱{{ number_format($totalYield, 0) }}"
+                ></canvas>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-7">
+            <div class="list-group list-group-flush">
+                @foreach($cabins as $index => $cabin)
+                    @php
+                        $val = (float) ($chartValues[$index] ?? 0);
+                        $share = $totalYield > 0 ? ($val / $totalYield) * 100 : 0;
+                    @endphp
+                    <div class="list-group-item px-0 py-3 bg-transparent border-0">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                            <div class="d-flex align-items-center gap-2 min-w-0">
+                                <span class="rounded-circle d-inline-block cabin-swatch {{ $cabin['swatch'] }}"></span>
+                                <span class="fw-medium text-dark text-truncate">{{ $cabin['name'] }} Class</span>
                             </div>
-                            <span class="font-monospace fw-semibold text-muted">
-                                ₱{{ number_format($val, 0) }}
-                            </span>
+                            <div class="d-flex align-items-baseline gap-2  cabin-tabular">
+                                <span class="text-secondary small">{{ number_format($share, 1) }}%</span>
+                                <span class="fw-semibold text-dark">₱{{ number_format($val, 0) }}</span>
+                            </div>
                         </div>
-                    @endforeach
-                </div>
+                        <div class="progress cabin-progress">
+                            <div
+                                class="progress-bar {{ $cabin['swatch'] }}"
+                                role="progressbar"
+                                style="width: {{ min(100, max(0, $share)) }}%;"
+                                aria-valuenow="{{ round($share, 1) }}"
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                            ></div>
+                        </div>
+                    </div>
+                @endforeach
             </div>
         </div>
     </div>
 </div>
 
-<script>
-    const cabinCtx = document.getElementById('cabinDonutChart').getContext('2d');
-
-    const centerTextPlugin = {
-        id: 'centerText',
-        beforeDraw: (chart) => {
-            const { ctx, chartArea: { top, width, height } } = chart;
-            ctx.save();
-            ctx.fillStyle = '#64748b';
-            ctx.font = 'bold 10px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('TOTAL YIELD', width / 2, height / 2 + top - 5);
-            ctx.fillStyle = '#1e293b';
-            ctx.font = 'bold 16px monospace';
-            ctx.fillText('₱{{ number_format($cabinValues->sum(), 0) }}', width / 2, height / 2 + top + 15);
-            ctx.restore();
-        }
-    };
-
-    new Chart(cabinCtx, {
-        type: 'doughnut',
-        data: {
-            labels: {!! json_encode($cabinLabels) !!},
-            datasets: [{
-                data: {!! json_encode($cabinValues) !!},
-                backgroundColor: ['#142fb7', '#334155', '#94a3b8'],
-                borderWidth: 0,
-                hoverOffset: 10
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '75%',
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    callbacks: {
-                        label: (context) => ` ${context.label}: ₱${context.raw.toLocaleString()}`
-                    }
-                }
-            }
-        },
-        plugins: [centerTextPlugin]
-    });
-</script>
+ <script src="{{ asset('scripts/chart/cabin-chart.js') }}"></script>

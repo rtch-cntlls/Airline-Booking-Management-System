@@ -1,68 +1,69 @@
-<div class="card border-0 rounded-2 shadow-sm bg-white mb-4">
-    <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+@php
+    $labelsArr = collect($routeLabels ?? [])->values();
+    $valuesArr = collect($routeValues ?? [])->map(fn ($v) => (float) $v)->values();
+    $yieldArr = collect($routeEfficiency ?? [])->map(fn ($v) => (float) $v)->values();
+    $totalSectorRevenue = (float) $valuesArr->sum();
+    $avgYieldPerNm = $yieldArr->count() > 0 ? (float) $yieldArr->avg() : 0.0;
+@endphp
+
+<div class="card border-0 bg-white h-100 route-chart-card">
+    <div class="card-body p-4 d-flex flex-column">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 border-bottom">
             <div>
-                <h6 class="fw-bold text-dark mb-0">High-Performance Sector Audit</h6>
-                <p class="text-muted small mb-0">Comparative revenue & yield efficiency index</p>
+                <h2 class="h6 fw-semibold text-dark mb-1">High-Performance Sector Audit</h2>
+                <p class="text-secondary small mb-0">Comparative revenue and yield efficiency across top corridors.</p>
             </div>
-            <span class="badge bg-primary-subtle text-primary border rounded-pill">Top 5 Corridors</span>
+
+            <div class="btn-group btn-group-sm" role="group" aria-label="Sector metric mode">
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary active"
+                    data-route-metric="revenue"
+                    aria-pressed="true"
+                >
+                    Revenue
+                </button>
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    data-route-metric="yield"
+                    aria-pressed="false"
+                >
+                    Yield / nm
+                </button>
+            </div>
         </div>
 
-        @if($routeLabels->isEmpty())
-            <div class="d-flex flex-column align-items-center justify-content-center text-muted" style="height: 230px;">
-                <i class="bi bi-bar-chart-line fs-1 mb-2 opacity-50"></i>
-                <p class="small">No active route telemetry available for visualization.</p>
+        @if($labelsArr->isEmpty())
+            <div class="d-flex flex-column align-items-center justify-content-center gap-2 text-secondary small flex-grow-1 route-stage">
+                <i class="bi bi-bar-chart-line fs-3 text-secondary"></i>
+                <span>No active route telemetry available for visualization.</span>
             </div>
         @else
-            <div style="height: 300px;">
-                <canvas id="routeBarChart"></canvas>
+            <div class="row g-0 border-bottom">
+                <div class="col-6 py-3 pe-3 border-end">
+                    <div class="text-secondary small">Top Corridors Total</div>
+                    <div class="fw-semibold text-dark route-tabular">
+                        ₱{{ number_format($totalSectorRevenue, 0) }}
+                    </div>
+                </div>
+                <div class="col-6 py-3 ps-3">
+                    <div class="text-secondary small">Avg. Yield / nm</div>
+                    <div class="fw-semibold text-dark route-tabular">
+                        ₱{{ number_format($avgYieldPerNm, 1) }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="position-relative pt-3 flex-grow-1 route-stage">
+                <canvas
+                    id="routeBarChart"
+                    data-labels='@json($labelsArr)'
+                    data-revenue='@json($valuesArr)'
+                    data-yield='@json($yieldArr)'
+                ></canvas>
             </div>
         @endif
     </div>
 </div>
-
-<script>
-    const barCtx = document.getElementById('routeBarChart')?.getContext('2d');
-    if (barCtx) {
-        new Chart(barCtx, {
-            type: 'bar',
-            data: {
-                labels: {!! json_encode($routeLabels) !!},
-                datasets: [{
-                    label: 'Revenue',
-                    data: {!! json_encode($routeValues) !!},
-                    backgroundColor: '#142fb7',
-                    borderRadius: 6,
-                    barThickness: 24
-                }]
-            },
-            options: {
-                indexAxis: 'y',
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: { duration: 1500, easing: 'easeOutQuart' },
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: '#1e293b',
-                        padding: 12,
-                        cornerRadius: 8,
-                        callbacks: {
-                            label: (ctx) => ` Revenue: ₱${Number(ctx.raw).toLocaleString()}`
-                        }
-                    }
-                },
-                scales: {
-                    x: { 
-                        grid: { color: '#f1f5f9', drawBorder: false },
-                        ticks: { callback: v => '₱' + (v/1000) + 'K', color: '#64748b' }
-                    },
-                    y: { 
-                        grid: { display: false },
-                        ticks: { color: '#475569', font: { weight: '600' } }
-                    }
-                }
-            }
-        });
-    }
-</script>
+<script src="{{ asset('scripts/chart/route-chart.js') }}"></script>
