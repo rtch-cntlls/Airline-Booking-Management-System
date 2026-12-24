@@ -1,79 +1,165 @@
-<div class="modal fade" id="createRouteModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 shadow-none overflow-hidden" style="background: #f8f9fa;">
-            <div class="row g-0">
-                <div class="col-md-4 text-white p-4 d-flex flex-column" 
-                     style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('/images/bg-image.avif'); background-size: cover; background-position: center;">
-                    <h5 class="fw-bold mb-3"><i class="bi bi-diagram-3 me-2"></i>Routing</h5>
-                    <p class="small text-white-50">
-                        Map a new sector between two nodes. Ensure distance and block time metrics are verified against standard flight plans.
-                    </p>
-                    <div class="mt-auto">
-                        <div class="d-flex align-items-center gap-2 small">
-                            <span class="badge bg-primary rounded-pill text-white">OPTIMIZED</span>
-                            <span class="text-white-50">Infrastructure Ready</span>
-                        </div>
+<div class="modal fade" id="createRouteModal" tabindex="-1" aria-labelledby="createRouteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 bg-white routing-modal-content">
+            <div class="modal-header border-0 px-4 pt-4 pb-3">
+                <div class="d-flex align-items-start gap-3">
+                    <div>
+                        <h5 class="modal-title fw-semibold text-dark mb-0" id="createRouteModalLabel">
+                            Initialize New Sector
+                        </h5>
+                        <p class="text-secondary small mb-0">
+                            Map a corridor between two airports and set base fare, distance, and block time.
+                        </p>
                     </div>
                 </div>
-
-                <div class="col-md-8 bg-white p-4">
-                    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-                        <h6 class="text-uppercase fw-bold text-dark mb-0" style="letter-spacing: 2px; font-size: 0.75rem;">
-                            Route Provisioning
-                        </h6>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" style="font-size: 0.5rem;"></button>
-                    </div>
-
-                    <form action="{{ route('admin.routing.store') }}" method="POST">
-                        @csrf
-             
-                        <div class="mb-3">
-                            <label class="form-label text-uppercase text-muted fw-bold mb-2" style="font-size: 0.65rem; letter-spacing: 0.5px;">Origin Airport</label>
-                            <div class="d-flex flex-wrap gap-1">
-                                @foreach($airports as $ap)
-                                    <input type="radio" class="btn-check" name="departure_airport_id" id="dep_{{ $ap->id }}" value="{{ $ap->id }}" required>
-                                    <label class="btn btn-sm btn-outline-secondary rounded-0 px-3 py-1" style="font-size: 0.7rem;" for="dep_{{ $ap->id }}">{{ $ap->iata_code }}</label>
-                                @endforeach
-                            </div>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label class="form-label text-uppercase text-muted fw-bold mb-2" style="font-size: 0.65rem; letter-spacing: 0.5px;">Destination Airport</label>
-                            <div class="d-flex flex-wrap gap-1">
-                                @foreach($airports as $ap)
-                                    <input type="radio" class="btn-check" name="arrival_airport_id" id="arr_{{ $ap->id }}" value="{{ $ap->id }}" required>
-                                    <label class="btn btn-sm btn-outline-secondary rounded-0 px-3 py-1" style="font-size: 0.7rem;" for="arr_{{ $ap->id }}">{{ $ap->iata_code }}</label>
-                                @endforeach
-                            </div>
-                        </div>
-
-                        <div class="row g-2">
-                            <div class="col-12 mb-2">
-                                <label class="form-label text-uppercase text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">Base Price (PHP)</label>
-                                <div class="input-group input-group-sm">
-                                    <span class="input-group-text border-0 bg-light rounded-0">₱</span>
-                                    <input type="number" name="base_price" step="0.01" class="form-control border-0 bg-light rounded-0 shadow-none" placeholder="0.00" required>
-                                </div>
-                            </div>
-
-                            <div class="col-6 mb-3">
-                                <label class="form-label text-uppercase text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">Distance (nm)</label>
-                                <input type="number" name="distance_miles" class="form-control form-control-sm border-0 bg-light rounded-0 shadow-none" placeholder="0" required>
-                            </div>
-                            <div class="col-6 mb-3">
-                                <label class="form-label text-uppercase text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">Block Time (mins)</label>
-                                <input type="number" name="estimated_duration_minutes" class="form-control form-control-sm border-0 bg-light rounded-0 shadow-none" placeholder="0" required>
-                            </div>
-                        </div>
-
-                        <div class="d-grid mt-2">
-                            <button type="submit" class="btn btn-dark btn-sm rounded-0 py-2 fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.75rem;">
-                                Commit New Route
-                            </button>
-                        </div>
-                    </form>
-                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
+
+            <form action="{{ route('admin.routing.store') }}" method="POST" novalidate>
+                @csrf
+
+                <div class="modal-body px-4 py-2 d-flex flex-column gap-3">
+                    @if($errors->any())
+                        <div class="alert alert-danger border-0 small py-2 px-3 mb-0 routing-modal-alert" role="alert">
+                            {{ $errors->first() }}
+                        </div>
+                    @endif
+
+                    <div class="routing-modal-section">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="routing-modal-section-title mb-0">Origin Airport</span>
+                            @error('departure_airport_id')
+                                <span class="text-danger small">{{ $message }}</span>
+                            @enderror
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach($airports as $ap)
+                                <input
+                                    type="radio"
+                                    class="btn-check"
+                                    name="departure_airport_id"
+                                    id="dep_{{ $ap->id }}"
+                                    value="{{ $ap->id }}"
+                                    @checked((string) old('departure_airport_id') === (string) $ap->id)
+                                    required
+                                >
+                                <label class="routing-airport-chip" for="dep_{{ $ap->id }}">
+                                    <span class="fw-semibold">{{ strtoupper($ap->iata_code) }}</span>
+                                    @if(!empty($ap->city))
+                                        <span class="routing-airport-city">{{ $ap->city }}</span>
+                                    @endif
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="routing-modal-section">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="routing-modal-section-title mb-0">Destination Airport</span>
+                            @error('arrival_airport_id')
+                                <span class="text-danger small">{{ $message }}</span>
+                            @enderror
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach($airports as $ap)
+                                <input
+                                    type="radio"
+                                    class="btn-check"
+                                    name="arrival_airport_id"
+                                    id="arr_{{ $ap->id }}"
+                                    value="{{ $ap->id }}"
+                                    @checked((string) old('arrival_airport_id') === (string) $ap->id)
+                                    required
+                                >
+                                <label class="routing-airport-chip" for="arr_{{ $ap->id }}">
+                                    <span class="fw-semibold">{{ strtoupper($ap->iata_code) }}</span>
+                                    @if(!empty($ap->city))
+                                        <span class="routing-airport-city">{{ $ap->city }}</span>
+                                    @endif
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="routing-modal-section">
+                        <div class="routing-modal-section-title">Tariff &amp; Telemetry</div>
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-4">
+                                <label for="routeBasePriceInput" class="form-label small fw-medium text-dark mb-1">
+                                    Base Price (PHP)
+                                </label>
+                                <div class="input-group input-group-sm routing-modal-group">
+                                    <span class="input-group-text routing-modal-prefix">₱</span>
+                                    <input
+                                        type="number"
+                                        id="routeBasePriceInput"
+                                        name="base_price"
+                                        step="0.01"
+                                        min="0"
+                                        value="{{ old('base_price') }}"
+                                        class="form-control routing-modal-input @error('base_price') is-invalid @enderror"
+                                        placeholder="0.00"
+                                        required
+                                    >
+                                </div>
+                                @error('base_price')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-12 col-sm-4">
+                                <label for="routeDistanceInput" class="form-label small fw-medium text-dark mb-1">
+                                    Distance (NM)
+                                </label>
+                                <input
+                                    type="number"
+                                    id="routeDistanceInput"
+                                    name="distance_miles"
+                                    min="1"
+                                    value="{{ old('distance_miles') }}"
+                                    class="form-control form-control-sm routing-modal-input @error('distance_miles') is-invalid @enderror"
+                                    placeholder="0"
+                                    required
+                                >
+                                @error('distance_miles')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-12 col-sm-4">
+                                <label for="routeDurationInput" class="form-label small fw-medium text-dark mb-1">
+                                    Block Time (mins)
+                                </label>
+                                <input
+                                    type="number"
+                                    id="routeDurationInput"
+                                    name="estimated_duration_minutes"
+                                    min="1"
+                                    value="{{ old('estimated_duration_minutes') }}"
+                                    class="form-control form-control-sm routing-modal-input @error('estimated_duration_minutes') is-invalid @enderror"
+                                    placeholder="0"
+                                    required
+                                >
+                                @error('estimated_duration_minutes')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer border-0 px-4 pt-3 pb-4 d-flex justify-content-between align-items-center">
+                    <span class="text-secondary small">Origin and destination must differ</span>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm px-3 py-2" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-sm btn-dark px-4 py-2 rounded-3">
+                            Commit Route
+                        </button>
+                    </div>
+                </div>
+            </form>
         </div>
     </div>
 </div>

@@ -1,192 +1,279 @@
 @extends('layout.admin')
 
+@section('title', 'Route Engineering — Skyline Airways')
+@section('page_title', 'Route Engineering')
+
 @section('content')
-<div class="container-fluid px-0">
-    <div class="card border-0 overflow-hidden position-relative bg-light">
-    
-        <div class="card-body position-relative" style="z-index: 1;">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-column gap-3">
+
+    {{-- Header + Summary Strip --}}
+    <div class="card border-0 bg-white routing-card">
+        <div class="card-body p-3 p-md-4">
+            <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 pb-3 mb-3">
                 <div>
-                    <h5 class="card-title fw-bold mb-1 text-dark">Route Engineering & Corridor Management</h5>
-                    <p class="text-muted small mb-0">
+                    <h1 class="h6 fw-semibold text-dark mb-1">Route Engineering &amp; Corridor Management</h1>
+                    <p class="text-secondary small mb-0">
                         Define new flight paths, configure dynamic pricing, and manage network-wide connectivity.
                     </p>
                 </div>
-                <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-custom1 btn-sm px-3 py-2" data-bs-toggle="modal" data-bs-target="#createRouteModal">
-                        <i class="bi bi-plus-lg me-1"></i> Initialize New Sector
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-sm btn-dark px-3 py-2 rounded-pill" data-bs-toggle="modal" data-bs-target="#createRouteModal">
+                        <i class="bi bi-plus-lg me-1"></i>Initialize New Sector
                     </button>
-                    <button type="button" class="btn btn-dark btn-sm px-3 py-2">
-                        <i class="bi bi-download me-1"></i> Export Registry
+                    <button type="button" class="btn btn-sm btn-outline-secondary px-3 py-2 rounded-pill">
+                        <i class="bi bi-download me-1"></i>Export Registry
                     </button>
                 </div>
             </div>
-            
+
             @include('admin.pages.routing.card')
-            
         </div>
     </div>
-    <div class="py-3">
-        <form action="{{ route('admin.routing.index') }}" method="GET" class="row g-2 align-items-center">
-            <div class="col-12 col-md-5">
-                <div class="input-group search-input-group">
-                    <span class="input-group-text bg-white border-end-0 text-slate-400"><i class="bi bi-search"></i></span>
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by IATA code, city, or name..." class="form-control border-start-0 ps-0 font-sans text-dark">
-                </div>
+
+    {{-- Search Filter --}}
+    <form action="{{ route('admin.routing.index') }}" method="GET" class="row g-2 align-items-center">
+        @foreach(request()->except(['search', 'page']) as $key => $val)
+            @if(is_scalar($val))
+                <input type="hidden" name="{{ $key }}" value="{{ $val }}">
+            @endif
+        @endforeach
+
+        <div class="col-12 col-md-6 col-lg-5">
+            <div class="input-group rounded-pill overflow-hidden routing-search-group">
+                <span class="input-group-text border-0 ps-3 text-secondary">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ request('search') }}"
+                    placeholder="Search by IATA code, city, or airport..."
+                    autocomplete="off"
+                    class="form-control border-0 p-2 text-dark"
+                >
             </div>
-            <div class="col-12 col-md-auto d-flex gap-2">
-                <button type="submit" class="btn btn-dark btn-sm px-4 py-2 rounded-3 fw-semibold font-sans">Filter Parameters</button>
-                @if(request('search'))
-                    <a href="{{ route('admin.routing.index') }}" class="btn btn-slate-light btn-sm px-3 py-2 rounded-3 fw-semibold font-sans d-inline-flex align-items-center">Reset</a>
-                @endif
-            </div>
-        </form>
-    </div>
+        </div>
+
+        <div class="col-12 col-md-auto d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-dark px-4 py-2 rounded-pill">
+                <i class="bi bi-funnel me-1"></i>Filter Parameters
+            </button>
+            @if(request()->filled('search'))
+                <a href="{{ route('admin.routing.index', request()->except(['search', 'page'])) }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-2">
+                    Reset
+                </a>
+            @endif
+        </div>
+    </form>
+
     @include('components.alert')
-    <div class="card border-gray-200 rounded-3 shadow-sm overflow-hidden bg-white mb-4">
-        <div class="card-header bg-white border-bottom border-gray-200 py-3 px-3">
-            <h2 class="h6 fw-bold text-dark mb-0">Sector Routing Registry Matrix</h2>
-            <p class="text-muted mb-0 small" style="font-size: 0.75rem;">Comprehensive registry of operational flight corridors, structural pricing, and network latency metrics.</p>
+
+    {{-- Sector Routing Registry Matrix --}}
+    @php
+        $currentSort = request('p_sort', 'id');
+        $currentDir = request('p_dir', 'desc');
+        $routeCols = [
+            ['key' => 'departureAirport.iata_code', 'label' => 'Sector Path & Coverage', 'align' => 'start', 'pad' => 'ps-4'],
+            ['key' => 'distance_miles', 'label' => 'Distance', 'align' => 'end', 'pad' => ''],
+            ['key' => 'estimated_duration_minutes', 'label' => 'Block Duration', 'align' => 'end', 'pad' => ''],
+            ['key' => 'base_price', 'label' => 'Base Tariff', 'align' => 'end', 'pad' => ''],
+            ['key' => null, 'label' => 'Management', 'align' => 'end', 'pad' => 'pe-4'],
+        ];
+    @endphp
+
+    <div class="card border-0 bg-white routing-card">
+        <div class="card-header bg-white border-0 p-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+                <h2 class="h6 fw-semibold text-dark mb-0">Sector Routing Registry Matrix</h2>
+                <div class="text-secondary small">Operational flight corridors, block times, and base fare structure.</div>
+            </div>
+            <span class="badge bg-light text-secondary fw-medium routing-meta-badge">
+                {{ number_format($routes->total()) }} {{ \Illuminate\Support\Str::plural('sector', $routes->total()) }}
+            </span>
         </div>
-        
+
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 custom-telemetry-table">
+            <table class="table table-borderless table-hover align-middle mb-0 routing-table">
                 <thead>
-                    <tr class="text-uppercase text-muted" style="font-size: 0.7rem;">
-                        <th class="ps-3" style="width: 35%;">Sector Path & Coverage</th>
-                        <th class="text-center" style="width: 15%;"><a href="?p_sort=distance_miles&p_dir={{ request('p_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">Distance</a></th>
-                        <th class="text-center" style="width: 20%;"><a href="?p_sort=estimated_duration_minutes&p_dir={{ request('p_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">Block Duration</a></th>
-                        <th class="text-center" style="width: 15%;"><a href="?p_sort=base_price&p_dir={{ request('p_dir') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">Base Tariff</a></th>
-                        <th class="text-end pe-3" style="width: 15%;">Management</th>
+                    <tr class="text-secondary">
+                        @foreach($routeCols as $col)
+                            @php
+                                $isSortable = !empty($col['key']);
+                                $isActive = $isSortable && $currentSort === $col['key'];
+                                $nextDir = ($isActive && $currentDir === 'asc') ? 'desc' : 'asc';
+                            @endphp
+                            <th class="text-{{ $col['align'] }} {{ $col['pad'] }} fw-medium text-uppercase text-nowrap">
+                                @if($isSortable)
+                                    <a
+                                        href="{{ request()->fullUrlWithQuery(['p_sort' => $col['key'], 'p_dir' => $nextDir]) }}"
+                                        class="routing-sort-link {{ $isActive ? 'is-sorted' : '' }}"
+                                    >
+                                        <span>{{ $col['label'] }}</span>
+                                        @if($isActive)
+                                            <i class="bi {{ $currentDir === 'asc' ? 'bi-caret-up-fill' : 'bi-caret-down-fill' }}"></i>
+                                        @else
+                                            <i class="bi bi-arrow-down-up routing-sort-idle"></i>
+                                        @endif
+                                    </a>
+                                @else
+                                    <span>{{ $col['label'] }}</span>
+                                @endif
+                            </th>
+                        @endforeach
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($routes as $rt)
-                    <tr>
-                        <td class="ps-3">
-                            <div class="d-flex align-items-center gap-2 mb-1">
-                                <span class="fw-bold bg-dark text-white px-2 py-1 rounded " style="font-size: 0.75rem;">{{ strtoupper($rt->departureAirport->iata_code) }}</span>
-                                <i class="bi bi-arrow-right text-muted"></i>
-                                <span class="fw-bold bg-dark text-white px-2 py-1 rounded " style="font-size: 0.75rem;">{{ strtoupper($rt->arrivalAirport->iata_code) }}</span>
-                            </div>
-                            <div class="text-dark fw-semibold" style="font-size: 0.8rem;">{{ $rt->departureAirport->name }} &rarr; {{ $rt->arrivalAirport->name }}</div>
-                        </td>
-                        <td class="text-center fw-semibold text-dark ">{{ number_format($rt->distance_miles) }} NM</td>
-                        <td class="text-center">
-                            <span class="badge bg-success px-2 py-1 rounded" style="font-size: 0.75rem;">
-                                <i class="bi bi-clock me-1"></i>{{ floor($rt->estimated_duration_minutes / 60) }}h {{ $rt->estimated_duration_minutes % 60 }}m
-                            </span>
-                        </td>
-                        <td class="text-center  text-primary fw-bold ">₱{{ number_format($rt->base_price, 2) }}</td>
-                        <td class="text-end pe-3">
-                            <div class="d-flex justify-content-end gap-2">
-                                <form action="{{ route('admin.routing.destroy', $rt->id) }}" method="POST" onsubmit="return confirm('CRITICAL: Purge routing segment?');">
-                                    @csrf @method('DELETE')
-                                    <button type="submit"  class="btn btn-sm btn-danger rounded-2 py-1 px-3 shadow-sm">
+                        @php
+                            $mins = (int) ($rt->estimated_duration_minutes ?? 0);
+                            $hours = intdiv($mins, 60);
+                            $remMins = $mins % 60;
+                        @endphp
+                        <tr class="routing-row">
+                            <td class="ps-4 py-2">
+                                <div class="d-flex align-items-center gap-2 fw-semibold text-dark">
+                                    <span>{{ strtoupper($rt->departureAirport->iata_code ?? '---') }}</span>
+                                    <i class="bi bi-arrow-right text-dark routing-arrow"></i>
+                                    <span>{{ strtoupper($rt->arrivalAirport->iata_code ?? '---') }}</span>
+                                </div>
+                                <div class="text-secondary routing-subtext">
+                                    {{ $rt->departureAirport->name ?? '' }} &rarr; {{ $rt->arrivalAirport->name ?? '' }}
+                                </div>
+                            </td>
+                            <td class="text-end py-2 fw-semibold text-dark">
+                                {{ number_format($rt->distance_miles) }} <span class="text-secondary">NM</span>
+                            </td>
+                            <td class="text-end py-2 fw-semibold text-dark">
+                                {{ $hours }}h {{ sprintf('%02d', $remMins) }}m
+                            </td>
+                            <td class="text-end py-2 fw-semibold text-success">
+                                ₱{{ number_format($rt->base_price, 2) }}
+                            </td>
+                            <td class="text-end pe-4 py-2">
+                                <form
+                                    action="{{ route('admin.routing.destroy', $rt->id) }}"
+                                    method="POST"
+                                    data-confirm="Purge this routing segment from active tracking?"
+                                >
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn border-0 btn-outline-danger py-1 px-2" aria-label="Delete route">
                                         <i class="bi bi-trash3"></i>
                                     </button>
                                 </form>
-                            </div>
-                        </td>
-                    </tr>
+                            </td>
+                        </tr>
                     @empty
-                    <tr>
-                        <td colspan="5" class="text-center py-5 text-muted">
-                            <i class="bi bi-bezier2 fs-1 mb-2 opacity-50"></i>
-                            <h6 class="fw-bold">No Sectors Registered</h6>
-                            <p class="small">Configure new flight corridors to populate the registry.</p>
-                        </td>
-                    </tr>
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <div class="d-flex flex-column align-items-center gap-1 text-secondary small">
+                                    <i class="bi bi-bezier2 fs-4 opacity-50"></i>
+                                    <span class="fw-medium text-dark">No Sectors Registered</span>
+                                    <span>Configure new flight corridors to populate the registry.</span>
+                                </div>
+                            </td>
+                        </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-        <div class="px-3">
-            {{ $routes->appends(request()->query())->links('pagination::bootstrap-5') }}
-        </div>
+
+        @if($routes->hasPages())
+            <div class="card-footer bg-white pt-3">
+                {{ $routes->appends(request()->query())->links('pagination::bootstrap-5') }}
+            </div>
+        @endif
     </div>
 
-    <div class="card border-gray-200 rounded-3 shadow-sm overflow-hidden bg-white mb-4">
-        <div class="card-header bg-white border-bottom border-gray-200 py-3 px-3 d-flex justify-content-between align-items-center">
+    {{-- Dynamic Pricing Modifier Ruleset --}}
+    <div class="card border-0 bg-white routing-card mb-2">
+        <div class="card-header bg-white border-0 p-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div>
-                <h2 class="h6 fw-bold text-dark mb-0">Dynamic Pricing Modifier Ruleset</h2>
-                <p class="text-muted mb-0 small" style="font-size: 0.75rem;">Algorithmic yield management and inventory-based tariff adjustments.</p>
+                <h2 class="h6 fw-semibold text-dark mb-0">Dynamic Pricing Modifier Ruleset</h2>
+                <div class="text-secondary small">Yield management and inventory-based tariff adjustments.</div>
             </div>
+            <span class="badge bg-light text-secondary fw-medium routing-meta-badge">
+                {{ number_format($pricingRules->total()) }} {{ \Illuminate\Support\Str::plural('rule', $pricingRules->total()) }}
+            </span>
         </div>
-        
+
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 custom-telemetry-table">
+            <table class="table table-borderless table-hover align-middle mb-0 routing-table">
                 <thead>
-                    <tr class="text-uppercase text-muted" style="font-size: 0.7rem;">
-                        <th class="ps-3">Strategy Rule</th>
-                        <th class="text-center">Inventory Threshold</th>
-                        <th class="text-center">Time Horizon</th>
-                        <th class="text-center">Modifier</th>
-                        <th class="text-end pe-3">Lifecycle</th>
+                    <tr class="text-secondary text-uppercase">
+                        <th class="ps-4 fw-medium">Strategy Rule</th>
+                        <th class="text-end fw-medium">Inventory Threshold</th>
+                        <th class="text-end fw-medium">Time Horizon</th>
+                        <th class="text-end fw-medium">Modifier</th>
+                        <th class="text-end pe-4 fw-medium">Lifecycle</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($pricingRules as $rule)
-                    <tr class="{{ !$rule->is_active ? 'bg-light' : '' }}">
-                        <td class="ps-3">
-                            <div class="d-flex align-items-center gap-2">
-                                <i class="bi bi-cpu text-primary"></i>
-                                <div>
-                                    <div class="fw-semibold text-dark" style="font-size: 0.85rem;">{{ $rule->rule_name }}</div>
-                                    <div class="text-muted" style="font-size: 0.65rem;">
-                                        ID: #{{ sprintf('%04d', $rule->id) }}
-                                    </div>
+                        @php
+                            $mod = (float) ($rule->price_modifier_percentage ?? 0);
+                            $isPositiveMod = $mod >= 0;
+                        @endphp
+                        <tr class="routing-row {{ !$rule->is_active ? 'routing-row--inactive' : '' }}">
+                            <td class="ps-4 py-2">
+                                <div class="fw-medium text-dark">{{ $rule->rule_name }}</div>
+                                <div class="text-secondary routing-subtext">
+                                    Rule #{{ sprintf('%04d', $rule->id) }}
                                 </div>
-                            </div>
-                        </td>
-                        <td class="text-center">
-                            <span class="badge border text-dark " style="font-size: 0.75rem;">
-                                {{ $rule->remaining_seats_threshold ?? 'N/A' }} <span class="text-muted fw-normal">Seats left</span>
-                            </span>
-                        </td>
-                        <td class="text-center">
-                            <span class="badge border text-dark " style="font-size: 0.75rem;">
-                                {{ $rule->days_before_departure ?? 'N/A' }} <span class="text-muted fw-normal">Days out</span>
-                            </span>
-                        </td>
-                        <td class="text-center">
-                            <div class="fw-bold  {{ $rule->price_modifier_percentage >= 0 ? 'text-success' : 'text-danger' }}">
-                                {{ $rule->price_modifier_percentage >= 0 ? '+' : '' }}{{ number_format($rule->price_modifier_percentage, 1) }}%
-                            </div>
-                            <div class="text-muted" style="font-size: 0.65rem;">
-                                {{ $rule->price_modifier_percentage >= 0 ? 'Yield Uplift' : 'Volume Discount' }}
-                            </div>
-                        </td>
-                        <td class="text-end pe-3">
-                            <div class="d-flex flex-column align-items-end">
-                                <span class="badge {{ $rule->is_active ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary' }} rounded-pill mb-1" style="font-size: 0.6rem;">
-                                    {{ $rule->is_active ? 'ACTIVE' : 'INACTIVE' }}
+                            </td>
+                            <td class="text-end py-2 text-dark fw-semibold">
+                                {{ $rule->remaining_seats_threshold ?? '—' }}
+                                <span class="text-secondary">seats</span>
+                            </td>
+                            <td class="text-end py-2 text-dark fw-semibold">
+                                {{ $rule->days_before_departure ?? '—' }}
+                                <span class="text-secondary">days</span>
+                            </td>
+                            <td class="text-end py-2">
+                                <div class="fw-semibold {{ $isPositiveMod ? 'text-success' : 'text-danger' }}">
+                                    {{ $isPositiveMod ? '+' : '' }}{{ number_format($mod, 1) }}%
+                                </div>
+                                <div class="text-secondary routing-subtext">
+                                    {{ $isPositiveMod ? 'Yield uplift' : 'Discount' }}
+                                </div>
+                            </td>
+                            <td class="text-end pe-4 py-2">
+                                <span class="badge routing-status-pill {{ $rule->is_active ? 'routing-status-pill--active' : 'routing-status-pill--inactive' }}">
+                                    {{ $rule->is_active ? 'Active' : 'Inactive' }}
                                 </span>
-                                <small class="text-muted " style="font-size: 0.65rem;">
-                                    UPDATED: {{ $rule->updated_at->format('M d, Y') }}
-                                </small>
-                            </div>
-                        </td>
-                    </tr>
+                                <div class="text-secondary routing-subtext mt-1">
+                                    {{ optional($rule->updated_at)->format('M d, Y') }}
+                                </div>
+                            </td>
+                        </tr>
                     @empty
-                    <tr>
-                        <td colspan="5" class="text-center py-5 text-muted">
-                            <i class="bi bi-gear-wide-connected d-block fs-2 mb-2 opacity-50"></i>
-                            No pricing rulesets defined.
-                        </td>
-                    </tr>
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <div class="d-flex flex-column align-items-center gap-1 text-secondary small">
+                                    <i class="bi bi-sliders fs-4 opacity-50"></i>
+                                    <span>No pricing rulesets defined.</span>
+                                </div>
+                            </td>
+                        </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-        
-        <div class="card-footer bg-white border-0 py-3 d-flex justify-content-center">
-            {{ $pricingRules->appends(request()->query())->links('pagination::bootstrap-5') }}
-        </div>
+
+        @if($pricingRules->hasPages())
+            <div class="card-footer bg-white pt-3">
+                {{ $pricingRules->appends(request()->query())->links('pagination::bootstrap-5') }}
+            </div>
+        @endif
     </div>
+
 </div>
 
 @include('admin.pages.routing.create')
-@endsection
 
+@push('scripts')
+    <script src="{{ asset('scripts/admin/routing.js') }}"></script>
+@endpush
+@endsection
 

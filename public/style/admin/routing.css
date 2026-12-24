@@ -1,0 +1,197 @@
+.routing-card,
+.routing-kpi-card {
+    border-radius: 10px;
+}
+
+.routing-meta-badge {
+    font-size: 11px;
+    padding: 5px 9px;
+    border-radius: 6px;
+}
+
+.routing-search-group {
+    background-color: #ffffff;
+    box-shadow: inset 0 0 0 1px #e2e8f0;
+    transition: box-shadow 0.14s ease;
+}
+
+.routing-search-group:focus-within {
+    box-shadow: inset 0 0 0 1px #0f172a;
+}
+
+.routing-search-group .form-control,
+.routing-search-group .input-group-text {
+    background-color: transparent;
+}
+
+.routing-search-group .form-control:focus {
+    box-shadow: none;
+    background-color: transparent;
+}
+
+.routing-table thead tr {
+    background: #f8fafc;
+}
+
+.routing-table th {
+    padding-top: 10px;
+    padding-bottom: 10px;
+     font-size: 1rem;
+    letter-spacing: 0.02em;
+}
+
+.routing-sort-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #000000;
+    text-decoration: none;
+    transition: color 0.14s ease;
+}
+
+.routing-sort-link:hover,
+.routing-sort-link.is-sorted {
+    color: #000000;
+}
+
+.routing-sort-idle {
+    opacity: 0.45;
+    font-size: 10px;
+}
+
+.routing-row {
+    transition: background-color 0.14s ease;
+}
+
+.routing-row:hover {
+    background-color: #f8fafc;
+}
+
+.routing-row--inactive {
+    opacity: 0.65;
+}
+
+.routing-arrow {
+    font-size: 11px;
+}
+
+.routing-subtext {
+    font-size: 12px;
+}
+
+.routing-status-pill {
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.routing-status-pill--active {
+    background-color: #007122;
+    color: #fafafa;
+}
+
+.routing-status-pill--inactive {
+    background-color: #f1f5f9;
+    color: #64748b;
+}
+
+
+.routing-modal-content {
+    border-radius: 14px;
+    box-shadow: 0 24px 60px -15px rgba(15, 23, 42, 0.22);
+}
+
+.routing-modal-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background-color: #f1f5f9;
+    color: #0f172a;
+    font-size: 16px;
+}
+
+.routing-modal-section {
+    padding: 14px;
+    border-radius: 10px;
+    background-color: #f8fafc;
+}
+
+.routing-modal-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 10px;
+}
+
+.routing-airport-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.routing-airport-chip:hover {
+    border-color: #94a3b8;
+    color: #0f172a;
+}
+
+.btn-check:checked + .routing-airport-chip {
+    background-color: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+}
+
+.routing-airport-city {
+    font-size: 11.5px;
+    color: #64748b;
+}
+
+.btn-check:checked + .routing-airport-chip .routing-airport-city {
+    color: #cbd5e1;
+}
+
+.routing-modal-input {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.routing-modal-input:focus {
+    background-color: #ffffff;
+    border-color: #0f172a;
+    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+}
+
+.routing-modal-group .routing-modal-prefix {
+    background-color: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-right: 0;
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+    color: #475569;
+    font-weight: 500;
+}
+
+.routing-modal-group .routing-modal-input {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.routing-modal-alert {
+    border-radius: 8px;
+}
