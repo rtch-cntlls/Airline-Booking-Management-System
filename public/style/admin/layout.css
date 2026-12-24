@@ -343,10 +343,6 @@ html, body {
     box-shadow: none !important;
 }
 
-.page-main .table {
-    font-variant-numeric: tabular-nums;
-}
-
 .drawer-backdrop {
     position: fixed;
     inset: 0;

@@ -167,7 +167,6 @@
     padding-top: 8px;
     padding-bottom: 8px;
     color: #0f172a;
-    font-variant-numeric: tabular-nums;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 

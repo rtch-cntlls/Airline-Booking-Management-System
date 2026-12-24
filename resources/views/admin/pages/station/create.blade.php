@@ -1,71 +1,148 @@
-<div class="modal fade" id="addAirportModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 shadow-none overflow-hidden" style="background: #f8f9fa;">
-            <div class="row g-0">
-                <div class="col-md-4 text-white p-4 d-flex flex-column" 
-                     style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('/images/bg-image.avif'); background-size: cover; background-position: center;">
-                    <h5 class="fw-bold mb-3"><i class="bi bi-airplane-engines me-2"></i>Stations</h5>
-                    <p class="small text-white-50">
-                        Add a new airport node to your network. Ensure IATA and timezone metadata are accurate for scheduling.
-                    </p>
-                    <div class="mt-auto">
-                        <div class="d-flex align-items-center gap-2 small">
-                            <span class="badge bg-success rounded-pill text-dark">ACTIVE</span>
-                            <span class="text-white-50">Node Provisioning</span>
-                        </div>
+<div class="modal fade" id="addAirportModal" tabindex="-1" aria-labelledby="addAirportModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content border-0 bg-white station-modal-content">
+            <div class="modal-header border-0 px-4 pt-4 pb-3">
+                <div class="d-flex align-items-start gap-3">
+                    <div>
+                        <h5 class="modal-title fw-semibold text-dark mb-0" id="addAirportModalLabel">
+                            Register Station Node
+                        </h5>
+                        <p class="text-secondary small mb-0">
+                            Add an airport hub with IATA metadata and regional timezone sync.
+                        </p>
                     </div>
                 </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
 
-                <div class="col-md-8 bg-white p-4">
-                    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-                        <h6 class="text-uppercase fw-bold text-dark mb-0" style="letter-spacing: 2px; font-size: 0.75rem;">
-                            Airport Registry
-                        </h6>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" style="font-size: 0.5rem;"></button>
-                    </div>
+            <form action="{{ route('admin.station.store') }}" method="POST" novalidate>
+                @csrf
 
-                    <form action="{{ route('admin.station.store') }}" method="POST">
-                        @csrf
-                        
-                        <div class="mb-3">
-                            <label class="form-label text-uppercase text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">Airport Name</label>
-                            <input type="text" name="name" class="form-control form-control-sm border-0 bg-light rounded-0 shadow-none" placeholder="e.g., Kingsford Smith International" required>
+                <div class="modal-body px-4 py-2 d-flex flex-column gap-3">
+                    @if($errors->any())
+                        <div class="alert alert-danger border-0 small py-2 px-3 mb-0 station-modal-alert" role="alert">
+                            {{ $errors->first() }}
                         </div>
+                    @endif
 
-                        <div class="row g-2 mb-3">
-                            <div class="col-4">
-                                <label class="form-label text-uppercase text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">IATA Code</label>
-                                <input type="text" name="iata_code" class="form-control form-control-sm border-0 bg-light rounded-0 shadow-none text-uppercase" placeholder="SYD" maxlength="3" required>
+                    <div class="station-modal-section">
+                        <div class="station-modal-section-title">Node Identity</div>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="stationNameInput" class="form-label small fw-medium text-dark mb-1">
+                                    Airport Name
+                                </label>
+                                <input
+                                    type="text"
+                                    id="stationNameInput"
+                                    name="name"
+                                    value="{{ old('name') }}"
+                                    class="form-control form-control-sm station-modal-input @error('name') is-invalid @enderror"
+                                    placeholder="Mactan-Cebu International Airport"
+                                    required
+                                >
+                                @error('name')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
-                            <div class="col-8">
-                                <label class="form-label text-uppercase text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">Timezone</label>
-                                <select name="timezone" class="form-select form-select-sm border-0 bg-light rounded-0 shadow-none" required>
+
+                            <div class="col-12 col-sm-4">
+                                <label for="stationIataInput" class="form-label small fw-medium text-dark mb-1">
+                                    IATA Code
+                                </label>
+                                <input
+                                    type="text"
+                                    id="stationIataInput"
+                                    name="iata_code"
+                                    value="{{ old('iata_code') }}"
+                                    class="form-control form-control-sm text-uppercase station-modal-input @error('iata_code') is-invalid @enderror"
+                                    placeholder="CEB"
+                                    maxlength="3"
+                                    required
+                                >
+                                @error('iata_code')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-12 col-sm-8">
+                                <label for="stationTimezoneSelect" class="form-label small fw-medium text-dark mb-1">
+                                    Timezone
+                                </label>
+                                <select
+                                    id="stationTimezoneSelect"
+                                    name="timezone"
+                                    class="form-select form-select-sm station-modal-input @error('timezone') is-invalid @enderror"
+                                    required
+                                >
+                                    @php
+                                        $selectedTz = old('timezone', 'Asia/Manila');
+                                    @endphp
                                     @foreach($timezones as $tz)
-                                        <option value="{{ $tz }}" {{ $tz === 'UTC' ? 'selected' : '' }}>{{ $tz }}</option>
+                                        <option value="{{ $tz }}" @selected($selectedTz === $tz)>{{ $tz }}</option>
                                     @endforeach
                                 </select>
+                                @error('timezone')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
+                    </div>
 
-                        <div class="row g-2 mb-4">
-                            <div class="col-6">
-                                <label class="form-label text-uppercase text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">City</label>
-                                <input type="text" name="city" class="form-control form-control-sm border-0 bg-light rounded-0 shadow-none" placeholder="City name" required>
+                    <div class="station-modal-section">
+                        <div class="station-modal-section-title">Geographic Vector</div>
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6">
+                                <label for="stationCityInput" class="form-label small fw-medium text-dark mb-1">
+                                    City
+                                </label>
+                                <input
+                                    type="text"
+                                    id="stationCityInput"
+                                    name="city"
+                                    value="{{ old('city') }}"
+                                    class="form-control form-control-sm station-modal-input @error('city') is-invalid @enderror"
+                                    placeholder="Lapu-Lapu City"
+                                    required
+                                >
+                                @error('city')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
-                            <div class="col-6">
-                                <label class="form-label text-uppercase text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">Country</label>
-                                <input type="text" name="country" class="form-control form-control-sm border-0 bg-light rounded-0 shadow-none" placeholder="Country" required>
-                            </div>
-                        </div>
 
-                        <div class="d-grid">
-                            <button type="submit" class="btn btn-dark btn-sm rounded-0 py-2 fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.75rem;">
-                                Provision Station
-                            </button>
+                            <div class="col-12 col-sm-6">
+                                <label for="stationCountryInput" class="form-label small fw-medium text-dark mb-1">
+                                    Country
+                                </label>
+                                <input
+                                    type="text"
+                                    id="stationCountryInput"
+                                    name="country"
+                                    value="{{ old('country') }}"
+                                    class="form-control form-control-sm station-modal-input @error('country') is-invalid @enderror"
+                                    placeholder="Philippines"
+                                    required
+                                >
+                                @error('country')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
                         </div>
-                    </form>
+                    </div>
                 </div>
-            </div>
+
+                <div class="modal-footer border-0 px-4 pt-3 pb-4 d-flex justify-content-between align-items-center">
+                    <span class="text-secondary small">3-letter IATA code required</span>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm px-3 py-2" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-sm btn-dark px-4 py-2 rounded-3">
+                            Provision Station
+                        </button>
+                    </div>
+                </div>
+            </form>
         </div>
     </div>
 </div>

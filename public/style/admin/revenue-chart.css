@@ -2,11 +2,6 @@
     height: 296px;
 }
 
-.rev-tabular {
-    font-variant-numeric: tabular-nums;
-}
-
-
 .cabin-table-card {
     border-radius: 10px;
 }
@@ -67,10 +62,6 @@
     font-size: 12px;
 }
 
-.cabin-num {
-    font-variant-numeric: tabular-nums;
-}
-
 .cabin-share-track {
     width: 76px;
     height: 3px;
@@ -91,9 +82,6 @@
     max-width: 224px;
 }
 
-.cabin-tabular {
-    font-variant-numeric: tabular-nums;
-}
 
 .cabin-swatch {
     width: 9px;
@@ -132,10 +120,6 @@
 .route-stage {
     min-height: 280px;
     height: 280px;
-}
-
-.route-tabular {
-    font-variant-numeric: tabular-nums;
 }
 
 
@@ -193,10 +177,6 @@
 
 .routes-subtext {
     font-size: 12px;
-}
-
-.routes-num {
-    font-variant-numeric: tabular-nums;
 }
 
 .routes-share-track {
