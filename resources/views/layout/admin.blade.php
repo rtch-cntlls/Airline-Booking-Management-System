@@ -14,6 +14,11 @@
     <link rel="stylesheet" href="{{ asset('style/admin/layout.css') }}">
     <link rel="stylesheet" href="{{ asset('style/admin/analytics.css') }}">
      <link rel="stylesheet" href="{{ asset('style/admin/revenue-chart.css') }}">
+     <link rel="stylesheet" href="{{ asset('style/admin/performance.css') }}">
+     <link rel="stylesheet" href="{{ asset('style/admin/dispatch.css') }}">
+     <link rel="stylesheet" href="{{ asset('style/admin/routing.css') }}">
+     <link rel="stylesheet" href="{{ asset('style/admin/station.css') }}">
+     <link rel="stylesheet" href="{{ asset('style/admin/fleet.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @stack('styles')

@@ -94,7 +94,7 @@
         </div>
 
         <div class="table-responsive">
-            <table class="table table-borderless align-middle mb-0 station-table">
+            <table class="table table-borderless table-hover align-middle mb-0 station-table">
                 <thead>
                     <tr class="text-dark text-uppercase">
                         @foreach($columns as $col)

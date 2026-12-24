@@ -141,13 +141,13 @@
                                     {{ $rt->departureAirport->name ?? '' }} &rarr; {{ $rt->arrivalAirport->name ?? '' }}
                                 </div>
                             </td>
-                            <td class="text-end py-2 fw-semibold text-dark">
+                            <td class="text-end py-2 fw-medium text-dark">
                                 {{ number_format($rt->distance_miles) }} <span class="text-secondary">NM</span>
                             </td>
-                            <td class="text-end py-2 fw-semibold text-dark">
+                            <td class="text-end py-2 fw-medium text-dark">
                                 {{ $hours }}h {{ sprintf('%02d', $remMins) }}m
                             </td>
-                            <td class="text-end py-2 fw-semibold text-success">
+                            <td class="text-end py-2 fw-medium text-success">
                                 ₱{{ number_format($rt->base_price, 2) }}
                             </td>
                             <td class="text-end pe-4 py-2">
@@ -157,7 +157,6 @@
                                     data-confirm="Purge this routing segment from active tracking?"
                                 >
                                     @csrf
-                                    @method('DELETE')
                                     <button type="submit" class="btn border-0 btn-outline-danger py-1 px-2" aria-label="Delete route">
                                         <i class="bi bi-trash3"></i>
                                     </button>

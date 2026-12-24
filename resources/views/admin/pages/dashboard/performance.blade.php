@@ -100,7 +100,7 @@
         <div class="table-responsive">
             <table class="table table-borderless align-middle mb-0 perf-table">
                 <thead>
-                    <tr class="text-secondary small">
+                    <tr class="text-dark text-uppercase">
                         @foreach($columns as $col)
                             @php
                                 $isActive = $currentSort === $col['key'];
@@ -130,33 +130,33 @@
                             $barClass = $reliability < 75 ? 'bg-danger' : ($reliability < 90 ? 'bg-warning' : 'bg-success');
                         @endphp
                         <tr class="perf-row">
-                            <td class="ps-4 py-3">
+                            <td class="ps-4 py-2">
                                 <div class="d-flex align-items-center gap-2 fw-semibold text-dark">
                                     <span>{{ strtoupper($rp->departureAirport->iata_code ?? '---') }}</span>
-                                    <i class="bi bi-arrow-right text-secondary perf-arrow"></i>
+                                    <i class="bi bi-arrow-right text-dark perf-arrow"></i>
                                     <span>{{ strtoupper($rp->arrivalAirport->iata_code ?? '---') }}</span>
                                 </div>
                                 <div class="text-secondary perf-subtext">
                                     {{ $rp->departureAirport->city ?? '' }} &rarr; {{ $rp->arrivalAirport->city ?? '' }}
                                 </div>
                             </td>
-                            <td class="text-end py-3 text-dark perf-num">
+                            <td class="text-end py-2 text-dark">
                                 <span class="fw-semibold">{{ number_format($rp->aggregate_flights) }}</span>
                                 <span class="text-secondary perf-unit ms-1">legs</span>
                             </td>
-                            <td class="text-end py-3 perf-num">
-                                <span class="{{ $rp->delayed_flights > 0 ? 'text-warning fw-semibold' : 'text-secondary opacity-50' }}">
+                            <td class="text-end py-2">
+                                <span class="{{ $rp->delayed_flights > 0 ? 'text-warning fw-semibold' : 'text-secondary fw-semibold' }}">
                                     {{ number_format($rp->delayed_flights) }}
                                 </span>
                             </td>
-                            <td class="text-end py-3 perf-num">
-                                <span class="{{ $rp->cancelled_flights > 0 ? 'text-danger fw-semibold' : 'text-secondary opacity-50' }}">
+                            <td class="text-end py-2">
+                                <span class="{{ $rp->cancelled_flights > 0 ? 'text-danger fw-semibold' : 'text-secondary fw-semibold' }}">
                                     {{ number_format($rp->cancelled_flights) }}
                                 </span>
                             </td>
-                            <td class="text-end pe-4 py-3">
+                            <td class="text-end pe-4 py-2">
                                 <div class="d-inline-flex flex-column align-items-end gap-1">
-                                    <span class="badge fw-semibold perf-pill {{ $statusClass }} perf-num">
+                                    <span class="badge fw-semibold perf-pill {{ $statusClass }}">
                                         {{ number_format($reliability, 1) }}%
                                     </span>
                                     <div class="progress perf-track">

@@ -15,7 +15,7 @@
                     </div>
 
                     <div class="d-flex align-items-baseline justify-content-between gap-2">
-                        <div class="fs-4 fw-bold text-dark summary-kpi-value">
+                        <div class="fs-4 fw-bold text-dark">
                             {{ $card['value'] }}
                         </div>
                         <span class="small fw-medium summary-kpi-trend {{ $isPositive ? 'text-success' : 'text-danger' }}">

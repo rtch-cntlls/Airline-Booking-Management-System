@@ -1,67 +1,129 @@
-<div class="modal fade" id="editfleetModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 shadow-none overflow-hidden" style="background: #f8f9fa;">
-            <div class="row g-0">
-                <div class="col-md-4 text-white p-4 d-flex flex-column" 
-                style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('/images/bg-image.avif'); background-size: cover; background-position: center;">
-                    <h5 class="fw-bold mb-3"><i class="bi bi-sliders me-2"></i>Fleet Edit</h5>
-                    <p class="small text-white-75">
-                        Modify technical configuration and operational status for the selected airframe asset.
-                    </p>
-                    <div class="mt-auto">
-                        <div class="d-flex align-items-center gap-2 small">
-                            <span class="badge bg-white rounded-pill text-dark">IMMUTABLE</span>
-                            <span class="text-white-50">Reg. Protected</span>
-                        </div>
-                    </div>
-                </div>
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('style/admin/fleet-modal.css') }}">
+@endpush
 
-                <div class="col-md-8 bg-white p-4">
-                    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-                        <h6 class="text-uppercase fw-bold text-dark mb-0" style="letter-spacing: 2px; font-size: 0.75rem;">
+<div class="modal fade" id="editfleetModal" tabindex="-1" aria-labelledby="editfleetModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content border-0 bg-white fleet-modal-content">
+            <div class="modal-header border-0 px-4 pt-4 pb-3">
+                <div class="d-flex align-items-start gap-3">
+                    <div>
+                        <h5 class="modal-title fw-semibold text-dark mb-0" id="editfleetModalLabel">
                             Airframe Configuration
-                        </h6>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" style="font-size: 0.5rem;"></button>
+                        </h5>
+                        <p class="text-secondary small mb-0">
+                            Update model specs, seating capacity, and operational readiness.
+                        </p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form id="editForm" method="POST" novalidate>
+                @csrf
+                @method('PUT')
+
+                <div class="modal-body px-4 py-2 d-flex flex-column gap-3">
+                    @if($errors->any())
+                        <div class="alert alert-danger border-0 small py-2 px-3 mb-0 fleet-modal-alert" role="alert">
+                            {{ $errors->first() }}
+                        </div>
+                    @endif
+
+                    <div class="fleet-modal-section">
+                        <div class="fleet-modal-section-title">Airframe Identity</div>
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6">
+                                <label for="edit_tail_number" class="form-label small fw-medium text-dark mb-1">
+                                    Tail Registration
+                                </label>
+                                <input
+                                    type="text"
+                                    id="edit_tail_number"
+                                    name="tail_number"
+                                    value="{{ old('tail_number') }}"
+                                    class="form-control form-control-sm text-uppercase fleet-modal-input @error('tail_number') is-invalid @enderror"
+                                    maxlength="20"
+                                    required
+                                >
+                                @error('tail_number')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-12 col-sm-6">
+                                <label for="edit_total_capacity" class="form-label small fw-medium text-dark mb-1">
+                                    Payload Capacity (PAX)
+                                </label>
+                                <input
+                                    type="number"
+                                    id="edit_total_capacity"
+                                    name="total_capacity"
+                                    value="{{ old('total_capacity') }}"
+                                    min="1"
+                                    max="1000"
+                                    class="form-control form-control-sm fleet-modal-input @error('total_capacity') is-invalid @enderror"
+                                    required
+                                >
+                                @error('total_capacity')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-12">
+                                <label for="edit_model" class="form-label small fw-medium text-dark mb-1">
+                                    Airframe Model
+                                </label>
+                                <input
+                                    type="text"
+                                    id="edit_model"
+                                    name="model"
+                                    value="{{ old('model') }}"
+                                    class="form-control form-control-sm fleet-modal-input @error('model') is-invalid @enderror"
+                                    required
+                                >
+                                @error('model')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
                     </div>
 
-                    <form id="editForm" action="" method="POST">
-                        @csrf
-                        @method('PUT')
-                        
-                        <div class="mb-3">
-                            <label class="form-label text-uppercase text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">Tail Registration</label>
-                            <input type="text" id="edit_tail_number" class="form-control form-control-sm border-0 bg-light rounded-0 shadow-none" disabled>
+                    <div class="fleet-modal-section">
+                        <div class="fleet-modal-section-title">Operational State</div>
+                        <div>
+                            <label for="edit_status" class="form-label small fw-medium text-dark mb-1">
+                                Service Status
+                            </label>
+                            <select
+                                name="status"
+                                id="edit_status"
+                                class="form-select form-select-sm fleet-modal-input @error('status') is-invalid @enderror"
+                                required
+                            >
+                                <option value="active" @selected(old('status') === 'active')>Active Service</option>
+                                <option value="maintenance" @selected(old('status') === 'maintenance')>Maintenance</option>
+                                <option value="retired" @selected(old('status') === 'retired')>Retired</option>
+                            </select>
+                            @error('status')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
-
-                        <div class="row g-2">
-                            <div class="col-12 mb-2">
-                                <label class="form-label text-uppercase text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">Airframe Model</label>
-                                <input type="text" name="model" id="edit_model" class="form-control form-control-sm border-0 bg-light rounded-0 shadow-none" required>
-                            </div>
-
-                            <div class="col-12 mb-2">
-                                <label class="form-label text-uppercase text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">Payload Capacity (PAX)</label>
-                                <input type="number" name="total_capacity" id="edit_total_capacity" class="form-control form-control-sm border-0 bg-light rounded-0 shadow-none" required>
-                            </div>
-
-                            <div class="col-12 mb-4">
-                                <label class="form-label text-uppercase text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">Operational State</label>
-                                <select name="status" id="edit_status" class="form-select form-select-sm border-0 bg-light rounded-0 shadow-none" required>
-                                    <option value="active">Active Service</option>
-                                    <option value="maintenance">Grounded Maintenance</option>
-                                    <option value="retired">Decommissioned</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="d-grid">
-                            <button type="submit" class="btn btn-dark btn-sm rounded-0 py-2 fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.75rem;">
-                                Commit Changes
-                            </button>
-                        </div>
-                    </form>
+                    </div>
                 </div>
-            </div>
+
+                <div class="modal-footer border-0 px-4 pt-3 pb-4 d-flex justify-content-between align-items-center">
+                    <span class="text-secondary small">Synced with dispatch assignments</span>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm px-3 py-2" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-sm btn-dark px-4 py-2 rounded-3">
+                            Commit Changes
+                        </button>
+                    </div>
+                </div>
+            </form>
         </div>
     </div>
 </div>

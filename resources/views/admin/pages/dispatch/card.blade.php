@@ -17,7 +17,7 @@
                     </div>
 
                     <div class="d-flex align-items-baseline justify-content-between gap-2">
-                        <div class="fs-4 fw-bold text-dark dispatch-kpi-value">
+                        <div class="fs-4 fw-bold text-dark">
                             {{ number_format((int) ($card['value'] ?? 0)) }}
                         </div>
                         <span class="small fw-medium dispatch-kpi-trend {{ $isPositive ? 'text-success' : 'text-danger' }}">
