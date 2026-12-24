@@ -96,5 +96,7 @@
         </div>
     </div>
 </div>
-<script src="{{ asset('scripts/admin/range-picker.js') }}"></script>
+@push('scripts')
+    <script src="{{ asset('scripts/admin/range-picker.js') }}"></script>
+@endpush
 

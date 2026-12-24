@@ -1,4 +1,4 @@
-<div class="row g-3 mb-2">
+{{-- <div class="row g-3 mb-2">
     @foreach($summaryCards as $card)
     <div class="col-12 col-sm-6 col-xl-3">
         <div class="card rounded-2 border-0 shadow-sm h-100 bg-white overflow-hidden">
@@ -26,4 +26,4 @@
         </div>
     </div>
     @endforeach
-</div>
+</div> --}}

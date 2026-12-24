@@ -1,0 +1,106 @@
+.perf-meta-badge {
+    font-size: 11px;
+    padding: 5px 9px;
+    border-radius: 6px;
+}
+
+.perf-table thead tr {
+    background: #f8fafc;
+}
+
+.perf-table th {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+}
+
+.perf-sort-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #64748b;
+    text-decoration: none;
+    transition: color 0.14s ease;
+}
+
+.perf-sort-link:hover,
+.perf-sort-link.is-sorted {
+    color: #0f172a;
+}
+
+.perf-sort-idle {
+    opacity: 0.45;
+    font-size: 10px;
+}
+
+.perf-row {
+    transition: background-color 0.14s ease;
+}
+
+.perf-row:hover {
+    background-color: #f8fafc;
+}
+
+.perf-arrow {
+    font-size: 11px;
+}
+
+.perf-subtext {
+    font-size: 12px;
+}
+
+.perf-unit {
+    font-size: 11.5px;
+}
+
+.perf-num {
+    font-variant-numeric: tabular-nums;
+}
+
+.perf-pill {
+    font-size: 11.5px;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.perf-pill--success {
+    background-color: #f0fdf4;
+    color: #15803d;
+}
+
+.perf-pill--warning {
+    background-color: #fffbeb;
+    color: #b45309;
+}
+
+.perf-pill--danger {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+.perf-track {
+    width: 72px;
+    height: 3px;
+    border-radius: 999px;
+    background-color: #eef2f6;
+}
+
+.summary-kpi-card {
+    border-radius: 10px;
+}
+
+.summary-kpi-badge {
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.summary-kpi-value,
+.summary-kpi-trend {
+    font-variant-numeric: tabular-nums;
+}
+
+.summary-kpi-sub {
+    font-size: 12px;
+}
