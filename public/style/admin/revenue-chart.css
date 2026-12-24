@@ -1,0 +1,214 @@
+.rev-stage {
+    height: 296px;
+}
+
+.rev-tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+
+.cabin-table-card {
+    border-radius: 10px;
+}
+
+.cabin-meta-badge {
+    font-size: 11px;
+    padding: 5px 9px;
+    border-radius: 6px;
+}
+
+.cabin-table thead tr {
+    background: #f8fafc;
+}
+
+.cabin-table th {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+}
+
+.cabin-sort-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #64748b;
+    text-decoration: none;
+    transition: color 0.14s ease;
+}
+
+.cabin-sort-link:hover,
+.cabin-sort-link.is-sorted {
+    color: #0f172a;
+}
+
+.cabin-sort-idle {
+    opacity: 0.45;
+    font-size: 10px;
+}
+
+.cabin-row {
+    transition: background-color 0.14s ease;
+}
+
+.cabin-row:hover {
+    background-color: #f8fafc;
+}
+
+.cabin-indicator {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #0f172a;
+    flex-shrink: 0;
+}
+
+.cabin-subtext {
+    font-size: 12px;
+}
+
+.cabin-num {
+    font-variant-numeric: tabular-nums;
+}
+
+.cabin-share-track {
+    width: 76px;
+    height: 3px;
+    border-radius: 999px;
+    background: #eef2f6;
+    overflow: hidden;
+}
+
+.cabin-share-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #0f172a;
+}
+
+
+.cabin-donut-wrap {
+    height: 224px;
+    max-width: 224px;
+}
+
+.cabin-tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+.cabin-swatch {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+}
+
+.cabin-swatch--first {
+    background-color: #1d4ed8;
+}
+
+.cabin-swatch--business {
+    background-color: #334155;
+}
+
+.cabin-swatch--economy {
+    background-color: #94a3b8;
+}
+
+.cabin-progress {
+    height: 4px;
+    background-color: #f1f5f9;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.cabin-progress .progress-bar {
+    border-radius: 999px;
+}
+
+
+.route-chart-card {
+    border-radius: 10px;
+}
+
+.route-stage {
+    min-height: 280px;
+    height: 280px;
+}
+
+.route-tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+
+.routes-table-card {
+    border-radius: 10px;
+}
+
+.routes-meta-badge {
+    font-size: 11px;
+    padding: 5px 9px;
+    border-radius: 6px;
+}
+
+.routes-table thead tr {
+    background: #f8fafc;
+}
+
+.routes-table th {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+}
+
+.routes-sort-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #64748b;
+    text-decoration: none;
+    transition: color 0.14s ease;
+}
+
+.routes-sort-link:hover,
+.routes-sort-link.is-sorted {
+    color: #0f172a;
+}
+
+.routes-sort-idle {
+    opacity: 0.45;
+    font-size: 10px;
+}
+
+.routes-row {
+    transition: background-color 0.14s ease;
+}
+
+.routes-row:hover {
+    background-color: #f8fafc;
+}
+
+.routes-arrow {
+    font-size: 11px;
+}
+
+.routes-subtext {
+    font-size: 12px;
+}
+
+.routes-num {
+    font-variant-numeric: tabular-nums;
+}
+
+.routes-share-track {
+    width: 76px;
+    height: 3px;
+    border-radius: 999px;
+    background: #eef2f6;
+    overflow: hidden;
+}
+
+.routes-share-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #0f172a;
+}
