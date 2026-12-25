@@ -1,91 +1,149 @@
 @extends('layout.admin')
 
+@section('title', 'Promo Codes — Skyline Airways')
+@section('page_title', 'Promo Codes')
+
+
 @section('content')
-<div class="container-fluid px-0">
-    <div class="card border-0 overflow-hidden position-relative mb-4">
-        <div class="position-absolute top-0 start-0 w-100 h-100" 
-             style="background: linear-gradient(rgba(255, 255, 255, 0.319), rgba(255,255,255,0.9)), url('{{ asset('images/bg-image.avif') }}'); background-size: cover; background-position: center; z-index: 0;">
-        </div>
-    
-        <div class="card-body position-relative" style="z-index: 1;">
-            <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-column gap-3">
+
+    {{-- Header --}}
+    <div class="card border-0 bg-white promos-card">
+        <div class="card-body p-3 p-md-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
                 <div>
-                    <h5 class="card-title fw-bold mb-1 text-dark">Yield Modifier & Campaign Registry</h5>
-                    <p class="text-muted small mb-0">
-                        Inject promotional tariff overrides, manage campaign voucher payloads.
+                    <h1 class="h5 fw-semibold text-dark mb-1">Yield Modifier &amp; Campaign Registry</h1>
+                    <p class="text-secondary small mb-0">
+                        Configure promotional vouchers, route scopes, active windows, and redemption caps.
                     </p>
                 </div>
-                <div class="text-end d-none d-md-block">
-                    <button type="button" class="btn btn-dark btn-sm px-3 py-2 text-white" data-bs-toggle="modal" data-bs-target="#createPromoModal">
-                        <i class="bi bi-plus-lg me-1"></i>Declassify Voucher
-                    </button>
-                    <button type="button" class="btn btn-dark btn-sm px-3 py-2 text-white">
-                        <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export Manifests
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-dark rounded-pill px-3 py-2 fw-medium"
+                        data-bs-toggle="modal"
+                        data-bs-target="#createPromoModal"
+                    >
+                        <i class="bi bi-plus-lg me-1"></i>New Voucher
                     </button>
                 </div>
             </div>
         </div>
     </div>
-    <div class="card border-gray-200 rounded-3 shadow-sm overflow-hidden bg-white mb-4">
-        <div class="card-header bg-white border-bottom border-gray-200 py-3 px-3">
-            <h2 class="h6 fw-bold text-dark mb-0">Campaign Incentives Matrix</h2>
+
+    @include('components.alert')
+
+    {{-- Campaign Incentives Matrix --}}
+    <div class="card border-0 bg-white promos-card overflow-hidden">
+        <div class="card-header bg-white border-0 p-4 pb-3 d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="h6 fw-semibold text-dark mb-0">Campaign Incentives Matrix</h2>
+                <div class="text-secondary small">Active and scheduled promotional codes.</div>
+            </div>
+            <span class="badge bg-light text-secondary fw-medium promos-count-badge">
+                {{ number_format($promos->total()) }}
+            </span>
         </div>
+
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 custom-telemetry-table">
+            <table class="table table-borderless table-hover align-middle mb-0 promos-table">
                 <thead>
-                    <tr class="text-uppercase text-muted" style="font-size: 0.7rem;">
-                        <th class="ps-3">Auth Code</th>
-                        <th>Target Scope</th>
-                        <th>Incentive Delta</th>
-                        <th>Operational Window</th>
-                        <th>Redemption Load</th>
-                        <th class="text-end pe-3">Actions</th>
+                    <tr class="text-dark text-uppercase">
+                        <th class="ps-4 fw-medium">Code</th>
+                        <th class="fw-medium">Scope</th>
+                        <th class="fw-medium">Discount</th>
+                        <th class="fw-medium">Active Window</th>
+                        <th class="fw-medium">Redemptions</th>
+                        <th class="text-end pe-4 fw-medium">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($promos as $promo)
-                        <tr>
-                            <td class="ps-3">
-                                <span class="fw-bold bg-dark text-white px-2 py-1 rounded font-monospace" style="font-size: 0.75rem;">
-                                    {{ strtoupper($promo->code) }}
-                                </span>
+                        @php
+                            $now = \Illuminate\Support\Carbon::now();
+                            $isActive = $now->between($promo->starts_at, $promo->expires_at);
+                            $isExpired = $now->gt($promo->expires_at);
+                            $usagePercent = $promo->usage_limit
+                                ? min(100, ($promo->used_count / max(1, (int) $promo->usage_limit)) * 100)
+                                : 0;
+                        @endphp
+                        <tr class="promos-row">
+                            <td class="ps-4 py-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="promos-code-badge">{{ strtoupper($promo->code) }}</span>
+                                    @if($isActive)
+                                        <span class="promos-pill promos-pill--active">Live</span>
+                                    @elseif($isExpired)
+                                        <span class="promos-pill promos-pill--muted">Expired</span>
+                                    @else
+                                        <span class="promos-pill promos-pill--scheduled">Scheduled</span>
+                                    @endif
+                                </div>
                             </td>
-                            <td>
+
+                            <td class="py-2">
                                 @if($promo->route)
-                                    <div class="fw-semibold text-dark" style="font-size: 0.85rem;">
-                                        {{ $promo->route->departureAirport->iata_code }} &rarr; {{ $promo->route->arrivalAirport->iata_code }}
-                                    </div>
+                                    <span class="fw-medium text-dark">
+                                        {{ strtoupper($promo->route->departureAirport->iata_code ?? '---') }}
+                                        <i class="bi bi-arrow-right mx-1 text-secondary"></i>
+                                        {{ strtoupper($promo->route->arrivalAirport->iata_code ?? '---') }}
+                                    </span>
                                 @else
-                                    <span class="text-muted font-monospace" style="font-size: 0.75rem;">[GLOBAL_WIDE]</span>
+                                    <span class="promos-pill promos-pill--muted">All Routes</span>
                                 @endif
                             </td>
-                            <td class="fw-bold text-dark font-monospace">{{ $promo->type === 'percentage' ? round($promo->value) . '%' : '₱' . number_format($promo->value, 2) }}</td>
-                            <td>
-                                <div class="text-muted font-monospace" style="font-size: 0.7rem;">
-                                    <div class="d-flex align-items-center"><i class="bi bi-clock-history me-1"></i>{{ $promo->starts_at->format('M d, H:i') }}</div>
-                                    <div class="d-flex align-items-center"><i class="bi bi-stopwatch me-1"></i>{{ $promo->expires_at->format('M d, H:i') }}</div>
+
+                            <td class="py-2 fw-semibold text-dark">
+                                @if($promo->type === 'percentage')
+                                    {{ rtrim(rtrim(number_format((float) $promo->value, 2), '0'), '.') }}% off
+                                @else
+                                    ₱{{ number_format((float) $promo->value, 2) }} off
+                                @endif
+                            </td>
+
+                            <td class="py-2 text-secondary small">
+                                <div class="text-primary">{{ $promo->starts_at->format('M d, Y') }}</div>
+                                <div class="text-secondary">to {{ $promo->expires_at->format('M d, Y') }}</div>
+                            </td>
+
+                            <td class="py-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="promos-progress" role="progressbar" aria-valuenow="{{ (int) $usagePercent }}" aria-valuemin="0" aria-valuemax="100">
+                                        <div class="promos-progress-bar" style="width: {{ $usagePercent }}%;"></div>
+                                    </div>
+                                    <span class="text-secondary small">
+                                        {{ (int) $promo->used_count }} / {{ $promo->usage_limit ?? 'Unlimited' }}
+                                    </span>
                                 </div>
                             </td>
-                            <td>
-                                <div class="font-monospace small mb-1" style="font-size: 0.75rem;">{{ $promo->used_count }} / {{ $promo->usage_limit ?? '∞' }}</div>
-                                <div class="progress rounded-pill bg-light" style="height: 6px; width: 100px;">
-                                    <div class="progress-bar bg-dark" style="width: {{ $promo->usage_limit ? ($promo->used_count / $promo->usage_limit) * 100 : 0 }}%"></div>
-                                </div>
-                            </td>
-                            <td class="text-end pe-3">
-                                <form action="{{ route('admin.promos.destroy', $promo->id) }}" method="POST" onsubmit="return confirm('CRITICAL WARNING: Purging this modifier affects active transaction paths. Proceed?');">
-                                    @csrf @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger border-0 rounded-2 py-0 px-2"><i class="bi bi-trash3"></i></button>
+
+                            <td class="text-end pe-4 py-2">
+                                <form
+                                    action="{{ route('admin.promos.destroy', $promo->id) }}"
+                                    method="POST"
+                                    class="d-inline"
+                                    data-confirm="Delete promo code {{ strtoupper($promo->code) }}? This cannot be undone."
+                                >
+                                    @csrf
+                                    @method('DELETE')
+                                    <button
+                                        type="submit"
+                                        class="btn btn-outline-danger border-0 py-1 px-2"
+                                        aria-label="Delete promo code {{ strtoupper($promo->code) }}"
+                                    >
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
                                 </form>
                             </td>
                         </tr>
                     @empty
                         <tr>
                             <td colspan="6" class="text-center py-5">
-                                <div class="d-flex flex-column align-items-center justify-content-center text-muted">
-                                    <i class="bi bi-cone-striped fs-2 mb-2 opacity-50"></i>
-                                    <h6 class="fw-bold text-secondary mb-1">No Incentives Deployed</h6>
-                                    <p class="small mb-0">System registry is currently clear of promotional payloads.</p>
+                                <div class="text-secondary">
+                                    <i class="bi bi-ticket-perforated fs-4 d-block mb-2 opacity-75"></i>
+                                    <div class="fw-medium text-dark mb-1">No Promo Codes Configured</div>
+                                    <div>Create a voucher to offer route-specific or network-wide discounts.</div>
                                 </div>
                             </td>
                         </tr>
@@ -93,7 +151,14 @@
                 </tbody>
             </table>
         </div>
+
+        @if($promos->hasPages())
+            <div class="card-footer bg-white pt-3">
+                {{ $promos->links('pagination::bootstrap-5') }}
+            </div>
+        @endif
     </div>
+
 </div>
 
 @include('admin.pages.promos.create')

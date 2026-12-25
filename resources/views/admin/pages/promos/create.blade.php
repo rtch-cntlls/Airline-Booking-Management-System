@@ -1,87 +1,187 @@
-<div class="modal fade" id="createPromoModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 shadow-none overflow-hidden" style="background: #f8f9fa;">
-            <div class="row g-0">
-                <!-- Sidebar -->
-                <div class="col-md-4 text-white p-4 d-flex flex-column" 
-                     style="background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('/images/bg-image.avif'); background-size: cover; background-position: center;">
-                    <h5 class="fw-bold mb-3"><i class="bi bi-tag me-2"></i>Promos</h5>
-                    <p class="small text-white-50">
-                        Define promo identifiers, fare constraints, and usage limits. Ensure all timing parameters are synchronized.
+<div class="modal fade" id="createPromoModal" tabindex="-1" aria-labelledby="createPromoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content border-0 bg-white promo-modal-content">
+            <div class="modal-header border-0 px-4 pt-4 pb-3">
+                <div>
+                    <h5 class="modal-title fw-semibold text-dark mb-0" id="createPromoModalLabel">
+                        Create Promo Voucher
+                    </h5>
+                    <p class="text-secondary small mb-0">
+                        Set discount rules, route scope, active dates, and redemption caps.
                     </p>
-                    <div class="mt-auto">
-                        <div class="d-flex align-items-center gap-2 small">
-                            <span class="badge bg-warning rounded-pill text-dark">ACTIVE</span>
-                            <span class="text-white-50">System Authorized</span>
-                        </div>
-                    </div>
                 </div>
-
-                <!-- Form -->
-                <div class="col-md-8 bg-white p-4">
-                    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-                        <h6 class="text-uppercase fw-bold text-dark mb-0" style="letter-spacing: 2px; font-size: 0.75rem;">
-                            Voucher Provisioning
-                        </h6>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" style="font-size: 0.5rem;"></button>
-                    </div>
-
-                    <form action="{{ route('admin.promos.store') }}" method="POST">
-                        @csrf
-                        
-                        <div class="mb-3">
-                            <label class="form-label text-uppercase text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">Promo Identifier</label>
-                            <input type="text" name="code" class="form-control form-control-sm border-0 bg-light rounded-0 shadow-none text-uppercase" placeholder="e.g., FLY2026" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label text-uppercase text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">Target Route Constraint</label>
-                            <select name="route_id" class="form-select form-select-sm border-0 bg-light rounded-0 shadow-none">
-                                <option value="">Global Override (All Sectors)</option>
-                                @foreach($routes as $route)
-                                    <option value="{{ $route->id }}">{{ $route->departureAirport->iata_code }} ➔ {{ $route->arrivalAirport->iata_code }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="row g-2">
-                            <div class="col-6 mb-3">
-                                <label class="form-label text-uppercase text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">Formula Type</label>
-                                <select name="type" class="form-select form-select-sm border-0 bg-light rounded-0 shadow-none" required>
-                                    <option value="percentage">Percentage</option>
-                                    <option value="fixed">Fixed Amount</option>
-                                </select>
-                            </div>
-                            <div class="col-6 mb-3">
-                                <label class="form-label text-uppercase text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">Value</label>
-                                <input type="number" step="0.01" name="value" class="form-control form-control-sm border-0 bg-light rounded-0 shadow-none" placeholder="0.00" required>
-                            </div>
-                        </div>
-
-                        <div class="row g-2">
-                            <div class="col-6 mb-3">
-                                <label class="form-label text-uppercase text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">Start Date</label>
-                                <input type="datetime-local" name="starts_at" class="form-control form-control-sm border-0 bg-light rounded-0 shadow-none" required>
-                            </div>
-                            <div class="col-6 mb-3">
-                                <label class="form-label text-uppercase text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">Expiry Date</label>
-                                <input type="datetime-local" name="expires_at" class="form-control form-control-sm border-0 bg-light rounded-0 shadow-none" required>
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label text-uppercase text-muted fw-bold mb-1" style="font-size: 0.65rem; letter-spacing: 0.5px;">Usage Limit</label>
-                            <input type="number" name="usage_limit" class="form-control form-control-sm border-0 bg-light rounded-0 shadow-none" placeholder="Leave empty for infinite">
-                        </div>
-
-                        <div class="d-grid mt-2">
-                            <button type="submit" class="btn btn-dark btn-sm rounded-0 py-2 fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.75rem;">
-                                Authorize Promo
-                            </button>
-                        </div>
-                    </form>
-                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
+
+            <form action="{{ route('admin.promos.store') }}" method="POST" novalidate>
+                @csrf
+
+                <div class="modal-body px-4 py-2 d-flex flex-column gap-3">
+                    @if($errors->any())
+                        <div class="alert alert-danger border-0 small py-2 px-3 mb-0 promo-modal-alert" role="alert">
+                            {{ $errors->first() }}
+                        </div>
+                    @endif
+
+                    <div class="promo-modal-section">
+                        <div class="promo-modal-section-title">Voucher &amp; Scope</div>
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6">
+                                <label for="promoCodeInput" class="form-label small fw-medium text-dark mb-1">
+                                    Promo Code
+                                </label>
+                                <input
+                                    type="text"
+                                    id="promoCodeInput"
+                                    name="code"
+                                    value="{{ old('code') }}"
+                                    class="form-control form-control-sm text-uppercase promo-modal-input @error('code') is-invalid @enderror"
+                                    placeholder="FLY2026"
+                                    required
+                                >
+                                @error('code')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-12 col-sm-6">
+                                <label for="promoRouteSelect" class="form-label small fw-medium text-dark mb-1">
+                                    Route Scope
+                                </label>
+                                <select
+                                    id="promoRouteSelect"
+                                    name="route_id"
+                                    class="form-select form-select-sm promo-modal-input @error('route_id') is-invalid @enderror"
+                                >
+                                    <option value="">All Routes (Network-wide)</option>
+                                    @foreach($routes as $route)
+                                        <option value="{{ $route->id }}" @selected((string) old('route_id') === (string) $route->id)>
+                                            {{ strtoupper($route->departureAirport->iata_code ?? '---') }}
+                                            &rarr;
+                                            {{ strtoupper($route->arrivalAirport->iata_code ?? '---') }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('route_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="promo-modal-section">
+                        <div class="promo-modal-section-title">Discount &amp; Limits</div>
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6">
+                                <label for="promoTypeSelect" class="form-label small fw-medium text-dark mb-1">
+                                    Discount Type
+                                </label>
+                                <select
+                                    id="promoTypeSelect"
+                                    name="type"
+                                    class="form-select form-select-sm promo-modal-input @error('type') is-invalid @enderror"
+                                    required
+                                >
+                                    <option value="percentage" @selected(old('type', 'percentage') === 'percentage')>Percentage (%)</option>
+                                    <option value="fixed" @selected(old('type') === 'fixed')>Fixed Amount (PHP)</option>
+                                </select>
+                                @error('type')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-12 col-sm-6">
+                                <label for="promoValueInput" class="form-label small fw-medium text-dark mb-1">
+                                    Discount Value
+                                </label>
+                                <input
+                                    type="number"
+                                    id="promoValueInput"
+                                    name="value"
+                                    value="{{ old('value') }}"
+                                    step="0.01"
+                                    min="0.01"
+                                    class="form-control form-control-sm promo-modal-input @error('value') is-invalid @enderror"
+                                    placeholder="15.00"
+                                    required
+                                >
+                                @error('value')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-12">
+                                <label for="promoUsageLimitInput" class="form-label small fw-medium text-dark mb-1">
+                                    Usage Limit
+                                </label>
+                                <input
+                                    type="number"
+                                    id="promoUsageLimitInput"
+                                    name="usage_limit"
+                                    value="{{ old('usage_limit') }}"
+                                    min="1"
+                                    class="form-control form-control-sm promo-modal-input @error('usage_limit') is-invalid @enderror"
+                                    placeholder="Unlimited"
+                                >
+                                @error('usage_limit')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="promo-modal-section">
+                        <div class="promo-modal-section-title">Validity Window</div>
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6">
+                                <label for="promoStartsAtInput" class="form-label small fw-medium text-dark mb-1">
+                                    Starts At
+                                </label>
+                                <input
+                                    type="datetime-local"
+                                    id="promoStartsAtInput"
+                                    name="starts_at"
+                                    value="{{ old('starts_at') }}"
+                                    class="form-control form-control-sm promo-modal-input @error('starts_at') is-invalid @enderror"
+                                    required
+                                >
+                                @error('starts_at')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-12 col-sm-6">
+                                <label for="promoExpiresAtInput" class="form-label small fw-medium text-dark mb-1">
+                                    Expires At
+                                </label>
+                                <input
+                                    type="datetime-local"
+                                    id="promoExpiresAtInput"
+                                    name="expires_at"
+                                    value="{{ old('expires_at') }}"
+                                    class="form-control form-control-sm promo-modal-input @error('expires_at') is-invalid @enderror"
+                                    required
+                                >
+                                @error('expires_at')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer border-0 px-4 pt-3 pb-4 d-flex justify-content-between align-items-center">
+                    <span class="text-secondary small">Active within configured window</span>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm px-3 py-2" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="btn btn-sm btn-dark px-4 py-2 rounded-3">
+                            Create Voucher
+                        </button>
+                    </div>
+                </div>
+            </form>
         </div>
     </div>
 </div>
