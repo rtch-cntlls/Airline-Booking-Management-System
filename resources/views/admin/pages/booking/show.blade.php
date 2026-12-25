@@ -1,132 +1,181 @@
 @extends('layout.admin')
 
+@section('title', 'Booking Audit — ' . strtoupper($booking->booking_reference))
+@section('page_title', 'Booking Audit')
+
 @section('content')
-<div class="container-fluid px-0">
-    <div class="card border-0 overflow-hidden position-relative shadow-sm rounded-2 mb-3">
-        <div class="position-absolute top-0 start-0 w-100 h-100" 
-             style="background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.4)), url('{{ asset('images/bg-image.avif') }}'); background-size: cover; background-position: center; z-index: 0;">
-        </div>
-        <div class="position-relative p-2 p-md-4 z-1">
-            <div class="row align-items-center">
-                <div class="col-12 col-md-8">
-                    <div class="d-flex align-items-center gap-3 mb-2">
-                        <span class="badge bg-white bg-opacity-10 border border-white border-opacity-25 text-white text-uppercase tracking-widest px-2 py-1">
-                            ID: {{ strtoupper($booking->booking_reference) }}
-                        </span>
-                        <span class="text-white opacity-75 small">
-                            <i class="bi bi-clock"></i> CREATED: {{ $booking->created_at->format('M d, Y H:i a') }}
+@php
+    $ticketCount = $booking->tickets->count();
+    $yieldPerPax = (float) $booking->total_price / ($ticketCount ?: 1);
+    $overrideCount = $booking->overrides->count();
+
+    $statusConfig = match ($booking->status) {
+        'confirmed' => ['label' => 'Confirmed', 'class' => 'audit-pill--success'],
+        'pending'   => ['label' => 'Pending',   'class' => 'audit-pill--warning'],
+        'cancelled' => ['label' => 'Cancelled', 'class' => 'audit-pill--danger'],
+        'refunded'  => ['label' => 'Refunded',  'class' => 'audit-pill--neutral'],
+        default     => ['label' => ucfirst((string) $booking->status), 'class' => 'audit-pill--neutral'],
+    };
+
+    $stats = [
+        [
+            'title'  => 'Net Tariff Value',
+            'value'  => '₱' . number_format((float) $booking->total_price, 2),
+            'badge'  => 'Revenue',
+            'tone'   => 'success',
+            'note'   => 'Recorded booking total',
+        ],
+        [
+            'title'  => 'Manifest Count',
+            'value'  => $ticketCount . ' ' . ($ticketCount === 1 ? 'pax' : 'pax'),
+            'badge'  => 'Capacity',
+            'tone'   => 'neutral',
+            'note'   => 'Issued passenger tickets',
+        ],
+        [
+            'title'  => 'Yield Per Pax',
+            'value'  => '₱' . number_format($yieldPerPax, 2),
+            'badge'  => 'Metric',
+            'tone'   => 'neutral',
+            'note'   => 'Average fare per passenger',
+        ],
+        [
+            'title'  => 'Override Logs',
+            'value'  => (string) $overrideCount,
+            'badge'  => 'Audit',
+            'tone'   => $overrideCount > 0 ? 'danger' : 'neutral',
+            'note'   => 'Manual adjustments recorded',
+        ],
+    ];
+@endphp
+
+<div class="d-flex flex-column gap-3">
+
+    {{-- Header --}}
+    <div class="card border-0 bg-white audit-card">
+        <div class="card-body p-3 p-md-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <a href="{{ route('admin.booking.index') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                            <i class="bi bi-arrow-left me-1"></i>Bookings
+                        </a>
+                        <span class="audit-ref-badge">{{ strtoupper($booking->booking_reference) }}</span>
+                        <span class="text-secondary small">
+                            Created {{ $booking->created_at->format('M d, Y · g:i A') }}
                         </span>
                     </div>
-                    <h5 class=" fw-bold text-white mb-1 tracking-tight">Booking Audit Terminal</h5>
-                    <p class="text-white mb-0 small opacity-75">Authorized fiscal control interface for passenger reconciliation and transaction lifecycle management.</p>
+                    <h1 class="h5 fw-semibold text-dark mb-1">Booking Audit Terminal</h1>
+                    <p class="text-secondary small mb-0">
+                        Passenger manifest verification, approval controls, and financial override history.
+                    </p>
                 </div>
-                
-                <div class="col-12 col-md-4 text-md-end mt-3 mt-md-0">
-                    <div class="d-inline-block text-end">
-                        <div class="text-white opacity-75 small text-uppercase fw-bold mb-1">Operational State</div>
-                        <span class="badge bg-{{ $booking->status === 'confirmed' ? 'success' : 'danger' }}-subtle text-{{ $booking->status === 'confirmed' ? 'success' : 'danger' }} px-3 py-2 text-uppercase fw-bold shadow-sm">
-                            {{ strtoupper($booking->status) }}_PHASE
-                        </span>
-                    </div>
+
+                <div class="text-md-end">
+                    <div class="text-secondary small mb-1">Status</div>
+                    <span class="audit-pill {{ $statusConfig['class'] }}">
+                        {{ $statusConfig['label'] }}
+                    </span>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="row g-3 mb-4">
-        @php
-            $stats = [
-                ['title' => 'Net Tariff Value', 'value' => '₱' . number_format($booking->total_price, 2), 'badge' => 'REVENUE', 'bg' => '#dcfce7', 'text' => '#166534'],
-                ['title' => 'Manifest Count', 'value' => $booking->tickets->count() . ' PAX', 'badge' => 'CAPACITY', 'bg' => '#dbeafe', 'text' => '#1e40af'],
-                ['title' => 'Yield Per Pax', 'value' => '₱' . number_format($booking->total_price / ($booking->tickets->count() ?: 1), 2), 'badge' => 'METRIC', 'bg' => '#fef3c7', 'text' => '#92400e'],
-                ['title' => 'Override Count', 'value' => $booking->overrides->count() . ' LOGS', 'badge' => 'AUDIT', 'bg' => $booking->overrides->count() > 0 ? '#fee2e2' : '#f3f4f6', 'text' => $booking->overrides->count() > 0 ? '#991b1b' : '#374151']
-            ];
-        @endphp
-    
+    @include('components.alert')
+
+    {{-- KPI Strip --}}
+    <div class="row g-3">
         @foreach($stats as $stat)
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card rounded-2 border-0 shadow-sm h-100 bg-white overflow-hidden">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-start mb-3">
-                        <span class="text-uppercase fw-bold text-muted" style="font-size: 0.65rem; letter-spacing: 0.05em;">
-                            {{ $stat['title'] }}
-                        </span>
-                        <span class="badge rounded-pill" style="background-color: {{ $stat['bg'] }}; color: {{ $stat['text'] }}; font-size: 0.6rem;">
-                            {{ $stat['badge'] }}
-                        </span>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 bg-white audit-card h-100">
+                    <div class="card-body p-3 p-md-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-secondary small fw-medium">{{ $stat['title'] }}</span>
+                            <span class="audit-pill audit-pill--{{ $stat['tone'] }}">{{ $stat['badge'] }}</span>
+                        </div>
+                        <div class="h4 fw-semibold text-dark mb-1">{{ $stat['value'] }}</div>
+                        <div class="text-secondary audit-note">{{ $stat['note'] }}</div>
                     </div>
-    
-                    <div class="d-flex align-items-baseline">
-                        <h3 class="h3 fw-bolder mb-0" style="color: {{ $stat['text'] }}">{{ $stat['value'] }}</h3>
-                    </div>
-                    
-                    <p class="text-muted mt-2 mb-0" style="font-size: 0.65rem;">System calculated value</p>
                 </div>
             </div>
-        </div>
         @endforeach
     </div>
 
-    <div class="row g-4">
-        <div class="col-12 col-lg-8">
-            <div class="card border-gray-200 rounded-3 shadow-sm overflow-hidden bg-white mb-4">
-                <div class="card-header bg-white border-bottom border-gray-200 py-3 px-3">
-                    <h2 class="h6 fw-bold text-dark mb-0">Passenger Manifest Details</h2>
+    {{-- Main Workspace --}}
+    <div class="row g-3 align-items-start">
+        <div class="col-12 col-lg-8 d-flex flex-column gap-3">
+
+            {{-- Passenger Manifest --}}
+            <div class="card border-0 bg-white audit-card overflow-hidden">
+                <div class="card-header bg-white border-0 p-4 pb-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="h6 fw-semibold text-dark mb-0">Passenger Manifest</h2>
+                        <div class="text-secondary small">Tickets attached to this reservation.</div>
+                    </div>
+                    <span class="badge bg-light text-secondary fw-medium audit-count-badge">
+                        {{ $ticketCount }}
+                    </span>
                 </div>
-            
+
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0 custom-telemetry-table">
+                    <table class="table table-borderless table-hover align-middle mb-0 audit-table">
                         <thead>
-                            <tr class="text-uppercase text-muted" style="font-size: 0.7rem;">
-                                <th class="ps-3">Passenger</th>
-                                <th class="text-center">Seat</th>
-                                <th class="text-center">Flight ID</th>
-                                <th class="text-end pe-3">Tariff (PHP)</th>
-                                <th class="text-center pe-3">Approval</th>
+                            <tr class="text-secondary text-uppercase">
+                                <th class="ps-4 fw-medium">Passenger</th>
+                                <th class="text-center fw-medium">Seat</th>
+                                <th class="fw-medium">Flight</th>
+                                <th class="text-end fw-medium">Fare</th>
+                                <th class="text-end pe-4 fw-medium">Approval</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($booking->tickets as $ticket)
-                                <tr>
-                                    <td class="ps-3">
-                                        <div class="fw-bold text-dark" style="font-size: 0.85rem;">
+                                @php
+                                    $passport = $ticket->passenger_passport_number
+                                        ? strtoupper($ticket->passenger_passport_number)
+                                        : 'No passport on file';
+                                    $flightCode = $ticket->flight->flight_number
+                                        ?? ('FL-' . str_pad((string) $ticket->flight_id, 4, '0', STR_PAD_LEFT));
+                                @endphp
+                                <tr class="audit-row">
+                                    <td class="ps-4 py-2">
+                                        <div class="fw-medium text-dark small">
                                             {{ $ticket->passenger_last_name }}, {{ $ticket->passenger_first_name }}
                                         </div>
-                                        <div class="text-muted" style="font-size: 0.7rem;">
-                                            DOC: {{ strtoupper($ticket->passenger_passport_number) ?? 'NONE' }}
-                                        </div>
+                                        <div class="text-secondary audit-note">{{ $passport }}</div>
                                     </td>
-                                    <td class="text-center">
-                                        <span class="badge bg-dark px-2 py-1 rounded-1" style="font-size: 0.75rem;">
+                                    <td class="text-center py-2">
+                                        <span class="audit-seat-tag">
                                             {{ $ticket->seat->seat_number ?? 'TBD' }}
                                         </span>
                                     </td>
-                                    <td class="text-center text-muted" style="font-size: 0.75rem;">
-                                        FL-{{ sprintf('%04d', $ticket->flight_id) }}
+                                    <td class="py-3 text-secondary small">
+                                        {{ strtoupper($flightCode) }}
                                     </td>
-                                    <td class="text-end pe-3 fw-bold text-dark" style="font-size: 0.85rem;">
-                                        ₱{{ number_format($ticket->final_price, 2) }}
+                                    <td class="text-end py-2 fw-semibold text-dark small">
+                                        ₱{{ number_format((float) $ticket->final_price, 2) }}
                                     </td>
-                                    <td class="text-center pe-3">
+                                    <td class="text-end pe-4 py-2">
                                         @if($booking->status === 'pending' && $ticket->status !== 'confirmed')
-                                            <form action="{{ route('admin.booking.ticket.approve', $ticket->id) }}" method="POST">
+                                            <form action="{{ route('admin.booking.ticket.approve', $ticket->id) }}" method="POST" class="d-inline">
                                                 @csrf
-                                                <button type="submit" class="btn btn-success" style="font-size: 12px;">
-                                                    <i class="bi bi-check-lg"></i> Approve this booking
+                                                <button type="submit" class="btn btn-sm btn-dark rounded-pill px-3">
+                                                    <i class="bi bi-check2 me-1"></i>Approve
                                                 </button>
                                             </form>
                                         @elseif($booking->status === 'confirmed')
-                                            <span class="text-success small fw-bold"><i class="bi bi-shield-check"></i> CONFIRMED</span>
+                                            <span class="audit-pill audit-pill--success">Confirmed</span>
+                                        @else
+                                            <span class="audit-pill audit-pill--neutral">{{ ucfirst((string) $booking->status) }}</span>
                                         @endif
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="text-center py-5">
-                                        <div class="d-flex flex-column align-items-center justify-content-center text-muted">
-                                            <i class="bi bi-people fs-2 mb-2 opacity-50"></i>
-                                            <h6 class="fw-bold text-secondary mb-1">No Manifest Data</h6>
-                                            <p class="small mb-0">This booking currently has no associated passenger tickets.</p>
+                                    <td colspan="5" class="text-center py-5">
+                                        <div class="text-secondary small">
+                                            <i class="bi bi-people fs-4 d-block mb-2 opacity-75"></i>
+                                            No passenger tickets are attached to this booking.
                                         </div>
                                     </td>
                                 </tr>
@@ -136,87 +185,158 @@
                 </div>
             </div>
 
-            <div class="card border-gray-200 rounded-3 shadow-sm bg-white">
-                <div class="card-header bg-white border-bottom border-gray-200 py-3 px-3 d-flex justify-content-between align-items-center">
-                    <h2 class="h6 fw-bold text-dark mb-0">Financial Override Ledger</h2>
-                    <span class="badge bg-light text-secondary border" style="font-size: 0.65rem;">HISTORICAL_SYNC</span>
+            {{-- Financial Override Ledger --}}
+            <div class="card border-0 bg-white audit-card overflow-hidden">
+                <div class="card-header bg-white border-0 p-4 pb-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="h6 fw-semibold text-dark mb-0">Financial Override Ledger</h2>
+                        <div class="text-secondary small">Chronological record of administrative adjustments.</div>
+                    </div>
+                    <span class="badge bg-light text-secondary fw-medium audit-count-badge">
+                        {{ $overrideCount }}
+                    </span>
                 </div>
-                
+
                 <div class="card-body p-0">
                     @forelse($booking->overrides as $override)
-                        <div class="p-3 border-bottom d-flex align-items-start gap-3 {{ $loop->last ? 'border-0' : '' }}">
-                            <div class="bg-danger-subtle text-danger rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" 
-                                 style="width: 32px; height: 32px;">
-                                <i class="bi bi-shield-exclamation" style="font-size: 0.9rem;"></i>
+                        <div class="px-4 py-2 d-flex align-items-start gap-3 {{ $loop->last ? '' : 'audit-divider' }}">
+                            <div class="audit-ledger-icon d-flex align-items-center justify-content-center flex-shrink-0 mt-1">
+                                <i class="bi bi-sliders2"></i>
                             </div>
-                            
-                            <div class="flex-grow-1">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="fw-bold text-dark text-uppercase" style="font-size: 0.75rem;">
-                                        {{ str_replace('_', ' ', $override->action_type) }}
-                                    </span>
-                                    <span class="text-muted" style="font-size: 0.7rem;">
-                                        {{ $override->created_at->format('Y-m-d H:i') }}
+
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="fw-semibold text-dark small">
+                                            {{ ucwords(str_replace('_', ' ', (string) $override->action_type)) }}
+                                        </span>
+                                        @if((float) $override->refund_amount > 0)
+                                            <span class="audit-pill audit-pill--danger">
+                                                Refund ₱{{ number_format((float) $override->refund_amount, 2) }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <span class="text-secondary audit-note">
+                                        {{ $override->created_at->format('M d, Y · H:i') }}
                                     </span>
                                 </div>
-                                
-                                <p class="mb-2 text-muted" style="font-size: 0.8rem; line-height: 1.4;">{{ $override->reason }}</p>
-                                
-                                <div class="d-flex align-items-center gap-2">
-                                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-10" style="font-size: 0.65rem;">
-                                        OFFICER: {{ strtoupper($override->admin->name ?? 'SYSTEM_AUTO') }}
-                                    </span>
+
+                                <p class="text-secondary small mb-2">{{ $override->reason }}</p>
+
+                                <div class="text-secondary audit-note">
+                                    Officer: <span class="text-dark fw-medium">{{ $override->admin->name ?? 'System' }}</span>
                                 </div>
                             </div>
                         </div>
                     @empty
-                        <div class="p-5 text-center text-muted">
-                            <i class="bi bi-shield-check fs-2 opacity-50 mb-2 d-block"></i>
-                            <p class="small mb-0">No fiscal adjustments or manual overrides applied.</p>
+                        <div class="px-4 py-5 text-center text-secondary small">
+                            <i class="bi bi-shield-check fs-4 d-block mb-2 opacity-75"></i>
+                            No manual overrides or fiscal adjustments have been recorded.
                         </div>
                     @endforelse
                 </div>
             </div>
         </div>
 
+        {{-- Override Controls --}}
         <div class="col-12 col-lg-4">
-            <div class="card border-gray-200 rounded-3 shadow-sm bg-white sticky-top" style="top: 2rem;">
-                <div class="card-header bg-dark text-white py-3 px-3 border-0">
-                    <h6 class="fw-bold mb-0 text-uppercase" style="font-size: 0.8rem; letter-spacing: 0.05em;">
-                        <i class="bi bi-gear-wide-connected me-2"></i> Override Protocol
-                    </h6>
+            <div class="card border-0 bg-white audit-card audit-sticky">
+                <div class="card-header bg-white border-0 p-4 pb-3">
+                    <h2 class="h6 fw-semibold text-dark mb-0">Override Protocol</h2>
+                    <div class="text-secondary small">Apply a fare update, cancellation, or refund.</div>
                 </div>
-                <div class="card-body p-4">
-                    @if(in_array($booking->status, ['cancelled', 'refunded']))
-                        <div class="d-flex align-items-center p-3 bg-danger-subtle text-danger rounded-2 border border-danger-subtle">
-                            <i class="bi bi-lock-fill me-2 fs-5"></i>
-                            <div class="small fw-bold">[LOCKED] Lifecycle complete. No modifications permitted.</div>
+
+                <div class="card-body px-4 pb-4 pt-0">
+                    @if(in_array($booking->status, ['cancelled', 'refunded'], true))
+                        <div class="audit-locked-box d-flex align-items-start gap-2 p-3">
+                            <i class="bi bi-lock-fill mt-1 flex-shrink-0"></i>
+                            <div class="small">
+                                <div class="fw-semibold">Booking Locked</div>
+                                <div>Cancelled or refunded reservations cannot be modified.</div>
+                            </div>
                         </div>
                     @else
-                        <form action="{{ route('admin.booking.override', $booking->id) }}" method="POST">
+                        <form
+                            action="{{ route('admin.booking.override', $booking->id) }}"
+                            method="POST"
+                            class="d-flex flex-column gap-3"
+                            data-override-form
+                        >
                             @csrf
-                            <div class="mb-3">
-                                <label class="text-uppercase fw-bold text-muted mb-1 d-block" style="font-size: 0.65rem;">Target Directive</label>
-                                <select name="action_type" class="form-select border-gray-200 shadow-none py-2" style="font-size: 0.85rem;">
-                                    <option value="modify_price">Adjust Tariff</option>
-                                    <option value="cancel">Administrative Void</option>
-                                    <option value="refund">Process Refund</option>
+
+                            <div>
+                                <label for="overrideActionSelect" class="form-label small fw-medium text-dark mb-1">
+                                    Action
+                                </label>
+                                <select
+                                    id="overrideActionSelect"
+                                    name="action_type"
+                                    class="form-select form-select-sm audit-input @error('action_type') is-invalid @enderror"
+                                    data-override-action
+                                >
+                                    <option value="modify_price" @selected(old('action_type', 'modify_price') === 'modify_price')>
+                                        Adjust Tariff
+                                    </option>
+                                    <option value="refund" @selected(old('action_type') === 'refund')>
+                                        Process Refund
+                                    </option>
+                                    <option value="cancel" @selected(old('action_type') === 'cancel')>
+                                        Cancel Reservation
+                                    </option>
                                 </select>
+                                @error('action_type')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
-                            <div class="mb-3">
-                                <label class="text-uppercase fw-bold text-muted mb-1 d-block" style="font-size: 0.65rem;">Adjustment Amount (PHP)</label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-light border-gray-200 text-muted" style="font-size: 0.8rem;">₱</span>
-                                    <input type="number" step="0.01" name="amount" class="form-control border-gray-200 shadow-none" value="{{ $booking->total_price }}" style="font-size: 0.85rem;">
+
+                            <div data-override-amount-group>
+                                <label for="overrideAmountInput" class="form-label small fw-medium text-dark mb-1" data-override-amount-label>
+                                    New Total (PHP)
+                                </label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text audit-input-prefix">₱</span>
+                                    <input
+                                        type="number"
+                                        id="overrideAmountInput"
+                                        name="new_total"
+                                        step="0.01"
+                                        min="0"
+                                        max="{{ $booking->total_price }}"
+                                        value="{{ old('new_total', old('refund_amount', $booking->total_price)) }}"
+                                        class="form-control audit-input @error('new_total') is-invalid @enderror @error('refund_amount') is-invalid @enderror"
+                                        data-max-refund="{{ $booking->total_price }}"
+                                        data-default-total="{{ $booking->total_price }}"
+                                    >
                                 </div>
+                                @error('new_total')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                                @error('refund_amount')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
                             </div>
-                            <div class="mb-4">
-                                <label class="text-uppercase fw-bold text-muted mb-1 d-block" style="font-size: 0.65rem;">Engineering Justification</label>
-                                <textarea name="reason" class="form-control border-gray-200 shadow-none" rows="3" placeholder="Explain the rationale..." style="font-size: 0.85rem;" required></textarea>
+
+                            <div>
+                                <label for="overrideReasonInput" class="form-label small fw-medium text-dark mb-1">
+                                    Justification
+                                </label>
+                                <textarea
+                                    id="overrideReasonInput"
+                                    name="reason"
+                                    rows="3"
+                                    minlength="5"
+                                    maxlength="500"
+                                    class="form-control form-control-sm audit-input @error('reason') is-invalid @enderror"
+                                    placeholder="Document the operational reason for this change..."
+                                    required
+                                >{{ old('reason') }}</textarea>
+                                @error('reason')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
-            
-                            <button type="submit" class="btn btn-primary w-100 fw-bold shadow-sm py-2 text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.05em;">
-                                Execute System Override
+
+                            <button type="submit" class="btn btn-sm btn-dark rounded-pill py-2 fw-medium w-100">
+                                Execute Override
                             </button>
                         </form>
                     @endif
@@ -224,5 +344,9 @@
             </div>
         </div>
     </div>
+
 </div>
+@push('scripts')
+    <script src="{{ asset('scripts/admin/booking-show.js') }}"></script>
+@endpush
 @endsection

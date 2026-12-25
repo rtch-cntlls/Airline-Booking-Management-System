@@ -1,29 +1,36 @@
-<div class="row g-3">
+<div class="row g-3 mb-2">
     @foreach($summaryCards as $card)
-    <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card rounded-2 border-0 shadow-sm h-100 bg-white overflow-hidden">
-            <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <span class="text-uppercase fw-bold text-muted" style="font-size: 0.65rem; letter-spacing: 0.05em;">
-                        {{ $card['title'] }}
-                    </span>
-                    <span class="badge rounded-pill" style="background-color: {{ $card['style']['bg'] }}; color: {{ $card['style']['text'] }}; font-size: 0.6rem;">
-                        {{ $card['badge'] }}
-                    </span>
-                </div>
+        @php
+            $growth = (float) ($card['growth'] ?? 0);
+            $isPositive = $growth >= 0;
+        @endphp
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border border-light shadow-sm bg-white h-100 booking-kpi-card">
+                <div class="card-body p-3 p-md-4 d-flex flex-column justify-content-between">
+                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                        <span class="small fw-medium text-dark text-uppercase text-truncate">
+                            {{ $card['title'] }}
+                        </span>
+                        <span class="badge bg-light text-secondary fw-medium booking-meta-badge">
+                            {{ $card['badge'] }}
+                        </span>
+                    </div>
 
-                <div class="d-flex align-items-baseline justify-content-between">
-                    <h4 class=" fw-bolder mb-0" style="color: {{ $card['style']['text'] }}">{{ $card['value'] }}</h4>
-                    <span class="px-2 py-1 rounded-2 small fw-bold {{ $card['growth'] >= 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}" 
-                          style="font-size: 0.75rem;">
-                        <i class="bi {{ $card['growth'] >= 0 ? 'bi-graph-up-arrow' : 'bi-graph-down-arrow' }} me-1"></i>
-                        {{ number_format(abs($card['growth']), 1) }}%
-                    </span>
+                    <div class="d-flex align-items-baseline justify-content-between gap-2">
+                        <div class="fs-4 fw-semibold text-dark">
+                            {{ number_format((int) ($card['value'] ?? 0)) }}
+                        </div>
+                        <span class="small fw-medium {{ $isPositive ? 'text-success' : 'text-danger' }}">
+                            <i class="bi {{ $isPositive ? 'bi-arrow-up-right' : 'bi-arrow-down-right' }}"></i>
+                            {{ number_format(abs($growth), 1) }}%
+                        </span>
+                    </div>
+
+                    <div class="text-secondary mt-2 booking-subtext">
+                        vs. prior week
+                    </div>
                 </div>
-                
-                <p class="text-muted mt-1 mb-0" style="font-size: 0.65rem;">Compared to previous week</p>
             </div>
         </div>
-    </div>
     @endforeach
 </div>

@@ -1,184 +1,263 @@
 @extends('layout.admin')
 
+@section('title', 'Reservation Lifecycle — Skyline Airways')
+@section('page_title', 'Reservations')
+
 @section('content')
-<div>
-    <div class="card border-0 overflow-hidden position-relative">
-        <div class="position-absolute top-0 start-0 w-100 h-100" 
-             style="background: linear-gradient(rgba(255, 255, 255, 0.319), rgba(255,255,255,0.9)), url('{{ asset('images/bg-image.avif') }}'); background-size: cover; background-position: center; z-index: 0;">
-        </div>
-    
-        <div class="card-body position-relative" style="z-index: 1;">
-            <div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-column gap-3">
+
+    {{-- Header + Summary Cards --}}
+    <div class="card border-0 bg-white booking-card">
+        <div class="card-body p-3 p-md-4">
+            <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 pb-3 mb-3">
                 <div>
-                    <h5 class="card-title fw-bold mb-1 text-dark">Reservation Lifecycle Audit</h5>
-                    <p class="text-muted small mb-0">
-                        Monitoring active booking states, transactional integrity, and administrative override logs.
+                    <h1 class="h6 fw-semibold text-dark mb-1">Reservation Lifecycle Audit</h1>
+                    <p class="text-secondary small mb-0">
+                        Monitor active booking states, transactional integrity, and administrative overrides.
                     </p>
                 </div>
-                <div class="text-end d-none d-md-block">
-                    <button type="button" class="btn btn-custom1 btn-sm px-3 py-2 text-white" data-bs-toggle="modal" data-bs-target="#createReservationModal">
-                        <i class="bi bi-plus-lg me-2"></i>Process Manual Booking
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-sm btn-dark px-3 py-2 rounded-pill" data-bs-toggle="modal" data-bs-target="#createReservationModal">
+                        <i class="bi bi-plus-lg me-1"></i>Process Manual Booking
                     </button>
-                    <button type="button" class="btn btn-dark btn-sm px-3 py-2 text-white">
-                        <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export Manifests
+                    <button type="button" class="btn btn-sm btn-outline-secondary px-3 py-2 rounded-pill">
+                        <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export Manifests
                     </button>
                 </div>
             </div>
-            
+
             @include('admin.pages.booking.card')
-            
         </div>
     </div>
-    <div class="py-4">
-        <form action="{{ route('admin.booking.index') }}" method="GET" class="row g-2 align-items-center">
-            <div class="col-12 col-md-5">
-                <div class="input-group search-input-group">
-                    <span class="input-group-text bg-white border-end-0 text-slate-400">
-                        <i class="bi bi-search"></i>
+
+    {{-- Search & Status Filter --}}
+    @php
+        $bookingStatuses = [
+            ''          => 'All Statuses',
+            'pending'   => 'Pending',
+            'confirmed' => 'Confirmed',
+            'cancelled' => 'Cancelled',
+            'refunded'  => 'Refunded',
+        ];
+        $activeStatus = request('status', '');
+        $activeStatusLabel = $bookingStatuses[$activeStatus] ?? 'All Statuses';
+    @endphp
+
+    <form action="{{ route('admin.booking.index') }}" method="GET" id="bookingFilterForm" class="row g-2 align-items-center">
+        @foreach(request()->except(['search', 'status', 'page']) as $key => $val)
+            @if(is_scalar($val))
+                <input type="hidden" name="{{ $key }}" value="{{ $val }}">
+            @endif
+        @endforeach
+
+        <input type="hidden" name="status" id="bookingStatusInput" value="{{ $activeStatus }}">
+
+        <div class="col-12 col-md-5 col-lg-4">
+            <div class="input-group rounded-pill overflow-hidden booking-search-group">
+                <span class="input-group-text border-0 ps-3 text-secondary">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ request('search') }}"
+                    placeholder="Search PNR, passenger, or flight..."
+                    autocomplete="off"
+                    class="form-control border-0 p-2 text-dark"
+                >
+            </div>
+        </div>
+
+        <div class="col-12 col-md-auto">
+            <div class="booking-filter-picker" data-booking-picker>
+                <button
+                    type="button"
+                    class="booking-filter-trigger"
+                    aria-expanded="false"
+                    aria-haspopup="listbox"
+                >
+                    <span class="booking-filter-left">
+                        <span class="booking-filter-dot booking-dot--{{ $activeStatus !== '' ? $activeStatus : 'all' }}" data-booking-dot></span>
+                        <span data-booking-label>{{ $activeStatusLabel }}</span>
                     </span>
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by reference, name, or flight..." class="form-control border-start-0 ps-0 font-sans text-dark">
+                    <i class="bi bi-chevron-down booking-filter-chevron"></i>
+                </button>
+
+                <div class="booking-filter-menu" role="listbox" hidden>
+                    @foreach($bookingStatuses as $value => $label)
+                        @php $isSelected = $activeStatus === $value; @endphp
+                        <button
+                            type="button"
+                            class="booking-filter-option {{ $isSelected ? 'is-selected' : '' }}"
+                            role="option"
+                            aria-selected="{{ $isSelected ? 'true' : 'false' }}"
+                            data-value="{{ $value }}"
+                            data-dot-class="booking-dot--{{ $value !== '' ? $value : 'all' }}"
+                        >
+                            <span class="booking-filter-dot booking-dot--{{ $value !== '' ? $value : 'all' }}"></span>
+                            <span>{{ $label }}</span>
+                            @if($isSelected)
+                                <i class="bi bi-check2 ms-auto"></i>
+                            @endif
+                        </button>
+                    @endforeach
                 </div>
             </div>
-   
-            <div class="col-12 col-md-3">
-                <select name="status" class="form-select font-sans rounded-3 border-slate-200 text-slate-700 py-2">
-                    <option value="">All Statuses</option>
-                    <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
-                    <option value="confirmed" {{ request('status') == 'confirmed' ? 'selected' : '' }}>Confirmed</option>
-                    <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
-                    <option value="refunded" {{ request('status') == 'refunded' ? 'selected' : '' }}>Refunded</option>
-                </select>
-            </div>
-    
-            <div class="col-12 col-md-auto d-flex gap-2">
-                <button type="submit" class="btn btn-dark btn-sm px-4 py-2 rounded-3 fw-semibold font-sans">Filter Parameters</button>
-                @if(request('search') || request('status'))
-                    <a href="{{ route('admin.booking.index') }}" class="btn btn-slate-light btn-sm px-3 py-2 rounded-3 fw-semibold font-sans d-inline-flex align-items-center">Reset</a>
-                @endif
-            </div>
-        </form>
-    </div>
-    @include('components.alert')
-    <div class="card border-gray-200 rounded-3 shadow-sm overflow-hidden bg-white mb-4">
-        <div class="card-header bg-white border-bottom border-gray-200 py-3 px-3">
-            <h2 class="h6 fw-bold text-dark mb-0">Reservation Log Matrix</h2>
-            <p class="text-muted mb-0 small" style="font-size: 0.75rem;">Full audit trail of PNR records, manifest composition, and fiscal status.</p>
         </div>
-    
+
+        <div class="col-12 col-md-auto d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-dark px-4 py-2 rounded-pill">
+                <i class="bi bi-funnel me-1"></i>Filter Parameters
+            </button>
+            @if(request()->filled('search') || request()->filled('status'))
+                <a href="{{ route('admin.booking.index', request()->except(['search', 'status', 'page'])) }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-2">
+                    Reset
+                </a>
+            @endif
+        </div>
+    </form>
+
+    @include('components.alert')
+
+    {{-- Reservation Log Matrix --}}
+    @php
+        $currentSort = request('s', 'created_at');
+        $currentDir = request('d', 'desc');
+        $columns = [
+            ['key' => 'booking_reference', 'label' => 'PNR', 'align' => 'start', 'pad' => 'ps-4'],
+            ['key' => null, 'label' => 'Manifest Data', 'align' => 'start', 'pad' => ''],
+            ['key' => null, 'label' => 'Flight Routing', 'align' => 'start', 'pad' => ''],
+            ['key' => 'total_price', 'label' => 'Gross Fare', 'align' => 'end', 'pad' => ''],
+            ['key' => 'status', 'label' => 'Status', 'align' => 'start', 'pad' => ''],
+            ['key' => null, 'label' => 'Audit Action', 'align' => 'end', 'pad' => 'pe-4'],
+        ];
+    @endphp
+
+    <div class="card border-0 bg-white booking-card mb-2">
+        <div class="card-header bg-white border-0 p-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+                <h2 class="h6 fw-semibold text-dark mb-0">Reservation Log Matrix</h2>
+                <div class="text-secondary small">Audit trail of PNR records, manifest composition, and fare status.</div>
+            </div>
+            <span class="badge bg-light text-secondary fw-medium booking-meta-badge">
+                {{ number_format($bookings->total()) }} {{ \Illuminate\Support\Str::plural('booking', $bookings->total()) }}
+            </span>
+        </div>
+
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 custom-telemetry-table">
+            <table class="table table-borderless table-hover align-middle mb-0 booking-table">
                 <thead>
-                    <tr class="text-uppercase text-muted" style="font-size: 0.7rem;">
-                        <th class="ps-3"><a href="?s=booking_reference&d={{ request('d') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">PNR</a></th>
-                        <th>Manifest Data</th>
-                        <th>Flight Routing</th>
-                        <th class="text-center"><a href="?s=total_price&d={{ request('d') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">Gross Fare</a></th>
-                        <th class="text-center"><a href="?s=status&d={{ request('d') == 'asc' ? 'desc' : 'asc' }}" class="text-decoration-none text-muted">Status</a></th>
-                        <th class="text-end pe-3">Audit Action</th>
+                    <tr class="text-dark text-uppercase">
+                        @foreach($columns as $col)
+                            @php
+                                $isSortable = !empty($col['key']);
+                                $isActive = $isSortable && $currentSort === $col['key'];
+                                $nextDir = ($isActive && $currentDir === 'asc') ? 'desc' : 'asc';
+                            @endphp
+                            <th class="text-{{ $col['align'] }} {{ $col['pad'] }} fw-medium text-nowrap">
+                                @if($isSortable)
+                                    <a
+                                        href="{{ request()->fullUrlWithQuery(['s' => $col['key'], 'd' => $nextDir]) }}"
+                                        class="booking-sort-link {{ $isActive ? 'is-sorted' : '' }}"
+                                    >
+                                        <span>{{ $col['label'] }}</span>
+                                        @if($isActive)
+                                            <i class="bi {{ $currentDir === 'asc' ? 'bi-caret-up-fill' : 'bi-caret-down-fill' }}"></i>
+                                        @else
+                                            <i class="bi bi-arrow-down-up booking-sort-idle"></i>
+                                        @endif
+                                    </a>
+                                @else
+                                    <span class="booking-sort-link">{{ $col['label'] }}</span>
+                                @endif
+                            </th>
+                        @endforeach
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($bookings as $booking)
-                        @php $firstTicket = $booking->tickets->first(); @endphp
-                        <tr>
-                            <td class="ps-3">
-                                <span class="fw-bold bg-dark text-white px-2 py-1 rounded font-monospace" style="font-size: 0.75rem;">
+                        @php
+                            $firstTicket = $booking->tickets->first();
+                            $statusKey = strtolower((string) $booking->status);
+                            $statusClass = match ($statusKey) {
+                                'confirmed' => 'booking-status-pill--confirmed',
+                                'pending'   => 'booking-status-pill--pending',
+                                'cancelled' => 'booking-status-pill--cancelled',
+                                'refunded'  => 'booking-status-pill--refunded',
+                                default     => 'booking-status-pill--refunded',
+                            };
+                        @endphp
+                        <tr class="booking-row">
+                            <td class="ps-4 py-2">
+                                <div class="fw-semibold text-dark small">
                                     {{ strtoupper($booking->booking_reference) }}
-                                </span>
+                                </div>
                                 @if($booking->overrides->count() > 0)
-                                    <div class="text-danger mt-1" style="font-size: 0.6rem;">
-                                        <i class="bi bi-exclamation-triangle-fill"></i> {{ $booking->overrides->count() }} OVERRIDE(S)
+                                    <div class="text-danger booking-subtext mt-1">
+                                        <i class="bi bi-exclamation-circle me-1"></i>{{ $booking->overrides->count() }} override
                                     </div>
                                 @endif
                             </td>
-                            <td>
-                                <div class="fw-bold text-dark" style="font-size: 0.85rem;">
-                                    {{ $firstTicket ? $firstTicket->passenger_first_name . ' ' . $firstTicket->passenger_last_name : 'N/A' }}
+                            <td class="py-2">
+                                <div class="fw-medium text-dark small">
+                                    {{ $firstTicket ? trim($firstTicket->passenger_first_name . ' ' . $firstTicket->passenger_last_name) : 'Unassigned' }}
                                 </div>
-                                <div class="text-muted" style="font-size: 0.7rem;">
-                                    PAX: {{ $booking->tickets->count() }} | PPT: {{ $firstTicket ? strtoupper($firstTicket->passenger_passport_number) : '---' }}
+                                <div class="text-secondary booking-subtext">
+                                    {{ $booking->tickets->count() }} pax · {{ $firstTicket && $firstTicket->passenger_passport_number ? strtoupper($firstTicket->passenger_passport_number) : 'No passport' }}
                                 </div>
                             </td>
-                            <td>
+                            <td class="py-2">
                                 @if($firstTicket && $firstTicket->flight)
-                                    <div class="fw-bold text-dark" style="font-size: 0.85rem;">{{ $firstTicket->flight->flight_number }}</div>
-                                    <div class="text-muted font-monospace" style="font-size: 0.65rem;">
-                                        {{ $firstTicket->flight->route->departureAirport->iata_code }} 
-                                        <i class="bi bi-arrow-right"></i> 
-                                        {{ $firstTicket->flight->route->arrivalAirport->iata_code }}
+                                    <div class="fw-medium text-dark small">{{ strtoupper($firstTicket->flight->flight_number) }}</div>
+                                    <div class="text-secondary booking-subtext">
+                                        {{ strtoupper($firstTicket->flight->route->departureAirport->iata_code ?? '---') }}
+                                        <i class="bi bi-arrow-right mx-1"></i>
+                                        {{ strtoupper($firstTicket->flight->route->arrivalAirport->iata_code ?? '---') }}
                                     </div>
                                 @else
-                                    <span class="text-muted fst-italic" style="font-size: 0.75rem;">Unassigned</span>
+                                    <span class="text-secondary small">Unassigned</span>
                                 @endif
                             </td>
-                            <td class="text-center fw-bold text-dark font-monospace">₱{{ number_format($booking->total_price, 2) }}</td>
-                            <td class="text-center">
-                                <span class="badge border px-2 py-1 rounded-2 font-monospace fw-bold 
-                                    {{ $booking->status === 'confirmed' ? 'bg-success-subtle text-success border-success-subtle' : 
-                                      ($booking->status === 'pending' ? 'bg-warning-subtle text-warning border-warning-subtle' : 'bg-light text-muted border-light') }}" 
-                                    style="font-size: 0.7rem;">{{ strtoupper($booking->status) }}</span>
+                            <td class="text-end py-2 fw-semibold text-dark small">
+                                ₱{{ number_format((float) $booking->total_price, 2) }}
                             </td>
-                            <td class="text-end pe-3">
-                                <a href="{{ route('admin.booking.show', $booking->id) }}" 
-                                   class="btn btn-sm btn-primary rounded-2 py-1 px-3 shadow-sm" 
-                                   style="font-size: 0.7rem;">
-                                    VIEW LOG
+                            <td class="py-2">
+                                <span class="booking-status-pill {{ $statusClass }}">
+                                    {{ ucfirst($statusKey) }}
+                                </span>
+                            </td>
+                            <td class="text-end pe-4 py-2">
+                                <a href="{{ route('admin.booking.show', $booking->id) }}" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+                                    View Log
                                 </a>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center py-5 text-muted">
-                                <i class="bi bi-database-slash d-block fs-2 mb-2"></i> No active reservation logs found.
+                            <td colspan="6" class="text-center py-5">
+                                <div class="d-flex flex-column align-items-center gap-1 text-secondary small">
+                                    <i class="bi bi-journal-x fs-4 opacity-50"></i>
+                                    <span>No active reservation logs found.</span>
+                                </div>
                             </td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-        
-        <div class="card-footer bg-white border-0 py-3 d-flex justify-content-center">
-            {{ $bookings->appends(request()->query())->links('pagination::bootstrap-5') }}
-        </div>
+
+        @if($bookings->hasPages())
+             <div class="card-footer bg-white pt-3">
+                {{ $bookings->appends(request()->query())->links('pagination::bootstrap-5') }}
+            </div>
+        @endif
     </div>
+
 </div>
+
 @include('admin.pages.booking.create')
-<script>
-    document.getElementById('flightSelector').addEventListener('change', function() {
-        const flightId = this.value;
-        const seatSelector = document.getElementById('seatSelector');
-        
-        if(!flightId) {
-            seatSelector.innerHTML = '<option value="">-- Select active flight payload first --</option>';
-            seatSelector.disabled = true;
-            return;
-        }
-        
-        seatSelector.innerHTML = '<option value="">POLING SEATING MATRIX GRID RECORDS...</option>';
-        seatSelector.disabled = true;
-        
-        fetch(`/admin/flights/${flightId}/seats-json`)
-            .then(response => response.json())
-            .then(data => {
-                seatSelector.innerHTML = '<option value="">-- CHOOSE AUTHORIZED ASSIGNED CELL NODE --</option>';
-                if(data.length === 0) {
-                    seatSelector.innerHTML = '<option value="">[ZERO_CELLS_FREE]: FLIGHT CAPACITY COMPLETE</option>';
-                    return;
-                }
-                data.forEach(seat => {
-                    const option = document.createElement('option');
-                    option.value = seat.id;
-                    option.textContent = `ROW NODE ${seat.seat_number} [ZONE: ${seat.class.toUpperCase()}]`;
-                    seatSelector.appendChild(option);
-                });
-                seatSelector.disabled = false;
-            })
-            .catch(error => {
-                seatSelector.innerHTML = '<option value="">[ERR]: CELL TELEMETRY INITIALIZATION EXCEPTION</option>';
-                console.error('System validation polling structural failure:', error);
-            });
-    });
-    </script>
+@push('scripts')
+    <script src="{{ asset('scripts/admin/booking.js') }}"></script>
+@endpush
 @endsection
-
-
