@@ -1,0 +1,110 @@
+.seats-card,
+.seats-kpi-card {
+    border-radius: 10px;
+}
+
+.seats-meta-badge {
+    font-size: 11px;
+    padding: 5px 9px;
+    border-radius: 6px;
+}
+
+.seats-table thead tr {
+    background: #f8fafc;
+}
+
+.seats-table th {
+    font-size: 1rem;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+}
+
+.seats-sort-link {
+    font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #000000;
+    text-decoration: none;
+    transition: color 0.14s ease;
+}
+
+.seats-sort-link:hover,
+.seats-sort-link.is-sorted {
+    color: #0f172a;
+}
+
+.seats-sort-idle {
+    opacity: 0.45;
+    font-size: 10px;
+}
+
+.seats-row {
+    transition: background-color 0.14s ease;
+}
+
+.seats-row:hover {
+    background-color: #f8fafc;
+}
+
+.seats-subtext {
+    font-size: 12px;
+}
+
+.seats-status-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+
+.seats-status-pill--active {
+    background-color: #f0fdf4;
+    color: #15803d;
+}
+
+.seats-status-pill--pending {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+.seats-progress-cell {
+    min-width: 220px;
+}
+
+.seats-progress {
+    width: 100%;
+    height: 6px;
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    overflow: hidden;
+    background-color: #f1f5f9;
+    display: block;
+}
+
+.seats-progress::-webkit-progress-bar {
+    background-color: #f1f5f9;
+    border-radius: 999px;
+}
+
+.seats-progress::-webkit-progress-value {
+    border-radius: 999px;
+    transition: width 0.2s ease;
+}
+
+.seats-progress::-moz-progress-bar {
+    border-radius: 999px;
+}
+
+.seats-progress-bar--success::-webkit-progress-value { background-color: #16a34a; }
+.seats-progress-bar--success::-moz-progress-bar     { background-color: #16a34a; }
+
+.seats-progress-bar--warning::-webkit-progress-value { background-color: #d97706; }
+.seats-progress-bar--warning::-moz-progress-bar     { background-color: #d97706; }
+
+.seats-progress-bar--danger::-webkit-progress-value  { background-color: #dc2626; }
+.seats-progress-bar--danger::-moz-progress-bar      { background-color: #dc2626; }
