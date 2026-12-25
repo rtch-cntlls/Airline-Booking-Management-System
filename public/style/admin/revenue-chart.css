@@ -27,7 +27,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    color: #64748b;
+    color: #010101;
     text-decoration: none;
     transition: color 0.14s ease;
 }
@@ -136,7 +136,7 @@
 .routes-table thead tr {
     background: #f8fafc;
 }
-
+routes-table
 .routes-table th {
     padding-top: 10px;
     padding-bottom: 10px;
@@ -148,7 +148,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    color: #64748b;
+    color: #010101;
     text-decoration: none;
     transition: color 0.14s ease;
 }

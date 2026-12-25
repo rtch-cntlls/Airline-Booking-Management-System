@@ -19,6 +19,12 @@
      <link rel="stylesheet" href="{{ asset('style/admin/routing.css') }}">
      <link rel="stylesheet" href="{{ asset('style/admin/station.css') }}">
      <link rel="stylesheet" href="{{ asset('style/admin/fleet.css') }}">
+     <link rel="stylesheet" href="{{ asset('style/admin/seats.css') }}">
+     <link rel="stylesheet" href="{{ asset('style/admin/seats-configure.css') }}">
+     <link rel="stylesheet" href="{{ asset('style/admin/booking.css') }}">
+     <link rel="stylesheet" href="{{ asset('style/admin/booking-show.css') }}">
+     <link rel="stylesheet" href="{{ asset('style/admin/pricing.css') }}">
+     <link rel="stylesheet" href="{{ asset('style/admin/promos.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @stack('styles')

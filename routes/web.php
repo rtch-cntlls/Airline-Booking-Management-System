@@ -27,12 +27,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::resource('fleet', App\Http\Controllers\Admin\AdminfleetController::class);
         Route::resource('station', App\Http\Controllers\Admin\AdminStationController::class)->except(['create', 'show', 'edit']);
-        Route::resource('pricing', App\Http\Controllers\Admin\AdminPricingController::class)->except(['create', 'show', 'edit']);
+                Route::resource('pricing', App\Http\Controllers\Admin\AdminPricingController::class)->except(['create', 'show', 'edit']);
+        Route::post('pricing/class', [App\Http\Controllers\Admin\AdminPricingController::class, 'storeClassPrice'])->name('pricing.class_store');
+        Route::delete('pricing/class/{id}', [App\Http\Controllers\Admin\AdminPricingController::class, 'destroyClassPrice'])->name('pricing.class_destroy');
+
         Route::resource('promos', App\Http\Controllers\Admin\AdminPromoController::class)->except(['create', 'show', 'edit']);
 
         Route::prefix('booking')->group(function () {
             Route::get('/', [App\Http\Controllers\Admin\AdminReservationController::class, 'index'])->name('booking.index');
             Route::post('/generate', [App\Http\Controllers\Admin\AdminReservationController::class, 'storeBooking'])->name('booking.store');
+            Route::get('/flights/{flight}/seats-json', [App\Http\Controllers\Admin\AdminReservationController::class, 'getAvailableSeats'])->name('booking.seats');
             Route::get('/{booking}', [App\Http\Controllers\Admin\AdminReservationController::class, 'show'])->name('booking.show');
             Route::post('/ticket/{ticket}/approve', [App\Http\Controllers\Admin\AdminReservationController::class, 'approveTicket'])->name('booking.ticket.approve');
             Route::post('/{booking}/override', [App\Http\Controllers\Admin\AdminReservationController::class, 'override'])->name('booking.override');
@@ -52,6 +56,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 Route::get('/', [App\Http\Controllers\Client\HomeController::class, 'index'])->name('client.home');
 Route::post('/flight-tracker', [App\Http\Controllers\Client\HomeController::class, 'trackStatus'])->name('client.track');
 Route::get('/flights/search', [App\Http\Controllers\Client\HomeController::class, 'searchFlights'])->name('client.flights.search');
+Route::get('/flights', [App\Http\Controllers\Client\HomeController::class, 'allFlights'])->name('client.flights.index');
 
 
 Route::middleware('guest')->group(function () {

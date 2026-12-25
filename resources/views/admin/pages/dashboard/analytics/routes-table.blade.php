@@ -16,7 +16,7 @@
             <h2 class="h6 fw-semibold text-dark mb-0">High-Yield Route Sectors</h2>
             <div class="text-secondary small">Distance, revenue per nautical mile, and total sector revenue.</div>
         </div>
-        <span class="badge bg-light text-secondary fw-medium font-monospace routes-meta-badge">
+        <span class="badge bg-light text-secondary fw-medium  routes-meta-badge">
             {{ number_format($topRoutes->total()) }} {{ \Illuminate\Support\Str::plural('sector', $topRoutes->total()) }}
         </span>
     </div>
@@ -24,7 +24,7 @@
     <div class="table-responsive">
         <table class="table table-borderless align-middle mb-0 routes-table">
             <thead>
-                <tr class="text-secondary small">
+                <tr class="text-secondary text-uppercase">
                     @foreach($columns as $col)
                         @php
                             $isActive = $currentSort === $col['key'];
@@ -53,7 +53,7 @@
                     @endphp
                     <tr class="routes-row">
                         <td class="ps-4 py-3">
-                            <div class="d-flex align-items-center gap-2 font-monospace fw-medium text-dark">
+                            <div class="d-flex align-items-center gap-2  fw-medium text-dark">
                                 <span>{{ $route->departureAirport->iata_code ?? '---' }}</span>
                                 <i class="bi bi-arrow-right text-secondary routes-arrow"></i>
                                 <span>{{ $route->arrivalAirport->iata_code ?? '---' }}</span>
@@ -62,14 +62,14 @@
                                 {{ $route->departureAirport->city ?? '' }} &rarr; {{ $route->arrivalAirport->city ?? '' }}
                             </div>
                         </td>
-                        <td class="text-end py-3 font-monospace text-secondary routes-num">
+                        <td class="text-end py-3 fw-semibold text-dark">
                             {{ number_format($route->distance_miles) }}
                         </td>
-                        <td class="text-end py-3 font-monospace text-dark routes-num">
+                        <td class="text-end py-3 fw-semibold text-dark">
                             ₱{{ number_format($route->yield_per_mile, 1) }}
                         </td>
                         <td class="text-end pe-4 py-3">
-                            <div class="font-monospace fw-medium text-dark routes-num">
+                            <div class=" fw-medium text-dark">
                                 ₱{{ number_format($route->route_revenue, 0) }}
                             </div>
                             <div class="routes-share-track ms-auto mt-1">

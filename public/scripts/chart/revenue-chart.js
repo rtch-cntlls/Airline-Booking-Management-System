@@ -132,7 +132,7 @@
                     ticks: {
                         maxTicksLimit: 5,
                         color: '#64748b',
-                        font: { family: 'ui-monospace, SFMono-Regular, Menlo, monospace', size: 11 },
+                        font: { family: 'Segoe UI", sans-serif', size: 11 },
                         callback: (val) => formatCurrency(val),
                     },
                 },

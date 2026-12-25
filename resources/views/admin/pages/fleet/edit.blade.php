@@ -21,7 +21,6 @@
 
             <form id="editForm" method="POST" novalidate>
                 @csrf
-                @method('PUT')
 
                 <div class="modal-body px-4 py-2 d-flex flex-column gap-3">
                     @if($errors->any())

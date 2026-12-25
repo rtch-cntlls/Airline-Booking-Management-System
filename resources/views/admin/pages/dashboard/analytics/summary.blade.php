@@ -79,10 +79,10 @@
                         </div>
 
                         <div class="d-flex align-items-baseline justify-content-between gap-2">
-                            <div class="fs-4 fw-bold text-dark" style="font-variant-numeric: tabular-nums;">
+                            <div class="fs-4 fw-bold text-dark">
                                 {{ $card['value'] }}
                             </div>
-                            <span class="small fw-medium {{ $isPositive ? 'text-success' : 'text-danger' }}" style="font-variant-numeric: tabular-nums;">
+                            <span class="small fw-medium {{ $isPositive ? 'text-success' : 'text-danger' }}">
                                 <i class="bi {{ $isPositive ? 'bi-arrow-up-right' : 'bi-arrow-down-right' }}"></i>{{ number_format(abs($growth), 1) }}%
                             </span>
                         </div>

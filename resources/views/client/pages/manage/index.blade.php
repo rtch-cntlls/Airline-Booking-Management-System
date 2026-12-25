@@ -5,123 +5,165 @@
 @section('content')
 @include('components.toast')
 
-<div class="banner bg-dark text-white py-5 position-relative overflow-hidden">
-    <div class="container my-lg-3 position-relative z-1 text-center">
-        <h1 class="display-5 fw-bold text-white tracking-tight mb-2">Your Global Itineraries</h1>
-        <p class="text-white-50 mx-auto mb-0" style="max-width: 520px;">Manage premium reservations, verify flight schedules, and review your travel itineraries across our global network.</p>
-    </div>
-</div>
-
-<main class="container my-5 py-3">
+<main class="trips-page container my-5 py-2">
     <div class="row">
         <div class="col-xl-10 mx-auto">
-            <div class="d-flex flex-wrap justify-content-between align-items-center mb-5 gap-3">
+            <div class="trips-toolbar d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4 pb-3">
                 <div>
-                    <h2 class="h4 fw-bold text-dark mb-1">Active Bookings</h2>
-                    <p class="text-muted small mb-0">All confirmed and active passenger manifests tied to your account.</p>
+                    <h2 class="trips-heading mb-1">Active Bookings</h2>
+                    <p class="trips-subheading mb-0">
+                        Confirmed, pending, and historical reservations tied to your account.
+                    </p>
                 </div>
-                <a href="{{ route('client.home') }}" class="btn btn-primary btn-sm rounded-pill px-4 py-2 fw-semibold shadow-sm">
-                    Book New Journey <i class="bi bi-plus-lg ms-1"></i>
+
+                <a href="{{ route('client.home') }}" class="new-trip-btn">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    <span>Book new journey</span>
                 </a>
             </div>
 
             @if(session('success'))
-                <div class="alert alert-success border-0 rounded-4 p-3 shadow-sm small mb-4 d-flex align-items-center">
-                    <i class="bi bi-check-circle-fill text-success fs-5 me-2"></i> <span>{{ session('success') }}</span>
+                <div class="alert alert-success border-0 rounded-3  mb-4 d-flex align-items-center gap-2" role="alert">
+                    <i class="bi bi-check-circle-fill flex-shrink-0" aria-hidden="true"></i>
+                    <span>{{ session('success') }}</span>
                 </div>
             @endif
 
             @if($errors->has('error'))
-                <div class="alert alert-danger border-0 rounded-4 p-3 shadow-sm small mb-4 d-flex align-items-center">
-                    <i class="bi bi-exclamation-triangle-fill text-danger fs-5 me-2"></i> <span>{{ $errors->first('error') }}</span>
+                <div class="alert alert-danger border-0 rounded-3  mb-4 d-flex align-items-center gap-2" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill flex-shrink-0" aria-hidden="true"></i>
+                    <span>{{ $errors->first('error') }}</span>
                 </div>
             @endif
 
             @if($trips->isEmpty())
-                <div class="border rounded-4 p-5 text-center bg-white shadow-sm" style="min-height: 380px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-                    <i class="bi bi-luggage fs-2"></i>
-                    <h6 class="fw-bold text-dark mb-1">No Active Manifests Found</h6>
-                    <p class="text-secondary small mx-auto mb-4" style="max-width: 380px;">You don't have any upcoming flight vectors registered to your Privilege Club identity profile at this moment.</p>
-                    <a href="{{ route('client.home') }}" class="btn btn-outline-dark btn-sm rounded-pill px-4 py-2 fw-semibold">Explore Destinations</a>
+                <div class="trips-empty text-center">
+                    <div class="trips-empty-icon mx-auto mb-3" aria-hidden="true">
+                        <i class="bi bi-luggage"></i>
+                    </div>
+                    <h3 class="trips-empty-title mb-1">No bookings on your account yet</h3>
+                    <p class="trips-empty-copy mx-auto mb-4">
+                        Upcoming and past itineraries will appear here once you complete a reservation.
+                    </p>
+                    <a href="{{ route('client.home') }}" class="empty-cta-btn">
+                        Explore destinations
+                    </a>
                 </div>
             @else
-                @foreach($trips as $booking)
-                    <div class="border rounded-4 shadow-sm bg-white mb-4 overflow-hidden">
-                        <div class="bg-light px-4 py-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
-                            <div class="d-flex align-items-center gap-4">
-                                <div>
-                                    <span class="text-muted text-uppercase tracking-wider fw-semibold d-block" style="font-size: 0.65rem;">Booking Reference</span>
-                                    <strong class="text-dark font-monospace text-uppercase" style="letter-spacing: 1px;">{{ $booking->booking_reference }}</strong>
+                <div class="d-flex flex-column gap-4">
+                    @foreach($trips as $booking)
+                        @php
+                            $statusMeta = match ($booking->status) {
+                                'confirmed' => ['label' => 'Confirmed', 'tone' => 'success'],
+                                'pending'   => ['label' => 'Pending',   'tone' => 'warning'],
+                                'refunded'  => ['label' => 'Refunded',  'tone' => 'neutral'],
+                                default     => ['label' => 'Cancelled', 'tone' => 'danger'],
+                            };
+                        @endphp
+
+                        <article class="trip-card">
+                            <div class="trip-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                <div class="d-flex flex-wrap align-items-center gap-4">
+                                    <div>
+                                        <span class="trip-meta-label">Reference</span>
+                                        <span class="trip-ref">{{ strtoupper($booking->booking_reference) }}</span>
+                                    </div>
+                                    <div class="trip-meta-divider">
+                                        <span class="trip-meta-label">Total fare</span>
+                                        <span class="trip-total">₱{{ number_format((float) $booking->total_price, 2) }}</span>
+                                    </div>
                                 </div>
-                                <div class="border-start ps-4">
-                                    <span class="text-muted text-uppercase tracking-wider fw-semibold d-block" style="font-size: 0.65rem;">Total Value</span>
-                                    <strong class="text-dark font-monospace">₱{{ number_format((float) $booking->total_price, 2) }}</strong>
-                                </div>
-                            </div>
-                            <div>
-                                @php
-                                    $statusBadge = match($booking->status) {
-                                        'confirmed' => 'bg-success text-success border-success',
-                                        'pending' => 'bg-warning text-dark border-warning',
-                                        'refunded' => 'bg-secondary text-secondary border-secondary',
-                                        default => 'bg-danger text-danger border-danger'
-                                    };
-                                @endphp
-                                <span class="badge {{ $statusBadge }} bg-opacity-10 px-3 py-1.5 rounded-pill fs-xs text-uppercase fw-bold border border-opacity-25">
-                                    {{ ucfirst($booking->status) }}
+
+                                <span class="trip-status trip-status--{{ $statusMeta['tone'] }}">
+                                    {{ $statusMeta['label'] }}
                                 </span>
                             </div>
-                        </div>
 
-                        <div class="p-4 p-md-5">
-                            @forelse($booking->tickets as $ticket)
-                                @php
-                                    $flight = $ticket->flight;
-                                    $route = $flight?->route;
-                                    $duration = (int) ($route?->estimated_duration_minutes ?? 0);
-                                @endphp
-                                <div class="row align-items-center g-4 {{ !$loop->last ? 'border-bottom pb-4 mb-4' : '' }}">
-                                    <div class="col-6 col-md-3">
-                                        <span class="text-muted fs-xs text-uppercase tracking-wider fw-semibold">Origin</span>
-                                        <div class="display-6 fw-bold text-dark my-1">{{ $route?->departureAirport?->iata_code ?? '---' }}</div>
-                                        <h6 class="fw-bold text-dark text-truncate mb-1">{{ $route?->departureAirport?->city ?? 'Unknown' }}</h6>
-                                        <span class="text-muted fs-xs d-block">{{ $flight?->departure_time?->format('M d, Y') ?? 'TBD' }}</span>
-                                        <span class="badge bg-light text-dark font-monospace px-2 py-1 rounded fs-xs mt-2 border">Dep: {{ $flight?->departure_time?->format('h:i A') ?? '--:--' }}</span>
-                                    </div>
+                            <div class="trip-card-body">
+                                @forelse($booking->tickets as $ticket)
+                                    @php
+                                        $flight = $ticket->flight;
+                                        $route = $flight?->route;
+                                        $origin = $route?->departureAirport;
+                                        $destination = $route?->arrivalAirport;
 
-                                    <div class="col-12 col-md-4 my-2 my-md-0 text-center">
-                                        <span class="text-muted fs-xs d-block mb-2 font-monospace">Flight {{ $flight?->flight_number ?? 'N/A' }}</span>
-                                        <div class="position-relative my-2">
-                                            <div class="border-top border-secondary border-opacity-25 w-100"></div>
-                                            <i class="bi bi-airplane position-absolute top-50 start-50 translate-middle text-muted bg-white px-2 fs-sm"></i>
+                                        $duration = (int) ($route?->estimated_duration_minutes ?? 0);
+                                        $durationLabel = $duration > 0
+                                            ? intdiv($duration, 60) . 'h ' . ($duration % 60) . 'm non-stop'
+                                            : 'Direct';
+
+                                        $departureAt = $flight?->departure_time;
+                                        $arrivalAt = $flight?->arrival_time;
+                                        $crossesDay = $departureAt && $arrivalAt && ! $arrivalAt->isSameDay($departureAt);
+                                    @endphp
+
+                                    <div class="trip-leg-row {{ ! $loop->last ? 'trip-leg-row--divided' : '' }}">
+                                        <div class="row align-items-center g-4">
+                                            <div class="col-6 col-md-3">
+                                                <span class="leg-caption">Origin</span>
+                                                <div class="leg-iata">{{ strtoupper($origin?->iata_code ?? '---') }}</div>
+                                                <div class="leg-city text-truncate">{{ $origin?->city ?? 'Unknown' }}</div>
+                                                <div class="leg-date">{{ $departureAt?->format('M d, Y') ?? 'TBD' }}</div>
+                                                <div class="leg-time-chip mt-2">
+                                                    Dep {{ $departureAt?->format('g:i A') ?? '--:--' }}
+                                                </div>
+                                            </div>
+
+                                            <div class="col-12 col-md-4 text-center">
+                                                <span class="leg-flight-code">
+                                                    Flight {{ strtoupper($flight?->flight_number ?? 'N/A') }}
+                                                </span>
+                                                <div class="leg-track my-2" aria-hidden="true">
+                                                    <span class="leg-dot"></span>
+                                                    <span class="leg-bar"></span>
+                                                    <i class="bi bi-airplane-fill leg-plane"></i>
+                                                    <span class="leg-bar"></span>
+                                                    <span class="leg-dot"></span>
+                                                </div>
+                                                <span class="leg-duration">{{ $durationLabel }}</span>
+                                            </div>
+
+                                            <div class="col-6 col-md-3 text-md-end">
+                                                <span class="leg-caption">Destination</span>
+                                                <div class="leg-iata">{{ strtoupper($destination?->iata_code ?? '---') }}</div>
+                                                <div class="leg-city text-truncate">{{ $destination?->city ?? 'Unknown' }}</div>
+                                                <div class="leg-date">{{ $arrivalAt?->format('M d, Y') ?? 'TBD' }}</div>
+                                                <div class="leg-time-chip mt-2">
+                                                    Arr {{ $arrivalAt?->format('g:i A') ?? '--:--' }}
+                                                    @if($crossesDay)
+                                                        <sup class="leg-day-shift">+1d</sup>
+                                                    @endif
+                                                </div>
+                                            </div>
+
+                                            <div class="col-12 col-md-2 text-md-end trip-passenger-col">
+                                                <span class="leg-caption">Passenger</span>
+                                                <div class="passenger-label text-truncate" title="{{ $ticket->passenger_first_name }} {{ $ticket->passenger_last_name }}">
+                                                    {{ $ticket->passenger_first_name }} {{ $ticket->passenger_last_name }}
+                                                </div>
+                                                @if($ticket->seat?->seat_number)
+                                                    <div class="seat-label mb-3">Seat {{ strtoupper($ticket->seat->seat_number) }}</div>
+                                                @else
+                                                    <div class="mb-3"></div>
+                                                @endif
+                                                <a
+                                                    href="{{ route('client.manage.show', $booking->booking_reference) }}"
+                                                    class="manage-trip-btn"
+                                                >
+                                                    Manage trip
+                                                </a>
+                                            </div>
                                         </div>
-                                        <span class="text-muted fs-xs d-block">{{ intdiv($duration, 60) }}h {{ $duration % 60 }}m Non-stop</span>
                                     </div>
-
-                                    <div class="col-6 col-md-3 text-md-end">
-                                        <span class="text-muted fs-xs text-uppercase tracking-wider fw-semibold">Destination</span>
-                                        <div class="display-6 fw-bold text-dark my-1">{{ $route?->arrivalAirport?->iata_code ?? '---' }}</div>
-                                        <h6 class="fw-bold text-dark text-truncate mb-1">{{ $route?->arrivalAirport?->city ?? 'Unknown' }}</h6>
-                                        <span class="text-muted fs-xs d-block">{{ $flight?->arrival_time?->format('M d, Y') ?? 'TBD' }}</span>
-                                        <span class="badge bg-light text-dark font-monospace px-2 py-1 rounded fs-xs mt-2 border">Arr: {{ $flight?->arrival_time?->format('h:i A') ?? '--:--' }}</span>
+                                @empty
+                                    <div class="text-center text-secondary  py-3">
+                                        No active ticket records remain on this itinerary.
                                     </div>
-
-                                    <div class="col-12 col-md-2 text-md-end border-top border-md-top-0 pt-3 pt-md-0">
-                                        <span class="text-muted fs-xs text-uppercase tracking-wider fw-semibold d-block mb-1">Passenger</span>
-                                        <span class="fw-bold text-dark text-truncate d-block fs-sm mb-3">{{ $ticket->passenger_first_name }} {{ $ticket->passenger_last_name }}</span>
-                                        <a href="{{ route('client.manage.show', $booking->booking_reference) }}" class="btn btn-outline-dark btn-sm rounded-pill px-3 w-100 text-nowrap fw-semibold fs-xs py-1.5">
-                                            Manage Trip
-                                        </a>
-                                    </div>
-                                </div>
-                            @empty
-                                <div class="text-center text-muted small py-3">
-                                    No active ticket records remain on this itinerary.
-                                </div>
-                            @endforelse
-                        </div>
-                    </div>
-                @endforeach
+                                @endforelse
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
             @endif
         </div>
     </div>

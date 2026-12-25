@@ -198,4 +198,81 @@ class HomeController extends Controller
                 ->withInput();
         }
     }
+
+        public function allFlights(Request $request)
+    {
+        try {
+            $filters = [
+                'departure_airport_id' => $request->filled('departure_airport_id') ? (int) $request->input('departure_airport_id') : null,
+                'arrival_airport_id'   => $request->filled('arrival_airport_id') ? (int) $request->input('arrival_airport_id') : null,
+                'departure_date'       => $request->filled('departure_date') ? trim((string) $request->input('departure_date')) : null,
+                'class'                => in_array($request->input('class'), ['economy', 'business', 'first'], true)
+                    ? $request->input('class')
+                    : 'economy',
+            ];
+
+            $query = Flight::query()
+                ->select([
+                    'id',
+                    'flight_number',
+                    'route_id',
+                    'airplane_id',
+                    'departure_time',
+                    'arrival_time',
+                    'status',
+                ])
+                ->with([
+                    'route:id,departure_airport_id,arrival_airport_id,base_price,estimated_duration_minutes',
+                    'route.departureAirport:id,city,iata_code',
+                    'route.arrivalAirport:id,city,iata_code',
+                    'route.classPrices:id,route_id,class,multiplier',
+                    'airplane:id,model',
+                ])
+                ->where('status', 'Scheduled')
+                ->where('departure_time', '>', now());
+
+            if ($filters['departure_airport_id']) {
+                $query->whereHas('route', function ($q) use ($filters) {
+                    $q->where('departure_airport_id', $filters['departure_airport_id']);
+                });
+            }
+
+            if ($filters['arrival_airport_id']) {
+                $query->whereHas('route', function ($q) use ($filters) {
+                    $q->where('arrival_airport_id', $filters['arrival_airport_id']);
+                });
+            }
+
+            if ($filters['departure_date']) {
+                $query->whereDate('departure_time', $filters['departure_date']);
+            }
+
+            $flights = $query->orderBy('departure_time', 'asc')
+                ->paginate(9)
+                ->withQueryString();
+
+            $airports = Airport::query()
+                ->select(['id', 'city', 'iata_code'])
+                ->orderBy('city')
+                ->get();
+
+            return view('client.pages.flights.index', compact('flights', 'airports', 'filters'));
+        } catch (\Throwable $e) {
+            Log::error('HomeController@allFlights failed', [
+                'error' => $e->getMessage(),
+            ]);
+
+            return view('client.pages.flights.index', [
+                'flights'  => new \Illuminate\Pagination\LengthAwarePaginator([], 0, 9),
+                'airports' => collect(),
+                'filters'  => [
+                    'departure_airport_id' => null,
+                    'arrival_airport_id'   => null,
+                    'departure_date'       => null,
+                    'class'                => 'economy',
+                ],
+            ])->with('error', 'Unable to load available flights right now.');
+        }
+    }
+
 }

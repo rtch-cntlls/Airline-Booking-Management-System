@@ -48,8 +48,15 @@ class BookingProcessController extends Controller
             $class = $validated['class'];
             $finalPrice = $this->calculateClassFare($flight, $class);
             $user = Auth::user();
+            $passengerName = $this->resolvePassengerName($user);
 
-            return view('client.pages.booking.passengers', compact('flight', 'class', 'finalPrice', 'user'));
+            return view('client.pages.booking.passengers', compact(
+                'flight',
+                'class',
+                'finalPrice',
+                'user',
+                'passengerName'
+            ));
         } catch (\Throwable $e) {
             Log::error('BookingProcessController@showPassengerForm failed', [
                 'user_id' => Auth::id(),
@@ -66,8 +73,6 @@ class BookingProcessController extends Controller
         $validated = $request->validate([
             'flight_id' => ['required', 'integer', 'exists:flights,id'],
             'class' => ['required', 'string', 'in:first,business,economy'],
-            'passenger_first_name' => ['required', 'string', 'min:1', 'max:100'],
-            'passenger_last_name' => ['required', 'string', 'min:1', 'max:100'],
             'passenger_passport_number' => ['required', 'string', 'min:4', 'max:20', 'regex:/^[A-Za-z0-9-]+$/'],
         ]);
 
@@ -107,10 +112,11 @@ class BookingProcessController extends Controller
 
             $selectedClass = $validated['class'];
             $finalPrice = $this->calculateClassFare($flight, $selectedClass);
+            $passengerName = $this->resolvePassengerName(Auth::user());
 
             $passengerData = [
-                'passenger_first_name' => trim($validated['passenger_first_name']),
-                'passenger_last_name' => trim($validated['passenger_last_name']),
+                'passenger_first_name' => $passengerName['first_name'],
+                'passenger_last_name' => $passengerName['last_name'],
                 'passenger_passport_number' => Str::upper(trim($validated['passenger_passport_number'])),
                 'class' => $selectedClass,
                 'final_price' => $finalPrice,
@@ -149,8 +155,6 @@ class BookingProcessController extends Controller
         $validated = $request->validate([
             'flight_id' => ['required', 'integer', 'exists:flights,id'],
             'seat_id' => ['required', 'integer', 'exists:seats,id'],
-            'passenger_first_name' => ['required', 'string', 'min:1', 'max:100'],
-            'passenger_last_name' => ['required', 'string', 'min:1', 'max:100'],
             'passenger_passport_number' => ['required', 'string', 'min:4', 'max:20', 'regex:/^[A-Za-z0-9-]+$/'],
             'promo_code' => ['nullable', 'string', 'max:32', 'regex:/^[A-Za-z0-9_-]+$/'],
         ]);
@@ -158,7 +162,9 @@ class BookingProcessController extends Controller
         RateLimiter::hit($throttleKey, 60);
 
         try {
-            $pnr = DB::transaction(function () use ($validated) {
+            $passengerName = $this->resolvePassengerName(Auth::user());
+
+            $pnr = DB::transaction(function () use ($validated, $passengerName) {
                 $flight = Flight::query()
                     ->with('route.classPrices')
                     ->where('id', (int) $validated['flight_id'])
@@ -231,8 +237,8 @@ class BookingProcessController extends Controller
                     'booking_id' => $booking->id,
                     'flight_id' => $flight->id,
                     'seat_id' => $seat->id,
-                    'passenger_first_name' => trim($validated['passenger_first_name']),
-                    'passenger_last_name' => trim($validated['passenger_last_name']),
+                    'passenger_first_name' => $passengerName['first_name'],
+                    'passenger_last_name' => $passengerName['last_name'],
                     'passenger_passport_number' => Str::upper(trim($validated['passenger_passport_number'])),
                     'final_price' => $fare,
                 ]);
@@ -246,7 +252,6 @@ class BookingProcessController extends Controller
         } catch (ValidationException $e) {
             return back()->withErrors($e->errors())->withInput($request->except('promo_code'));
         } catch (QueryException $e) {
-            // Handle composite unique (flight_id, seat_id) race collisions cleanly
             if (str_contains($e->getMessage(), 'tickets_flight_id_seat_id_unique') || $e->getCode() === '23000') {
                 return redirect()->route('client.home')
                     ->withErrors(['seat_taken' => 'The selected seat configuration was locked by another passenger session. Please try again.']);
@@ -277,6 +282,17 @@ class BookingProcessController extends Controller
                 ->withErrors(['error' => 'An error occurred during payment processing. Please try again.'])
                 ->withInput($request->except('promo_code'));
         }
+    }
+
+    private function resolvePassengerName($user): array
+    {
+        $fullName = trim((string) ($user?->name ?? ''));
+        $parts = $fullName !== '' ? preg_split('/\s+/', $fullName, 2) : [];
+
+        return [
+            'first_name' => trim((string) ($user?->first_name ?? ($parts[0] ?? ''))),
+            'last_name' => trim((string) ($user?->last_name ?? ($parts[1] ?? ''))),
+        ];
     }
 
     private function calculateClassFare(Flight $flight, string $class): float

@@ -1,0 +1,130 @@
+.audit-card {
+    border-radius: 10px;
+}
+
+.audit-sticky {
+    position: sticky;
+    top: 1.25rem;
+}
+
+.audit-ref-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background-color: #f1f5f9;
+    color: #0f172a;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.audit-count-badge {
+    font-size: 11px;
+    padding: 5px 9px;
+    border-radius: 6px;
+}
+
+.audit-note {
+    font-size: 12px;
+}
+
+.audit-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 500;
+}
+
+.audit-pill--success {
+    background-color: #f0fdf4;
+    color: #15803d;
+}
+
+.audit-pill--warning {
+    background-color: #fefce8;
+    color: #a16207;
+}
+
+.audit-pill--danger {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+.audit-pill--neutral {
+    background-color: #f1f5f9;
+    color: #334155;
+}
+
+.audit-seat-tag {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background-color: #0f172a;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.audit-table thead tr {
+    background-color: #f8fafc;
+}
+
+.audit-table th {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+}
+
+.audit-row {
+    transition: background-color 0.14s ease;
+}
+
+.audit-row:hover {
+    background-color: #f8fafc;
+}
+
+.audit-divider {
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.audit-ledger-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background-color: #f8fafc;
+    color: #334155;
+    font-size: 14px;
+}
+
+.audit-input {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    color: #0f172a;
+    background-color: #ffffff;
+}
+
+.audit-input:focus {
+    border-color: #0f172a;
+    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+}
+
+.audit-input-prefix {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-right: 0;
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+    color: #64748b;
+}
+
+.audit-locked-box {
+    border-radius: 8px;
+    background-color: #fef2f2;
+    color: #991b1b;
+}

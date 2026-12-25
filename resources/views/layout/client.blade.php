@@ -4,21 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Skyline Airways | Premium Domestic & International Flights')</title>
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-    
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link rel="stylesheet" href="./style/landing.css">
-    <link rel="stylesheet" href="../style/search.css">
-    <link rel="stylesheet" href="../style/login.css">
-    <link rel="stylesheet" href="../style/layout.css">
 
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="{{ asset('style/landing.css') }}">
+    <link rel="stylesheet" href="{{ asset('style/login.css') }}">
+    <link rel="stylesheet" href="{{ asset('style/layout.css') }}">
+    <link rel="stylesheet" href="{{ asset('style/flight/flight-page.css') }}">
+    <link rel="stylesheet" href="{{ asset('style/flight/flights.css') }}">
+    <link rel="stylesheet" href="{{ asset('style/flight/search.css') }}">
+    <link rel="stylesheet" href="{{ asset('style/client/passenger.css') }}">
+    <link rel="stylesheet" href="{{ asset('style/seat-selection.css') }}">
+    <link rel="stylesheet" href="{{ asset('style/itinerary-show.css') }}">
+    <link rel="stylesheet" href="{{ asset('style/trips.css') }}">
+
+    @stack('styles')
 </head>
+
 <body class="d-flex flex-column min-vh-100">
 
     <div class="top-announcement-bar py-2 px-3 text-white">
@@ -39,7 +47,7 @@
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-1 py-0 text-decoration-none" href="{{ route('client.home') }}">
                 <div>
-                      <img src="../../images/logo.png" alt="Skyline Logo" width="40" height="38" class="me-2.5">
+                    <img src="{{ asset('images/logo.png') }}" alt="Skyline Logo" width="40" height="38" class="me-2">
                 </div>
                 <div class="d-flex flex-column">
                     <span class="brand-title">SKYLINE</span>
@@ -53,10 +61,10 @@
 
             <div class="collapse navbar-collapse d-none d-xl-flex justify-content-center" id="clientNav">
                 <ul class="navbar-nav align-items-center gap-2">
-                    
+
                     <li class="nav-item dropdown position-static">
                         <a class="nav-category-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <span>Book & Manage</span>
+                            <span>Book &amp; Manage</span>
                         </a>
                         <div class="dropdown-menu dropdown-menu-mega w-100 start-0 border-0 shadow-lg mt-0">
                             <div class="container">
@@ -99,7 +107,7 @@
                                         <div class="mega-banner rounded-4 p-4 text-white d-flex flex-column justify-content-between">
                                             <div>
                                                 <span class="badge bg-white text-dark fw-bold rounded-pill mb-2 px-3 py-1">Sky Club</span>
-                                                <h6 class="fw-bold mb-1 text-white">Priority Boarding & Lounge Access</h6>
+                                                <h6 class="fw-bold mb-1 text-white">Priority Boarding &amp; Lounge Access</h6>
                                                 <p class="fs-sm opacity-90 mb-0 text-white">Upgrade your travel tier for seamless priority privileges across all airports.</p>
                                             </div>
                                             <a href="#" class="btn btn-sm btn-light rounded-pill align-self-start mt-3 fw-semibold px-4">Explore Tiers</a>
@@ -123,7 +131,7 @@
                                             <div class="d-flex align-items-center justify-content-center"><i class="bi bi-door-open"></i></div>
                                             <div>
                                                 <div class="item-title">Cabin Options</div>
-                                                <div class="item-desc">Business, Premium, & Economy</div>
+                                                <div class="item-desc">Business, Premium, &amp; Economy</div>
                                             </div>
                                         </a>
                                     </div>
@@ -153,7 +161,7 @@
                                             <div class="d-flex align-items-center justify-content-center"><i class="bi bi-suitcase-lg"></i></div>
                                             <div>
                                                 <div class="item-title">Baggage Guidelines</div>
-                                                <div class="item-desc">Allowances & excess rates</div>
+                                                <div class="item-desc">Allowances &amp; excess rates</div>
                                             </div>
                                         </a>
                                     </div>
@@ -164,7 +172,7 @@
 
                     <li class="nav-item">
                         <a class="nav-category-link" href="{{ route('client.flight_status') }}">
-                            Destinations & Deals
+                            Destinations &amp; Deals
                         </a>
                     </li>
                 </ul>
@@ -220,7 +228,7 @@
             </div>
             <button type="button" class="btn-close shadow-none" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
-        
+
         <div class="offcanvas-body d-flex flex-column justify-content-between p-4">
             <div>
                 @auth
@@ -241,7 +249,7 @@
                     <div class="accordion-item border-0 border-bottom">
                         <h2 class="accordion-header">
                             <button class="accordion-button collapsed shadow-none bg-transparent px-0 py-3 fw-semibold text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#mobileBook">
-                                Book & Manage
+                                Book &amp; Manage
                             </button>
                         </h2>
                         <div id="mobileBook" class="accordion-collapse collapse" data-bs-parent="#mobileNavAccordion">
@@ -298,7 +306,7 @@
                 <div class="col-lg-5">
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div>
-                              <img src="../../images/logo.png" alt="Skyline Logo" width="40" height="38" class="me-2.5">
+                            <img src="{{ asset('images/logo.png') }}" alt="Skyline Logo" width="40" height="38" class="me-2">
                         </div>
                         <span class="fs-4 fw-bold text-white tracking-tight brand-font">SKYLINE AIRWAYS</span>
                     </div>
@@ -312,7 +320,7 @@
 
             <div class="row g-4 mb-4">
                 <div class="col-6 col-md-3">
-                    <h6 class="footer-nav-label text-white">Book & Plan</h6>
+                    <h6 class="footer-nav-label text-white">Book &amp; Plan</h6>
                     <ul class="list-unstyled d-flex flex-column gap-2 mb-0 fs-sm">
                         <li><a href="#" class="footer-link">Flight Schedules</a></li>
                         <li><a href="#" class="footer-link">Domestic Routes</a></li>
@@ -330,10 +338,10 @@
                     </ul>
                 </div>
                 <div class="col-6 col-md-3">
-                    <h6 class="footer-nav-label text-white">Help & Support</h6>
+                    <h6 class="footer-nav-label text-white">Help &amp; Support</h6>
                     <ul class="list-unstyled d-flex flex-column gap-2 mb-0 fs-sm">
                         <li><a href="#" class="footer-link">Customer Help Desk</a></li>
-                        <li><a href="#" class="footer-link">Refund & Change Policy</a></li>
+                        <li><a href="#" class="footer-link">Refund &amp; Change Policy</a></li>
                         <li><a href="#" class="footer-link">Special Assistance</a></li>
                         <li><a href="#" class="footer-link">Travel Advisory</a></li>
                     </ul>
@@ -344,7 +352,7 @@
                         <li><a href="#" class="footer-link">Company Overview</a></li>
                         <li><a href="#" class="footer-link">Fleet Information</a></li>
                         <li><a href="#" class="footer-link">Careers</a></li>
-                        <li><a href="#" class="footer-link">Press & Media</a></li>
+                        <li><a href="#" class="footer-link">Press &amp; Media</a></li>
                     </ul>
                 </div>
             </div>
@@ -376,9 +384,10 @@
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             const nodes = document.querySelectorAll(".reveal-node");
-            
+            if (!nodes.length || !("IntersectionObserver" in window)) return;
+
             const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
+                entries.forEach((entry) => {
                     if (entry.isIntersecting) {
                         entry.target.classList.add("revealed");
                         observer.unobserve(entry.target);
@@ -389,9 +398,10 @@
                 rootMargin: "0px 0px -40px 0px"
             });
 
-            nodes.forEach(node => observer.observe(node));
+            nodes.forEach((node) => observer.observe(node));
         });
     </script>
     @yield('scripts')
+    @stack('scripts')
 </body>
 </html>

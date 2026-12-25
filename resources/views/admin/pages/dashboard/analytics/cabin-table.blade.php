@@ -24,7 +24,7 @@
     <div class="table-responsive">
         <table class="table table-borderless align-middle mb-0 cabin-table">
             <thead>
-                <tr class="text-secondary small">
+                <tr class="text-secondary text-uppercase">
                     @foreach ($columns as $col)
                         @php
                             $isActive = $currentSort === $col['key'];
@@ -61,16 +61,16 @@
                                 </div>
                             </div>
                         </td>
-                        <td class="text-end py-3 text-dark cabin-num">
+                        <td class="text-end py-3 text-dark">
                             {{ number_format($yield->tickets_issued) }}
                         </td>
                         <td class="text-end py-3">
-                            <div class="font-monospace text-dark cabin-num">₱{{ number_format($yield->gross_sales, 0) }}</div>
+                            <div class="fw-semibold text-dark">₱{{ number_format($yield->gross_sales, 0) }}</div>
                             <div class="cabin-share-track ms-auto mt-1">
                                 <div class="cabin-share-fill" style="width: {{ $sharePct }}%;"></div>
                             </div>
                         </td>
-                        <td class="text-end pe-4 py-3 fw-medium text-dark cabin-num">
+                        <td class="text-end pe-4 py-3 fw-medium text-dark">
                             ₱{{ number_format($yield->average_yield, 0) }}
                         </td>
                     </tr>

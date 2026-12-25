@@ -1,0 +1,374 @@
+.seat-card,
+.ledger-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .seat-card,
+    .ledger-card {
+        padding: 1.75rem;
+    }
+}
+
+@media (min-width: 992px) {
+    .ledger-card {
+        position: sticky;
+        top: 1.5rem;
+    }
+}
+
+.seat-card-header {
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.seat-step {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #475569;
+    margin-bottom: 0.2rem;
+}
+
+.seat-title {
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+}
+
+.seat-subtitle {
+    font-size: 0.875rem;
+    color: #64748b;
+}
+
+.seat-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem;
+    font-size: 0.8rem;
+    color: #475569;
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.legend-swatch {
+    width: 13px;
+    height: 13px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.legend-swatch--selected {
+    background-color: #0f172a;
+}
+
+.legend-swatch--available {
+    background-color: #ffffff;
+    border: 1.5px solid #cbd5e1;
+}
+
+.legend-swatch--occupied {
+    background-color: #e2e8f0;
+}
+
+.cabin-scroll {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.25rem;
+    overflow-x: auto;
+}
+
+.cabin-track {
+    display: flex;
+    align-items: stretch;
+    gap: 1rem;
+    min-width: 1280px;
+}
+
+.flight-deck-marker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0 0.75rem;
+    border-right: 1px dashed #cbd5e1;
+    color: #64748b;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.cabin-rows {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.cabin-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.4rem;
+    border-radius: 10px;
+    background-color: #ffffff;
+    border: 1px solid #eef2f6;
+}
+
+.cabin-row--divider {
+    margin-right: 0.9rem;
+    padding-right: 1rem;
+    border-right: 2px dashed #cbd5e1;
+    border-radius: 10px 0 0 10px;
+}
+
+.row-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #64748b;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid #f1f5f9;
+    width: 100%;
+    text-align: center;
+}
+
+.seat-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.seat-slot {
+    width: 38px;
+    height: 38px;
+}
+
+.seat-btn {
+    width: 100%;
+    height: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.seat-btn--available {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #0f172a;
+}
+
+.seat-btn--available:hover {
+    border-color: #0f172a;
+    background-color: #f8fafc;
+}
+
+.seat-radio:checked + .seat-btn--available {
+    background-color: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+}
+
+.seat-btn--occupied {
+    background-color: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.seat-placeholder {
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    background-color: #f8fafc;
+}
+
+.aisle-label {
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    padding: 0.25rem 0;
+}
+
+.promo-field {
+    max-width: 24rem;
+}
+
+.promo-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 0.35rem;
+}
+
+.promo-input {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    color: #0f172a;
+    font-size: 0.875rem;
+    letter-spacing: 0.06em;
+    padding: 0.6rem 0.8rem;
+}
+
+.promo-input:focus {
+    background-color: #ffffff;
+    border-color: #0f172a;
+    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+}
+
+.ledger-header {
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.ledger-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.ledger-subtitle {
+    font-size: 0.78rem;
+    color: #64748b;
+}
+
+.ledger-caption {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+}
+
+.passenger-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin-top: 0.15rem;
+}
+
+.passport-chip {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #334155;
+    background-color: #f1f5f9;
+    border-radius: 6px;
+    padding: 0.2rem 0.55rem;
+}
+
+.seat-summary-box {
+    background-color: #f8fafc;
+    border: 1px solid #eef2f6;
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+}
+
+.selected-seat-value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+}
+
+.cabin-badge {
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-radius: 999px;
+    padding: 0.28rem 0.7rem;
+}
+
+.cabin-badge--economy {
+    background-color: #f1f5f9;
+    color: #334155;
+}
+
+.cabin-badge--business {
+    background-color: #e2e8f0;
+    color: #0f172a;
+}
+
+.cabin-badge--first {
+    background-color: #0f172a;
+    color: #ffffff;
+}
+
+.ledger-specs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #f1f5f9;
+    font-size: 0.84rem;
+}
+
+.spec-row {
+    display: flex;
+    justify-content: space-between;
+    color: #64748b;
+}
+
+.spec-row strong {
+    color: #0f172a;
+    font-weight: 500;
+}
+
+.ledger-total {
+    border-top: 1px solid #f1f5f9;
+}
+
+.total-label {
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+.total-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+}
+
+.confirm-booking-btn {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 0;
+    border-radius: 999px;
+    background-color: #0f172a;
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.85rem 1.25rem;
+    transition: background-color 0.15s ease;
+}
+
+.confirm-booking-btn:hover:not(:disabled) {
+    background-color: #1e293b;
+}
+
+.confirm-booking-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
