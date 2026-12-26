@@ -50,7 +50,7 @@ Make sure the following tools are installed:
 **1. Clone the repository**
 
 ```bash
-git clone https://github.com/rtch-cntlls/Airline-Booking-Management-System.git
+git clone https://github.com/rtch-cntlls/Flight-Booking-and-Airline-Management-System.git
 ```
 
 **2. Navigate to the project directory**
